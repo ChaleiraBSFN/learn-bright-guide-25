@@ -3,7 +3,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { callGeminiPool, getGeminiKeys } from "../_shared/gemini-pool.ts";
 import { requestSchema, outputSchemas } from './schema.ts';
 
-type Tool = "flashcards" | "summary" | "quiz" | "map" | "review";
+type Tool = "flashcards" | "summary" | "quiz" | "map" | "review" | "mission";
 
 const MODELS = [
   "gemini-2.5-flash-lite",
@@ -29,6 +29,7 @@ Retorne JSON: {"questions":[{"question":"❓ enunciado","options":["a","b","c","
 Regras: cada pergunta começa com um emoji relevante, a explicação usa 2 ou 3 tópicos curtos iniciados por "• " e pode ter emojis. Sem código, sem markdown.`,
   map: (topic, lang) => `Crie um mapa de conceitos sobre "${topic}" em ${lang}. JSON: {"title":"tema central","branches":[{"title":"conceito","points":["ideia curta","relação com o tema"],"example":"exemplo concreto"}]}. Entre 4 e 6 ramos. Não use código nem diagramas em texto.`,
   review: (topic, lang) => `Crie um roteiro de revisão de 7 dias sobre "${topic}" em ${lang}. JSON: {"title":"título","days":[{"day":1,"goal":"objetivo curto","tasks":["tarefa concreta de revisão","prática ativa"],"check":"pergunta para verificar o aprendizado"}]}. Exatamente 7 dias em ordem. Inclua prática, retomada espaçada e revisão final.`,
+  mission: (topic, lang) => `Crie uma missão de estudo imersiva sobre "${topic}" em ${lang}: o estudante vive uma história real (detetive, cientista, viajante etc.) e resolve desafios usando o conteúdo. JSON: {"title":"🚀 nome da missão","intro":"cenário em 2 frases, o aluno é o protagonista","scenes":[{"situation":"🎬 situação curta que exige usar o conceito","choices":["opção","opção","opção"],"correctIndex":0,"feedback":"💡 por que a certa funciona, 1-2 frases"}],"badge":"🏅 nome de conquista ao final"}. Entre 4 e 6 cenas que aumentam de dificuldade. Sem código, sem markdown.`,
 };
 
 const extractJson = (raw: string) => {

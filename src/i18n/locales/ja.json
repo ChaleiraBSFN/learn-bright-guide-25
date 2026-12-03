@@ -10,7 +10,7 @@
     "open": "ツールを開く",
     "unlock": "利用を開始",
     "included": "その他の特典"
-},
+  },
   "header": {
     "title": "Learn Buddy",
     "subtitle": "あなたの学習アシスタント",
@@ -1029,7 +1029,11 @@
       "benefitLibrary": "この端末の教材ライブラリ",
       "benefitExport": "解答付き教材のダウンロード",
       "benefitFocus": "15・25・50分の集中タイマー",
-      "benefitSettings": "難易度と最大20枚・20問を選択"
+      "benefitSettings": "難易度と最大20枚・20問を選択",
+      "mission": "没入型ミッション",
+      "missionDesc": "物語の主人公になって学んだ内容で課題を解こう",
+      "missionXp": "{{xp}} / {{max}} XP",
+      "missionDone": "🎉 ミッション完了！バッジ：{{badge}}"
     },
     "home": {
       "title": "Buddy Proが有効です",

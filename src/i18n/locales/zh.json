@@ -10,7 +10,7 @@
     "open": "打开工具",
     "unlock": "解锁",
     "included": "还包含"
-},
+  },
   "header": {
     "title": "Learn Buddy",
     "subtitle": "您的学习助手",
@@ -1029,7 +1029,11 @@
       "benefitLibrary": "此设备上的学习资料库",
       "benefitExport": "下载附答案的资料",
       "benefitFocus": "15、25或50分钟专注计时器",
-      "benefitSettings": "选择难度和最多20张卡片或20道题"
+      "benefitSettings": "选择难度和最多20张卡片或20道题",
+      "mission": "沉浸式任务",
+      "missionDesc": "化身故事主角，用所学内容解决挑战",
+      "missionXp": "{{xp}} / {{max}} XP",
+      "missionDone": "🎉 任务完成！徽章：{{badge}}"
     },
     "home": {
       "title": "你的 Buddy Pro 已开通",

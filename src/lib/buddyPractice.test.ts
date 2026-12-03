@@ -9,3 +9,9 @@ describe('Buddy practice', () => {
   test('review hides mastered cards', () => { expect(reviewCardIndexes([{front:'a',back:'b'},{front:'c',back:'d'}], {0:true}, true)).toEqual([1]); });
   test('export retains questions and correct answer', () => { expect(materialText('Math', {questions})).toContain('✓ 4'); });
 });
+import { missionXp } from './buddyPractice';
+describe('missionXp', () => {
+  test('gives 10 XP per correct scene choice', () => {
+    expect(missionXp([{correctIndex:0},{correctIndex:2},{correctIndex:1}], {0:0,1:1,2:1})).toBe(20);
+  });
+});

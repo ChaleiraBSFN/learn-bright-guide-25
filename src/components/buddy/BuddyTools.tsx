@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Layers, FileText, ListChecks, RotateCcw, Sparkles, Network, CalendarDays, Download, Save, Trash2 } from 'lucide-react';
+import { Loader2, Layers, FileText, ListChecks, RotateCcw, Sparkles, Network, CalendarDays, Rocket, Download, Save, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { BuddyMaterial, BuddyTool, SavedBuddyMaterial, materialText, quizScore, missedQuestions, recordAnswer, reviewCardIndexes } from '@/lib/buddyPractice';
+import { BuddyMaterial, BuddyTool, SavedBuddyMaterial, materialText, missionXp, quizScore, missedQuestions, recordAnswer, reviewCardIndexes } from '@/lib/buddyPractice';
 import { FocusTimer } from './FocusTimer';
 type Tool = BuddyTool;
 
@@ -35,6 +35,7 @@ export const BuddyTools = () => {
   const [onlyReview, setOnlyReview] = useState(false);
   const [saved, setSaved] = useState<SavedBuddyMaterial[]>([]);
   const [completedDays, setCompletedDays] = useState<Record<number, boolean>>({});
+  const [picks, setPicks] = useState<Record<number, number>>({});
   const storageKey = user ? `buddy-materials:${user.id}` : null;
   const pending = useRef(false);
   useEffect(() => {
@@ -49,7 +50,7 @@ export const BuddyTools = () => {
   const [params] = useSearchParams();
   const initialTool = params.get('tool');
   const [topic, setTopic] = useState(() => (params.get('topic') || '').slice(0, 120));
-  const [tool, setTool] = useState<Tool>(() => (['flashcards','summary','quiz','map','review'].includes(initialTool || '') ? initialTool as Tool : 'flashcards'));
+  const [tool, setTool] = useState<Tool>(() => (['flashcards','summary','quiz','map','review','mission'].includes(initialTool || '') ? initialTool as Tool : 'flashcards'));
   const [loading, setLoading] = useState(false);
   const [cards, setCards] = useState<Flashcard[] | null>(null);
   const [flipped, setFlipped] = useState<Record<number, boolean>>({});
@@ -61,6 +62,7 @@ export const BuddyTools = () => {
   const canGenerate = topic.trim().length >= 2;
 
   const reset = () => {
+    setPicks({});
     setCards(null);
     setSummary(null);
     setQuiz(null);
@@ -83,7 +85,7 @@ export const BuddyTools = () => {
       if (tool === 'flashcards') setCards(data.data.cards);
       if (tool === 'summary') setSummary(data.data);
       if (tool === 'quiz') setQuiz(data.data.questions);
-      if (tool === 'map' || tool === 'review') setExtra(data.data);
+      if (tool === 'map' || tool === 'review' || tool === 'mission') setExtra(data.data);
     } catch {
       toast({title:t('buddy.tools.error'),description:t('buddy.tools.errorHint'),variant:'destructive'});
     } finally { pending.current = false; setLoading(false); }
@@ -117,6 +119,7 @@ export const BuddyTools = () => {
     },
     {key:'map',label:t('buddy.pro.map'),desc:t('buddy.pro.mapDesc'),icon:Network},
     {key:'review',label:t('buddy.pro.review'),desc:t('buddy.pro.reviewDesc'),icon:CalendarDays},
+    {key:'mission',label:t('buddy.pro.mission'),desc:t('buddy.pro.missionDesc'),icon:Rocket},
   ];
 
   return (
@@ -327,7 +330,8 @@ export const BuddyTools = () => {
       )}
       {extra?.branches && <section className="space-y-4"><h3 className="text-center text-lg font-bold text-buddy">{extra.title}</h3><div className="grid gap-3 sm:grid-cols-2">{extra.branches.map((branch,i)=><article key={i} className="rounded-xl border-2 border-buddy/30 bg-buddy/5 p-4"><h4 className="font-bold">{branch.title}</h4><ul className="my-2 list-disc space-y-1 pl-4 text-sm">{branch.points.map((point,j)=><li key={j}>{point}</li>)}</ul><p className="text-sm text-muted-foreground">💡 {branch.example}</p></article>)}</div></section>}
       {extra?.days && <section className="space-y-3"><h3 className="font-bold">{extra.title}</h3>{extra.days.map((day,i)=><article key={i} className="border-l-2 border-buddy pl-4"><label className="flex items-start gap-2 font-bold"><input type="checkbox" checked={Boolean(completedDays[i])} onChange={e=>setCompletedDays(p=>({...p,[i]:e.target.checked}))} /><span>{day.day}. {day.goal}</span></label><ul className="my-2 list-disc pl-5 text-sm">{day.tasks.map((task,j)=><li key={j}>{task}</li>)}</ul><p className="text-sm text-muted-foreground">🔎 {day.check}</p></article>)}</section>}
-      <section id="pro-library" className="scroll-mt-6 space-y-3 border-t border-border pt-4"><h3 className="font-bold">{t('buddy.pro.library')}</h3><p className="text-xs text-muted-foreground">{t('buddy.pro.localOnly')}</p>{saved.length === 0 && <p className="text-sm text-muted-foreground">{t('buddy.pro.empty')}</p>}{saved.map(item=><div key={item.id} className="flex items-center gap-2"><Button variant="outline" className="h-auto min-w-0 flex-1 justify-start whitespace-normal text-left" disabled={loading} onClick={()=>{reset();setTopic(item.topic);setTool(item.tool);if(item.tool==='flashcards')setCards(item.data.cards??[]);else if(item.tool==='quiz')setQuiz(item.data.questions??[]);else if(item.tool==='summary')setSummary(item.data);else setExtra(item.data);}}>{item.topic} · {t(item.tool==='map'||item.tool==='review' ? `buddy.pro.${item.tool}` : `buddy.tools.${item.tool}`)}</Button><Button size="icon" variant="ghost" aria-label={t('buddy.pro.remove')} onClick={()=>persist(saved.filter(s=>s.id!==item.id))}><Trash2 className="h-4 w-4" /></Button></div>)}</section>
+      {extra?.scenes && <section className="space-y-4" data-testid="pro-mission"><div className="rounded-xl border-2 border-buddy/40 bg-buddy/10 p-4 text-center"><h3 className="text-lg font-bold text-buddy">{extra.title}</h3><p className="mt-1 text-sm">{extra.intro}</p><p className="mt-2 text-sm font-bold">⚡ {t('buddy.pro.missionXp',{xp:missionXp(extra.scenes,picks),max:extra.scenes.length*10})}</p></div>{extra.scenes.map((scene,i)=>{const locked=i>0&&picks[i-1]===undefined;if(locked)return null;const picked=picks[i];return <article key={i} className="rounded-xl border-2 border-border p-4"><p className="font-bold">{i+1}. {scene.situation}</p><div className="mt-3 grid gap-2">{scene.choices.map((c,ci)=>{const state=picked===undefined?'':ci===scene.correctIndex?'border-buddy bg-buddy/15':ci===picked?'border-destructive bg-destructive/10':'opacity-60';return <Button key={ci} variant="outline" className={`h-auto justify-start whitespace-normal text-left ${state}`} disabled={picked!==undefined} onClick={()=>setPicks(p=>recordAnswer(p,i,ci))}>{c}</Button>})}</div>{picked!==undefined&&<p className="mt-2 text-sm text-muted-foreground">{scene.feedback}</p>}</article>})}{Object.keys(picks).length===extra.scenes.length&&<p className="rounded-xl bg-buddy/15 p-4 text-center font-bold">{t('buddy.pro.missionDone',{badge:extra.badge})}</p>}</section>}
+      <section id="pro-library" className="scroll-mt-6 space-y-3 border-t border-border pt-4"><h3 className="font-bold">{t('buddy.pro.library')}</h3><p className="text-xs text-muted-foreground">{t('buddy.pro.localOnly')}</p>{saved.length === 0 && <p className="text-sm text-muted-foreground">{t('buddy.pro.empty')}</p>}{saved.map(item=><div key={item.id} className="flex items-center gap-2"><Button variant="outline" className="h-auto min-w-0 flex-1 justify-start whitespace-normal text-left" disabled={loading} onClick={()=>{reset();setTopic(item.topic);setTool(item.tool);if(item.tool==='flashcards')setCards(item.data.cards??[]);else if(item.tool==='quiz')setQuiz(item.data.questions??[]);else if(item.tool==='summary')setSummary(item.data);else setExtra(item.data);}}>{item.topic} · {t(item.tool==='map'||item.tool==='review'||item.tool==='mission' ? `buddy.pro.${item.tool}` : `buddy.tools.${item.tool}`)}</Button><Button size="icon" variant="ghost" aria-label={t('buddy.pro.remove')} onClick={()=>persist(saved.filter(s=>s.id!==item.id))}><Trash2 className="h-4 w-4" /></Button></div>)}</section>
     </div>
   );
 };

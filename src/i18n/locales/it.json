@@ -10,7 +10,7 @@
     "open": "Apri strumento",
     "unlock": "Sblocca",
     "included": "Anche incluso"
-},
+  },
   "header": {
     "title": "Learn Buddy",
     "subtitle": "Il tuo assistente di studio",
@@ -1029,7 +1029,11 @@
       "benefitLibrary": "Biblioteca di materiali su questo dispositivo",
       "benefitExport": "Download di materiali con risposte",
       "benefitFocus": "Timer di 15, 25 o 50 minuti",
-      "benefitSettings": "Scelta della difficoltà e fino a 20 carte o domande"
+      "benefitSettings": "Scelta della difficoltà e fino a 20 carte o domande",
+      "mission": "Missione immersiva",
+      "missionDesc": "Vivi una storia e risolvi sfide con il contenuto",
+      "missionXp": "{{xp}} su {{max}} XP",
+      "missionDone": "🎉 Missione completata! Badge: {{badge}}"
     },
     "home": {
       "title": "Il tuo Buddy Pro è attivo",

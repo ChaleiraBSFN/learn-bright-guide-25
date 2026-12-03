@@ -10,7 +10,7 @@
     "open": "Open tool",
     "unlock": "Unlock",
     "included": "Also included"
-},
+  },
   "header": {
     "title": "Learn Buddy",
     "subtitle": "Your learning assistant",
@@ -1044,7 +1044,11 @@
       "benefitLibrary": "Material library on this device",
       "benefitExport": "Download materials with answers",
       "benefitFocus": "15, 25 or 50-minute focus timer",
-      "benefitSettings": "Choose difficulty and up to 20 cards or questions"
+      "benefitSettings": "Choose difficulty and up to 20 cards or questions",
+      "mission": "Immersive mission",
+      "missionDesc": "Live a story and solve challenges using the topic",
+      "missionXp": "{{xp}} of {{max}} XP",
+      "missionDone": "🎉 Mission complete! Badge: {{badge}}"
     },
     "home": {
       "title": "Your Buddy Pro is active",
