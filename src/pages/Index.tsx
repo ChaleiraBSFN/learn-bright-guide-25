@@ -148,6 +148,7 @@ const Index = () => {
     return "history";
   });
   const [presetTema, setPresetTema] = useState<string | undefined>(undefined);
+  const [exercisePresetTema, setExercisePresetTema] = useState<string | undefined>(undefined);
   const [introOpen, setIntroOpen] = useState(true);
 
   const submitRef = useRef<((data: StudyFormData) => void) | null>(null);
@@ -771,8 +772,8 @@ const Index = () => {
               <Suspense fallback={null}>
                 <ExamModeCard
                   onTrain={(tema) => {
+                    setExercisePresetTema(tema);
                     setActiveTab("exercises");
-                    setPresetTema(tema);
                   }}
                 />
               </Suspense>
@@ -826,7 +827,7 @@ const Index = () => {
                     ) : activeTab === "exercises" ? (
                       <div className="liquid-glass p-6 md:p-8">
                         <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
-                          <ExerciseForm onSubmit={handleExerciseSubmit} isLoading={isExerciseLoading} />
+                          <ExerciseForm key={exercisePresetTema ?? 'blank'} onSubmit={handleExerciseSubmit} isLoading={isExerciseLoading} presetTema={exercisePresetTema} />
                         </Suspense>
                       </div>
                     ) : activeTab === "plan" ? (

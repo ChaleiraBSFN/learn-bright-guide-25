@@ -11,10 +11,11 @@ import { ImageUpload } from "./ImageUpload";
 interface ExerciseFormProps {
   onSubmit: (data: ExerciseFormData) => void;
   isLoading: boolean;
+  presetTema?: string;
 }
 
-export function ExerciseForm({ onSubmit, isLoading }: ExerciseFormProps) {
-  const [tema, setTema] = useState("");
+export function ExerciseForm({ onSubmit, isLoading, presetTema }: ExerciseFormProps) {
+  const [tema, setTema] = useState(presetTema ?? "");
   const [nivel, setNivel] = useState("");
   const [quantidade, setQuantidade] = useState("5");
   const [dificuldade, setDificuldade] = useState("variado");

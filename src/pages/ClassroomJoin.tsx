@@ -283,7 +283,7 @@ export default function ClassroomJoin() {
                     </div>
                   )}
                   <ClassroomMaterialView
-                    key={`${liveMaterial.id}-${liveSection}`}
+                    key={liveMaterial.id}
                     material={liveMaterial}
                     sectionIndex={liveSection}
                     answerable={liveMaterial.type === 'exercises'}
