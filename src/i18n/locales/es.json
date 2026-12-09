@@ -1328,5 +1328,15 @@
     "examDifficulty": "Dificultad",
     "examLevel": "Nivel escolar",
     "examSubmit": "Generar examen"
+  },
+  "dailyReview": {
+    "title": "Repaso del día",
+    "subtitle": "Repasa ahora para no olvidar lo que estudiaste",
+    "allDone": "¡Todo repasado! Sigue estudiando 🎉",
+    "streak_one": "{{count}} día seguido",
+    "streak_other": "{{count}} días seguidos",
+    "studiedAgo_one": "estudiado hace {{count}} día",
+    "studiedAgo_other": "estudiado hace {{count}} días",
+    "review": "Repasar"
   }
 }

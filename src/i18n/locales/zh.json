@@ -1334,5 +1334,15 @@
     "examDifficulty": "难度",
     "examLevel": "学习阶段",
     "examSubmit": "生成试卷"
+  },
+  "dailyReview": {
+    "title": "今日复习",
+    "subtitle": "现在复习，别忘了学过的内容",
+    "allDone": "全部复习完了！继续加油 🎉",
+    "streak_one": "连续{{count}}天",
+    "streak_other": "连续{{count}}天",
+    "studiedAgo_one": "{{count}}天前学习",
+    "studiedAgo_other": "{{count}}天前学习",
+    "review": "复习"
   }
 }

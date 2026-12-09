@@ -1334,5 +1334,15 @@
     "examDifficulty": "難易度",
     "examLevel": "学年レベル",
     "examSubmit": "テストを作成"
+  },
+  "dailyReview": {
+    "title": "今日の復習",
+    "subtitle": "忘れないうちに今すぐ復習しよう",
+    "allDone": "復習完了！この調子で 🎉",
+    "streak_one": "{{count}}日連続",
+    "streak_other": "{{count}}日連続",
+    "studiedAgo_one": "{{count}}日前に学習",
+    "studiedAgo_other": "{{count}}日前に学習",
+    "review": "復習する"
   }
 }

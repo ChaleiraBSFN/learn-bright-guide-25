@@ -1328,5 +1328,15 @@
     "examDifficulty": "Dificuldade",
     "examLevel": "Nível de ensino",
     "examSubmit": "Gerar prova"
+  },
+  "dailyReview": {
+    "title": "Revisão do dia",
+    "subtitle": "Revise agora para não esquecer o que estudou",
+    "allDone": "Tudo revisado! Continue estudando 🎉",
+    "streak_one": "{{count}} dia seguido",
+    "streak_other": "{{count}} dias seguidos",
+    "studiedAgo_one": "estudado há {{count}} dia",
+    "studiedAgo_other": "estudado há {{count}} dias",
+    "review": "Revisar"
   }
 }

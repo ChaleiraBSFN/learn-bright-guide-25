@@ -1334,5 +1334,15 @@
     "examDifficulty": "Difficoltà",
     "examLevel": "Livello scolastico",
     "examSubmit": "Genera verifica"
+  },
+  "dailyReview": {
+    "title": "Ripasso del giorno",
+    "subtitle": "Ripassa ora per non dimenticare",
+    "allDone": "Tutto ripassato! Continua 🎉",
+    "streak_one": "{{count}} giorno di fila",
+    "streak_other": "{{count}} giorni di fila",
+    "studiedAgo_one": "studiato {{count}} giorno fa",
+    "studiedAgo_other": "studiato {{count}} giorni fa",
+    "review": "Ripassa"
   }
 }

@@ -1334,5 +1334,19 @@
     "examDifficulty": "Сложность",
     "examLevel": "Уровень обучения",
     "examSubmit": "Создать работу"
+  },
+  "dailyReview": {
+    "title": "Повторение дня",
+    "subtitle": "Повтори сейчас, чтобы не забыть",
+    "allDone": "Всё повторено! Продолжай 🎉",
+    "streak_one": "{{count}} день подряд",
+    "streak_other": "{{count}} дней подряд",
+    "studiedAgo_one": "изучено {{count}} день назад",
+    "studiedAgo_other": "изучено {{count}} дней назад",
+    "review": "Повторить",
+    "streak_few": "{{count}} дня подряд",
+    "streak_many": "{{count}} дней подряд",
+    "studiedAgo_few": "изучено {{count}} дня назад",
+    "studiedAgo_many": "изучено {{count}} дней назад"
   }
 }

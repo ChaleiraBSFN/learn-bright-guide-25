@@ -1328,5 +1328,15 @@
     "examDifficulty": "Difficulty",
     "examLevel": "School level",
     "examSubmit": "Generate test"
+  },
+  "dailyReview": {
+    "title": "Daily review",
+    "subtitle": "Review now so you don't forget what you studied",
+    "allDone": "All reviewed! Keep studying 🎉",
+    "streak_one": "{{count}} day streak",
+    "streak_other": "{{count}} day streak",
+    "studiedAgo_one": "studied {{count}} day ago",
+    "studiedAgo_other": "studied {{count}} days ago",
+    "review": "Review"
   }
 }

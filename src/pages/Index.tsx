@@ -43,6 +43,7 @@ const PlanComparison = lazy(() => import("@/components/PlanComparison").then((m)
 const SocialProof = lazy(() => import("@/components/home/SocialProof").then((m) => ({ default: m.SocialProof })));
 const HowItWorks = lazy(() => import("@/components/home/HowItWorks").then((m) => ({ default: m.HowItWorks })));
 const ExamModeCard = lazy(() => import("@/components/ExamModeCard"));
+const DailyReviewCard = lazy(() => import("@/components/DailyReviewCard"));
 const StudyChat = lazy(() => import("@/components/StudyChat").then((m) => ({ default: m.StudyChat })));
 const AccountPanel = lazy(() => import("@/components/AccountPanel"));
 
@@ -767,6 +768,16 @@ const Index = () => {
                 </Suspense>
               )}
 
+
+              {/* Revisão espaçada */}
+              <Suspense fallback={null}>
+                <DailyReviewCard
+                  onReview={(tema) => {
+                    setExercisePresetTema(tema);
+                    setActiveTab("exercises");
+                  }}
+                />
+              </Suspense>
 
               {/* Modo Prova */}
               <Suspense fallback={null}>

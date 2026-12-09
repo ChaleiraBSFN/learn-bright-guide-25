@@ -1334,5 +1334,15 @@
     "examDifficulty": "Difficulté",
     "examLevel": "Niveau scolaire",
     "examSubmit": "Générer le contrôle"
+  },
+  "dailyReview": {
+    "title": "Révision du jour",
+    "subtitle": "Révise maintenant pour ne pas oublier",
+    "allDone": "Tout est révisé ! Continue 🎉",
+    "streak_one": "{{count}} jour d'affilée",
+    "streak_other": "{{count}} jours d'affilée",
+    "studiedAgo_one": "étudié il y a {{count}} jour",
+    "studiedAgo_other": "étudié il y a {{count}} jours",
+    "review": "Réviser"
   }
 }

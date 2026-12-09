@@ -1334,5 +1334,15 @@
     "examDifficulty": "Schwierigkeit",
     "examLevel": "Schulstufe",
     "examSubmit": "Test erstellen"
+  },
+  "dailyReview": {
+    "title": "Tageswiederholung",
+    "subtitle": "Wiederhole jetzt, damit du nichts vergisst",
+    "allDone": "Alles wiederholt! Weiter so 🎉",
+    "streak_one": "{{count}} Tag in Folge",
+    "streak_other": "{{count}} Tage in Folge",
+    "studiedAgo_one": "vor {{count}} Tag gelernt",
+    "studiedAgo_other": "vor {{count}} Tagen gelernt",
+    "review": "Wiederholen"
   }
 }
