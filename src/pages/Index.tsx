@@ -835,7 +835,7 @@ const Index = () => {
               </Suspense>
 
               {/* Tabs */}
-              <Tabs id="study-workspace" value={activeTab} onValueChange={setActiveTab} className="w-full scroll-mt-24">
+              <Tabs id="study-workspace" value={activeTab} onValueChange={(v) => (v === "pro" ? navigate("/pro") : setActiveTab(v))} className="w-full scroll-mt-24">
                 <TabsList className="w-full grid grid-cols-3 h-auto gap-2 bg-transparent p-0">
 
                   {settings.studyGenEnabled && (

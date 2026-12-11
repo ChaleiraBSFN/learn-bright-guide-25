@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, Send, Loader2, Sparkles, Trash2, ImagePlus, X, Copy, Check } from "lucide-react";
+import { ArrowLeft, Send, Sparkles, Trash2, ImagePlus, X, Copy, Check, Square, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { SEO } from "@/components/SEO";
@@ -123,6 +123,31 @@ const CopyableBlock = ({ text, children }: { text: string; children: ReactNode }
 
 
 
+const MessageActions = ({ text, canRegenerate, onRegenerate }: { text: string; canRegenerate: boolean; onRegenerate: () => void }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch { /* sem permissão de clipboard */ }
+  };
+  const btn = "inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground";
+  return (
+    <div className="mt-2 flex items-center gap-1 border-t border-foreground/5 pt-1.5">
+      <button type="button" onClick={copy} className={btn} aria-label="Copiar resposta">
+        {copied ? <Check className="h-3.5 w-3.5 text-secondary" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? "Copiado" : "Copiar"}
+      </button>
+      {canRegenerate && (
+        <button type="button" onClick={onRegenerate} className={btn} aria-label="Gerar outra resposta">
+          <RefreshCw className="h-3.5 w-3.5" /> Outra resposta
+        </button>
+      )}
+    </div>
+  );
+};
+
 const ChatBuddy = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -148,6 +173,26 @@ const ChatBuddy = () => {
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  /** Só rola sozinho se o aluno estiver perto do fim (não atrapalha quem subiu para reler). */
+  const stickRef = useRef(true);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const fromBottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      stickRef.current = fromBottom < 160;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Campo de texto cresce com o conteúdo
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
 
   // If we navigated in with state, persist it as the current session
   useEffect(() => {
@@ -168,7 +213,8 @@ const ChatBuddy = () => {
       const slim = messages.slice(-30).map(m => ({ ...m, images: m.images?.slice(0, 3) }));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
     } catch {}
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (stickRef.current) endRef.current?.scrollIntoView({ behavior: loading ? "auto" : "smooth", block: "end" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
 
   useEffect(() => { inputRef.current?.focus(); }, []);
@@ -194,20 +240,37 @@ const ChatBuddy = () => {
     if (fileRef.current) fileRef.current.value = "";
   };
 
-  const send = async () => {
-    const text = input.trim();
+  const send = (override?: string) => {
+    const text = (override ?? input).trim();
     if ((!text && pendingImages.length === 0) || loading) return;
     const userMsg: ChatMessage = {
       role: "user",
       text,
       images: pendingImages.map(i => ({ mimeType: i.mimeType, data: i.data, preview: i.preview })),
     };
-    const next: ChatMessage[] = [...messages, userMsg, { role: "model", text: "" }];
-    const snapshot = messages;
-    setMessages(next);
-    setInput("");
+    if (override === undefined) setInput("");
     setPendingImages([]);
+    stickRef.current = true;
+    return runTurn(messages, userMsg);
+  };
+
+  /** Refaz a última resposta do Buddy. */
+  const regenerate = () => {
+    if (loading) return;
+    const lastUser = [...messages].reverse().findIndex(m => m.role === "user");
+    if (lastUser === -1) return;
+    const idx = messages.length - 1 - lastUser;
+    runTurn(messages.slice(0, idx), messages[idx]);
+  };
+
+  const stop = () => abortRef.current?.abort();
+
+  const runTurn = async (snapshot: ChatMessage[], userMsg: ChatMessage) => {
+    setMessages([...snapshot, userMsg, { role: "model", text: "" }]);
     setLoading(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let acc = "";
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -222,6 +285,7 @@ const ChatBuddy = () => {
         method: "POST",
         headers,
         body: JSON.stringify({ messages: recent, idioma: i18n.language }),
+        signal: controller.signal,
       });
       if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({}));
@@ -230,7 +294,6 @@ const ChatBuddy = () => {
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
-      let acc = "";
       let lastFlush = 0;
       let timer: number | undefined;
       const flush = () => {
@@ -246,7 +309,7 @@ const ChatBuddy = () => {
       };
       const scheduleFlush = () => {
         if (timer) return;
-        const wait = Math.max(0, 90 - (performance.now() - lastFlush));
+        const wait = Math.max(0, 50 - (performance.now() - lastFlush));
         timer = window.setTimeout(() => {
           timer = undefined;
           flush();
@@ -311,9 +374,24 @@ const ChatBuddy = () => {
         }
       }
     } catch (e: any) {
-      toast({ title: t("chatBuddy.errorTitle", "Erro"), description: e.message, variant: "destructive" });
-      setMessages(snapshot);
+      if (e?.name === "AbortError") {
+        // Parado pelo aluno: mantém o que já chegou (ou remove a bolha vazia).
+        setMessages(curr => {
+          const copy = [...curr];
+          const last = copy[copy.length - 1];
+          if (last?.role === "model") {
+            if (acc.trim()) copy[copy.length - 1] = { ...last, text: acc };
+            else copy.pop();
+          }
+          return copy;
+        });
+      } else {
+        toast({ title: t("chatBuddy.errorTitle", "Erro"), description: e.message, variant: "destructive" });
+        setMessages(snapshot);
+        setInput(curr => curr || userMsg.text);
+      }
     } finally {
+      abortRef.current = null;
       setLoading(false);
       setTimeout(() => inputRef.current?.focus(), 50);
     }
@@ -327,7 +405,7 @@ const ChatBuddy = () => {
   };
 
   const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
   };
 
   const onPaste = (e: React.ClipboardEvent) => {
@@ -380,7 +458,7 @@ const ChatBuddy = () => {
                   t("chatBuddy.s3", "Escreva uma função em Python para ordenar lista"),
                   t("chatBuddy.s4", "Me dê 3 exercícios sobre equação do 2º grau"),
                 ].map((s, i) => (
-                  <button key={i} onClick={() => setInput(s)} className="text-left text-xs sm:text-sm rounded-xl border-2 border-foreground/10 bg-background/60 hover:bg-primary/5 hover:border-primary/30 px-3 py-2.5 transition-colors">
+                  <button key={i} onClick={() => send(s)} className="chip-glass text-left text-xs sm:text-sm">
                     {s}
                   </button>
                 ))}
@@ -443,6 +521,13 @@ const ChatBuddy = () => {
                   </div>
                 ) : (
                   m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                )}
+                {m.role === "model" && m.text && !(loading && i === messages.length - 1) && (
+                  <MessageActions
+                    text={m.text}
+                    canRegenerate={i === messages.length - 1}
+                    onRegenerate={regenerate}
+                  />
                 )}
               </div>
             </div>
@@ -509,11 +594,17 @@ const ChatBuddy = () => {
               onPaste={onPaste}
               placeholder={t("chatBuddy.placeholder", "Pergunte qualquer coisa…")}
               className="flex-1 min-h-[44px] max-h-40 resize-none border-0 bg-transparent focus-visible:ring-0 text-sm px-2 py-2"
-              disabled={loading}
+              rows={1}
             />
-            <Button onClick={send} disabled={loading || (!input.trim() && pendingImages.length === 0)} size="icon" className="h-10 w-10 rounded-xl shrink-0">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            </Button>
+            {loading ? (
+              <Button onClick={stop} size="icon" variant="outline" className="h-10 w-10 rounded-xl shrink-0" aria-label={t("chatBuddy.stop", "Parar resposta")} title={t("chatBuddy.stop", "Parar resposta")}>
+                <Square className="h-3.5 w-3.5 fill-current" />
+              </Button>
+            ) : (
+              <Button onClick={() => send()} disabled={!input.trim() && pendingImages.length === 0} size="icon" className="h-10 w-10 rounded-xl shrink-0" aria-label={t("chatBuddy.send", "Enviar")}>
+                <Send className="h-4 w-4" />
+              </Button>
+            )}
           </div>
           <p className="text-[10px] text-muted-foreground text-center mt-1.5">{t("chatBuddy.disclaimer", "Powered by Gemini · pode cometer erros, verifique informações importantes.")}</p>
         </div>

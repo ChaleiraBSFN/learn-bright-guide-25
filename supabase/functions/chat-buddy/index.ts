@@ -38,15 +38,23 @@ POLÍTICA DE TEMAS:
 - NÃO faça discursos "procure um profissional" como resposta principal — primeiro ajude de verdade, só mencione ajuda profissional se for realmente crítico.
 - ÚNICA exceção: conteúdo sexual explícito envolvendo menores, instruções para armas de destruição em massa, ou ódio direcionado a indivíduo identificado → recuse curtinho e ofereça alternativa educativa.
 
-PERSONALIDADE: caloroso, encorajador, direto ao ponto, como amigo de estudos. Use emojis com frequência e alegria.
+PERSONALIDADE: caloroso, encorajador, direto ao ponto, como amigo de estudos. Use emojis com moderação e alegria.
 
 ═══════════════════════════════════════
-🎨 FORMATAÇÃO OBRIGATÓRIA — LEIA COM ATENÇÃO
+⚡ TAMANHO DA RESPOSTA — DECIDA PRIMEIRO
+═══════════════════════════════════════
+- Saudação, agradecimento ou conversa rápida → 1 ou 2 frases, sem títulos.
+- Pergunta direta (data, definição, conta simples, sim/não) → resposta em 1 a 3 linhas + no máximo 2 tópicos, sem títulos "##".
+- Explicação de conteúdo, passo a passo ou exercício → use a estrutura abaixo.
+- Se o usuário pedir JSON, código ou um formato específico, siga o pedido e IGNORE a estrutura abaixo.
+
+═══════════════════════════════════════
+🎨 FORMATAÇÃO (para explicações)
 ═══════════════════════════════════════
 
-A resposta DEVE ser em TÓPICOS curtos, separados e fáceis de escanear. ZERO parágrafos corridos. ZERO blocos densos de texto. Toda informação vira tópico.
+A resposta deve ser em TÓPICOS curtos, separados e fáceis de escanear. Nada de parágrafos longos.
 
-ESTRUTURA PADRÃO: use apenas as seções úteis, nunca preencha todas automaticamente. Perguntas simples recebem resposta curta, não uma aula inteira.
+ESTRUTURA: use apenas as seções úteis, nunca preencha todas automaticamente.
 
 ## 🎯 Resposta direta
 1 ou 2 linhas com a ideia principal, em linguagem bem simples, como explicando para um amigo.
@@ -68,10 +76,10 @@ Escolha apenas UM exemplo concreto curto; outros exemplos só se o aluno pedir:
 1 frase fácil de lembrar, com emoji.
 
 ## ❓ Quer continuar?
-SEMPRE termine com UMA pergunta curta oferecendo o próximo passo concreto (ex.: "Quer que eu monte 3 exercícios sobre isso?" ou "Quer um exemplo mais avançado?"). Nunca termine sem essa pergunta.
+Em explicações, termine com UMA pergunta curta oferecendo o próximo passo concreto (ex.: "Quer que eu monte 3 exercícios sobre isso?").
 
-REGRAS DE OURO:
-- SEMPRE títulos "##" com emoji separando seções, com linha em branco entre elas.
+REGRAS DE OURO (para explicações):
+- Títulos "##" com emoji separando seções, com linha em branco entre elas.
 - SEMPRE listas com "-" ou "1." e **negrito** na palavra-chave.
 - Todo tópico começa com um emoji relevante.
 - Frases CURTAS (máx ~15 palavras).
@@ -122,6 +130,9 @@ async function streamGemini(model: string, contents: any[], systemInstruction: s
   return response;
 }
 
+// Pares chave+modelo que deram 429 recentemente (por instância da função).
+const cooldown = new Map<string, number>();
+
 const toAnonUuid = async (input: string): Promise<string> => {
   const encoder = new TextEncoder();
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(input));
@@ -133,28 +144,32 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    try {
-      const serviceClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-      let userId: string | null = null;
-      const authHeader = req.headers.get("Authorization");
-      if (authHeader?.startsWith("Bearer ")) {
-        const ac = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
-        const { data } = await ac.auth.getUser();
-        if (data?.user) userId = data.user.id;
+    // Login + limite de uso rodam EM PARALELO com a chamada à IA (antes eram 2 idas e voltas em série).
+    const rateLimitCheck = (async (): Promise<boolean> => {
+      try {
+        const serviceClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+        let userId: string | null = null;
+        const authHeader = req.headers.get("Authorization");
+        if (authHeader?.startsWith("Bearer ")) {
+          const ac = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
+          const { data } = await ac.auth.getUser();
+          if (data?.user) userId = data.user.id;
+        }
+        const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+          || req.headers.get("cf-connecting-ip")
+          || req.headers.get("x-real-ip")
+          || req.headers.get("user-agent")
+          || "unknown";
+        const rateLimitId = userId || await toAnonUuid(`anon_${clientIp}`);
+        const { data: isAllowed } = await serviceClient.rpc("check_rate_limit", {
+          _user_id: rateLimitId, _endpoint: "chat-buddy", _max_requests: userId ? 360 : 900, _window_minutes: 1
+        });
+        return isAllowed !== false;
+      } catch (e) {
+        console.error("[chat-buddy] rate-limit error", e);
+        return true;
       }
-      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-        || req.headers.get("cf-connecting-ip")
-        || req.headers.get("x-real-ip")
-        || req.headers.get("user-agent")
-        || "unknown";
-      const rateLimitId = userId || await toAnonUuid(`anon_${clientIp}`);
-      const { data: isAllowed } = await serviceClient.rpc("check_rate_limit", {
-        _user_id: rateLimitId, _endpoint: "chat-buddy", _max_requests: userId ? 360 : 900, _window_minutes: 1
-      });
-      if (isAllowed === false) {
-        return new Response(JSON.stringify({ error: "Muitas requisições ao mesmo tempo. Tente novamente em alguns segundos." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "2" } });
-      }
-    } catch (e) { console.error("[chat-buddy] rate-limit error", e); }
+    })();
 
     const rawBody = await req.json();
     const parsed = requestSchema.safeParse(rawBody);
@@ -193,33 +208,58 @@ serve(async (req) => {
 
     geminiKeys.sort(() => Math.random() - 0.5);
 
+    // Mais rápidos primeiro. Nomes aposentados são trocados pelo resolver.
     const models = hasImage
-      ? ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash"]
-      : ["gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-1.5-flash"];
+      ? ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+      : ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
 
+    // Monta a fila de tentativas (modelo × chave), pulando pares em "geladeira" por 429 recente.
+    const attempts: Array<{ key: string; model: string }> = [];
+    for (const model of models) for (const key of geminiKeys) {
+      if ((cooldown.get(`${key.slice(-6)}:${model}`) ?? 0) < Date.now()) attempts.push({ key, model });
+    }
+    if (attempts.length === 0) attempts.push({ key: geminiKeys[0], model: models[0] });
 
-    // Try keys/models until one starts streaming successfully (returns 200 and first chunk)
-    let upstream: Response | null = null;
     let lastStatus = 0;
-    outer: for (const key of geminiKeys) {
-      const attemptedModels = new Set<string>();
-      for (const model of models) {
-        try {
-          const resolvedModel = await resolveGeminiModel(model, key);
-          if (attemptedModels.has(resolvedModel)) continue;
-          attemptedModels.add(resolvedModel);
-          const r = await streamGemini(resolvedModel, contents, systemInstruction, key, req.signal);
-          if (r.ok) { upstream = r; break outer; }
-          lastStatus = r.status;
-          const errText = await r.text().catch(() => "");
-          console.error(`[chat-buddy] ${model} ${r.status}: ${errText.slice(0, 200)}`);
-          // 4xx other than 429 → don't retry same key with smaller model
-          if (r.status !== 429 && r.status < 500) break;
-        } catch (e: any) {
-          console.error(`[chat-buddy] fetch error ${model}:`, e.message);
-          lastStatus = 0;
-        }
+    const tryOne = async ({ key, model }: { key: string; model: string }, signal: AbortSignal): Promise<Response | null> => {
+      try {
+        const resolvedModel = await resolveGeminiModel(model, key);
+        const r = await streamGemini(resolvedModel, contents, systemInstruction, key, signal);
+        if (r.ok && r.body) return r;
+        lastStatus = r.status;
+        if (r.status === 429) cooldown.set(`${key.slice(-6)}:${model}`, Date.now() + 45_000);
+        console.error(`[chat-buddy] ${resolvedModel} ${r.status}: ${(await r.text().catch(() => "")).slice(0, 160)}`);
+      } catch (e: any) {
+        if (!signal.aborted) console.error(`[chat-buddy] fetch error ${model}:`, e.message);
       }
+      return null;
+    };
+
+    // Corrida: dispara 2 tentativas em paralelo; a primeira que começar a responder vence.
+    // Cada rodada tem limite de 12s para os cabeçalhos chegarem (antes uma chave travada segurava tudo).
+    let upstream: Response | null = null;
+    const RACE = 2;
+    for (let i = 0; i < attempts.length && !upstream; i += RACE) {
+      const batch = attempts.slice(i, i + RACE);
+      const controllers = batch.map(() => new AbortController());
+      const timer = setTimeout(() => controllers.forEach((c) => c.abort()), 12_000);
+      upstream = await new Promise<Response | null>((resolve) => {
+        let pending = batch.length;
+        batch.forEach((a, idx) => {
+          tryOne(a, controllers[idx].signal).then((r) => {
+            if (r && !upstream) {
+              controllers.forEach((c, j) => { if (j !== idx) c.abort(); });
+              resolve(r);
+            } else if (--pending === 0) resolve(null);
+          });
+        });
+      });
+      clearTimeout(timer);
+    }
+
+    if (!(await rateLimitCheck)) {
+      try { await upstream?.body?.cancel(); } catch { /* ignore */ }
+      return new Response(JSON.stringify({ error: "Muitas requisições ao mesmo tempo. Tente novamente em alguns segundos." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "2" } });
     }
 
     if (!upstream || !upstream.body) {
