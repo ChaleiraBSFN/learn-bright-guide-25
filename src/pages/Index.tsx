@@ -1020,6 +1020,13 @@ const Index = () => {
                   imagesLoading={imagesLoading}
                 />
               </Suspense>
+
+              {/* Um anúncio só depois de uma lista de exercícios completa, longe dos botões. */}
+              {(exerciseContent.exercicios?.length ?? 0) >= 3 && (
+                <div className="mt-10">
+                  <Suspense fallback={null}><AdSenseSlot variant="card" /></Suspense>
+                </div>
+              )}
             </motion.div>
           ) : planContent ? (
             <motion.div
