@@ -1344,5 +1344,25 @@
     "studiedAgo_one": "{{count}}日前に学習",
     "studiedAgo_other": "{{count}}日前に学習",
     "review": "復習する"
+  },
+  "quickActions": {
+    "title": "その他の学習方法",
+    "subtitle": "テーマを一度入力して、次のステップを選びましょう。",
+    "topicLabel": "テーマ",
+    "placeholder": "例：光合成、分数、フランス革命",
+    "hint": "テーマを入力するとボタンが有効になります。自動で生成されるものはありません。",
+    "summaryTitle": "要点まとめ",
+    "summaryDesc": "短く視覚的でわかりやすいまとめです。",
+    "summaryAction": "テーマをまとめる",
+    "practiceTitle": "5問の練習",
+    "practiceDesc": "解いて、強化が必要な部分を見つけましょう。",
+    "practiceAction": "練習を始める",
+    "planTitle": "7日間の学習計画",
+    "planDesc": "このテーマで1週間の学習を整理します。",
+    "planAction": "計画を作る",
+    "chatTitle": "Buddyと会話",
+    "chatDesc": "テーマをチャットに持ち込み、自由に質問できます。",
+    "chatAction": "会話を開く",
+    "chatPrompt": "{{topic}}について学びたいです。短い箇条書きで説明し、最後に私への質問をしてください。"
   }
 }

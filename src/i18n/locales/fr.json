@@ -1344,5 +1344,25 @@
     "studiedAgo_one": "étudié il y a {{count}} jour",
     "studiedAgo_other": "étudié il y a {{count}} jours",
     "review": "Réviser"
+  },
+  "quickActions": {
+    "title": "Autres façons d’étudier",
+    "subtitle": "Saisissez un sujet une fois et choisissez la prochaine étape.",
+    "topicLabel": "Sujet",
+    "placeholder": "Ex. : photosynthèse, fractions ou Révolution française",
+    "hint": "Saisissez un sujet pour activer les boutons. Rien ne sera généré automatiquement.",
+    "summaryTitle": "Résumé en points",
+    "summaryDesc": "Un résumé court, visuel et direct.",
+    "summaryAction": "Résumer le sujet",
+    "practiceTitle": "Entraînement de 5 questions",
+    "practiceDesc": "Entraînez-vous et repérez ce qu’il faut renforcer.",
+    "practiceAction": "Commencer",
+    "planTitle": "Programme de 7 jours",
+    "planDesc": "Organisez une semaine d’étude sur ce sujet.",
+    "planAction": "Créer le programme",
+    "chatTitle": "Discussion avec Buddy",
+    "chatDesc": "Amenez le sujet dans le chat et posez vos questions.",
+    "chatAction": "Ouvrir le chat",
+    "chatPrompt": "Je veux apprendre {{topic}}. Explique en points courts et termine par une question pour moi."
   }
 }

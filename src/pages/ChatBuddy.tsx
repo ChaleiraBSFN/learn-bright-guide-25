@@ -142,7 +142,7 @@ const ChatBuddy = () => {
     if (initial?.historyId) return initial.historyId as string;
     try { return localStorage.getItem(HISTORY_ID_KEY); } catch { return null; }
   });
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => typeof initial?.draft === "string" ? initial.draft : "");
   const [pendingImages, setPendingImages] = useState<ChatImage[]>([]);
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);

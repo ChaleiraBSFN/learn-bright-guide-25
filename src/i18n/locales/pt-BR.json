@@ -1338,5 +1338,25 @@
     "studiedAgo_one": "estudado há {{count}} dia",
     "studiedAgo_other": "estudado há {{count}} dias",
     "review": "Revisar"
+  },
+  "quickActions": {
+    "title": "Outras formas de estudar",
+    "subtitle": "Digite um tema uma vez e escolha o próximo passo.",
+    "topicLabel": "Tema",
+    "placeholder": "Ex.: fotossíntese, frações ou Revolução Francesa",
+    "hint": "Preencha o tema para ativar os botões. Nada será gerado automaticamente.",
+    "summaryTitle": "Resumo em tópicos",
+    "summaryDesc": "Um resumo curto, visual e direto.",
+    "summaryAction": "Resumir tema",
+    "practiceTitle": "Treino com 5 questões",
+    "practiceDesc": "Pratique e descubra o que precisa reforçar.",
+    "practiceAction": "Começar treino",
+    "planTitle": "Roteiro de 7 dias",
+    "planDesc": "Organize uma semana de estudos com esse tema.",
+    "planAction": "Montar roteiro",
+    "chatTitle": "Conversa com o Buddy",
+    "chatDesc": "Leve o tema ao chat e pergunte do seu jeito.",
+    "chatAction": "Abrir conversa",
+    "chatPrompt": "Quero aprender sobre {{topic}}. Explique em tópicos curtos e termine com uma pergunta para mim."
   }
 }

@@ -1344,5 +1344,25 @@
     "studiedAgo_one": "{{count}}天前学习",
     "studiedAgo_other": "{{count}}天前学习",
     "review": "复习"
+  },
+  "quickActions": {
+    "title": "更多学习方式",
+    "subtitle": "输入一次主题，然后选择下一步。",
+    "topicLabel": "主题",
+    "placeholder": "例如：光合作用、分数或法国大革命",
+    "hint": "填写主题后即可使用按钮，不会自动生成任何内容。",
+    "summaryTitle": "要点总结",
+    "summaryDesc": "简短、直观、清晰的总结。",
+    "summaryAction": "总结主题",
+    "practiceTitle": "5题练习",
+    "practiceDesc": "通过练习找出需要加强的地方。",
+    "practiceAction": "开始练习",
+    "planTitle": "7天学习计划",
+    "planDesc": "围绕这个主题安排一周的学习。",
+    "planAction": "制定计划",
+    "chatTitle": "与Buddy聊天",
+    "chatDesc": "把主题带到聊天中，用自己的方式提问。",
+    "chatAction": "打开聊天",
+    "chatPrompt": "我想学习{{topic}}。请用简短的要点解释，最后问我一个问题。"
   }
 }

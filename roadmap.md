@@ -1,5 +1,5 @@
 # Current tasks
-- [ ] Add home study shortcut cards with working summary, exercise, seven-day plan and chat actions in nine languages; verify desktop and mobile flows.
+- [x] Add home study shortcut cards with working summary, exercise, seven-day plan and chat actions in nine languages; verify desktop and mobile flows.
 - [x] Finalize the translated daily-review suggestions and study streak, and verify the signed-in review-to-exercises flow.
 - [x] Expand Buddy Pro with visual maps, review plans, saved materials, flashcard mastery, mistake review, exports and a focus timer; translate into nine languages and test practice logic.
 - [ ] Verify new Buddy tools end-to-end as an active subscriber (requesting user's account currently reports free; no entitlement changes authorized).

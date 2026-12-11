@@ -11,12 +11,14 @@ import { StudyPlanFormData } from "@/types/study";
 interface StudyPlanFormProps {
   onSubmit: (data: StudyPlanFormData) => void;
   isLoading: boolean;
+  presetTema?: string;
+  presetDias?: number;
 }
 
-export function StudyPlanForm({ onSubmit, isLoading }: StudyPlanFormProps) {
-  const [tema, setTema] = useState("");
+export function StudyPlanForm({ onSubmit, isLoading, presetTema, presetDias }: StudyPlanFormProps) {
+  const [tema, setTema] = useState(presetTema ?? "");
   const [nivel, setNivel] = useState("");
-  const [dias, setDias] = useState("");
+  const [dias, setDias] = useState(presetDias ? String(presetDias) : "");
   const [duvidas, setDuvidas] = useState("");
   const { t } = useTranslation();
 

@@ -1338,5 +1338,25 @@
     "studiedAgo_one": "estudiado hace {{count}} día",
     "studiedAgo_other": "estudiado hace {{count}} días",
     "review": "Repasar"
+  },
+  "quickActions": {
+    "title": "Otras formas de estudiar",
+    "subtitle": "Escribe un tema una vez y elige el próximo paso.",
+    "topicLabel": "Tema",
+    "placeholder": "Ej.: fotosíntesis, fracciones o Revolución Francesa",
+    "hint": "Escribe un tema para activar los botones. No se generará nada automáticamente.",
+    "summaryTitle": "Resumen en puntos",
+    "summaryDesc": "Un resumen corto, visual y directo.",
+    "summaryAction": "Resumir tema",
+    "practiceTitle": "Práctica con 5 preguntas",
+    "practiceDesc": "Practica y descubre qué necesitas reforzar.",
+    "practiceAction": "Empezar práctica",
+    "planTitle": "Plan de 7 días",
+    "planDesc": "Organiza una semana de estudio con este tema.",
+    "planAction": "Crear plan",
+    "chatTitle": "Conversa con Buddy",
+    "chatDesc": "Lleva el tema al chat y pregunta a tu manera.",
+    "chatAction": "Abrir conversación",
+    "chatPrompt": "Quiero aprender sobre {{topic}}. Explícalo en puntos cortos y termina con una pregunta para mí."
   }
 }

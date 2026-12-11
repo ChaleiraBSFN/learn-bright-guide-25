@@ -1338,5 +1338,25 @@
     "studiedAgo_one": "studied {{count}} day ago",
     "studiedAgo_other": "studied {{count}} days ago",
     "review": "Review"
+  },
+  "quickActions": {
+    "title": "More ways to study",
+    "subtitle": "Enter a topic once and choose your next step.",
+    "topicLabel": "Topic",
+    "placeholder": "e.g. photosynthesis, fractions or the French Revolution",
+    "hint": "Enter a topic to enable the buttons. Nothing will be generated automatically.",
+    "summaryTitle": "Summary in bullet points",
+    "summaryDesc": "A short, visual and clear summary.",
+    "summaryAction": "Summarize topic",
+    "practiceTitle": "5-question practice",
+    "practiceDesc": "Practice and find out what needs more work.",
+    "practiceAction": "Start practice",
+    "planTitle": "7-day study plan",
+    "planDesc": "Organize a week of study around this topic.",
+    "planAction": "Build plan",
+    "chatTitle": "Chat with Buddy",
+    "chatDesc": "Take the topic to chat and ask in your own way.",
+    "chatAction": "Open chat",
+    "chatPrompt": "I want to learn about {{topic}}. Explain it in short bullet points and finish with a question for me."
   }
 }

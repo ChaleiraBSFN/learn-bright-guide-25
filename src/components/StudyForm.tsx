@@ -38,6 +38,8 @@ interface StudyFormProps {
   isLoading: boolean;
   /** Tema sugerido (chips do hero). Preenche o campo quando muda. */
   presetTema?: string;
+  /** Define o formato resumido quando o atalho de resumo for usado. */
+  presetModoResumo?: boolean;
 }
 
 const SUBJECTS: Array<{ key: string; icon: LucideIcon }> = [
@@ -66,7 +68,7 @@ const stepVariants = {
   exit: { opacity: 0, x: -24 },
 };
 
-export function StudyForm({ onSubmit, isLoading, presetTema }: StudyFormProps) {
+export function StudyForm({ onSubmit, isLoading, presetTema, presetModoResumo }: StudyFormProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [materia, setMateria] = useState<string>("");
@@ -99,7 +101,8 @@ export function StudyForm({ onSubmit, isLoading, presetTema }: StudyFormProps) {
     if (!presetTema) return;
     setTema(presetTema);
     setStep(2);
-  }, [presetTema]);
+    if (typeof presetModoResumo === "boolean") setModoResumo(presetModoResumo);
+  }, [presetTema, presetModoResumo]);
 
   const niveis = [
     { value: "fundamental1", label: t("form.levelFundamental1") },

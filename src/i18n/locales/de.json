@@ -1344,5 +1344,25 @@
     "studiedAgo_one": "vor {{count}} Tag gelernt",
     "studiedAgo_other": "vor {{count}} Tagen gelernt",
     "review": "Wiederholen"
+  },
+  "quickActions": {
+    "title": "Weitere Lernwege",
+    "subtitle": "Gib ein Thema ein und wähle den nächsten Schritt.",
+    "topicLabel": "Thema",
+    "placeholder": "z. B. Fotosynthese, Brüche oder Französische Revolution",
+    "hint": "Gib ein Thema ein, um die Buttons zu aktivieren. Es wird nichts automatisch erstellt.",
+    "summaryTitle": "Zusammenfassung in Punkten",
+    "summaryDesc": "Eine kurze, visuelle und klare Zusammenfassung.",
+    "summaryAction": "Thema zusammenfassen",
+    "practiceTitle": "Training mit 5 Fragen",
+    "practiceDesc": "Übe und erkenne, was du noch festigen solltest.",
+    "practiceAction": "Training starten",
+    "planTitle": "7-Tage-Lernplan",
+    "planDesc": "Organisiere eine Lernwoche zu diesem Thema.",
+    "planAction": "Plan erstellen",
+    "chatTitle": "Chat mit Buddy",
+    "chatDesc": "Nimm das Thema in den Chat mit und frage auf deine Art.",
+    "chatAction": "Chat öffnen",
+    "chatPrompt": "Ich möchte etwas über {{topic}} lernen. Erkläre es in kurzen Punkten und stelle mir zum Schluss eine Frage."
   }
 }

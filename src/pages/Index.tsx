@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { StudyForm } from "@/components/StudyForm";
 import { Hero } from "@/components/home/Hero";
@@ -44,6 +44,7 @@ const SocialProof = lazy(() => import("@/components/home/SocialProof").then((m) 
 const HowItWorks = lazy(() => import("@/components/home/HowItWorks").then((m) => ({ default: m.HowItWorks })));
 const ExamModeCard = lazy(() => import("@/components/ExamModeCard"));
 const DailyReviewCard = lazy(() => import("@/components/DailyReviewCard"));
+const StudyQuickActions = lazy(() => import("@/components/StudyQuickActions"));
 const StudyChat = lazy(() => import("@/components/StudyChat").then((m) => ({ default: m.StudyChat })));
 const AccountPanel = lazy(() => import("@/components/AccountPanel"));
 
@@ -121,6 +122,7 @@ const getSettings = (): PlatformSettings => {
 };
 
 const Index = () => {
+  const navigate = useNavigate();
   const deferredReady = useDeferredMount();
   const [isLoading, setIsLoading] = useState(false);
   const [isFinishingStudy, setIsFinishingStudy] = useState(false);
@@ -149,14 +151,19 @@ const Index = () => {
     return "history";
   });
   const [presetTema, setPresetTema] = useState<string | undefined>(undefined);
+  const [presetModoResumo, setPresetModoResumo] = useState<boolean | undefined>(undefined);
   const [exercisePresetTema, setExercisePresetTema] = useState<string | undefined>(undefined);
+  const [planPreset, setPlanPreset] = useState<{ tema: string; dias: number; id: number } | null>(null);
   const [introOpen, setIntroOpen] = useState(true);
 
   const submitRef = useRef<((data: StudyFormData) => void) | null>(null);
 
   const handlePickTopic = useCallback((topic: string, tab: string = "study") => {
     setActiveTab(tab);
-    if (topic) setPresetTema(topic);
+    if (topic) {
+      setPresetTema(topic);
+      setPresetModoResumo(false);
+    }
     // Gera na própria tela inicial, sem redirecionar para a home completa
     if (topic && tab === "study") {
       setTimeout(() => {
@@ -424,6 +431,34 @@ const Index = () => {
   };
 
   submitRef.current = handleSubmit;
+
+  const openWorkspaceTab = useCallback((tab: string) => {
+    setIntroOpen(false);
+    setActiveTab(tab);
+    window.setTimeout(() => {
+      document.getElementById("study-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  }, []);
+
+  const handleQuickSummary = useCallback((topic: string) => {
+    setPresetTema(topic);
+    setPresetModoResumo(true);
+    openWorkspaceTab("study");
+  }, [openWorkspaceTab]);
+
+  const handleQuickPractice = useCallback((topic: string) => {
+    setExercisePresetTema(topic);
+    openWorkspaceTab("exercises");
+  }, [openWorkspaceTab]);
+
+  const handleQuickPlan = useCallback((topic: string) => {
+    setPlanPreset({ tema: topic, dias: 7, id: Date.now() });
+    openWorkspaceTab("plan");
+  }, [openWorkspaceTab]);
+
+  const handleQuickChat = useCallback((topic: string) => {
+    navigate("/chat-buddy", { state: { draft: t("quickActions.chatPrompt", { topic }) } });
+  }, [navigate, t]);
 
 
 
@@ -779,6 +814,18 @@ const Index = () => {
                 />
               </Suspense>
 
+              {/* Outras formas de estudar */}
+              <Suspense fallback={null}>
+                <StudyQuickActions
+                  studyEnabled={settings.studyGenEnabled}
+                  exercisesEnabled={settings.exercisesEnabled}
+                  onSummary={handleQuickSummary}
+                  onPractice={handleQuickPractice}
+                  onPlan={handleQuickPlan}
+                  onChat={handleQuickChat}
+                />
+              </Suspense>
+
               {/* Modo Prova */}
               <Suspense fallback={null}>
                 <ExamModeCard
@@ -790,7 +837,7 @@ const Index = () => {
               </Suspense>
 
               {/* Tabs */}
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <Tabs id="study-workspace" value={activeTab} onValueChange={setActiveTab} className="w-full scroll-mt-24">
                 <TabsList className="w-full grid grid-cols-3 h-auto gap-2 bg-transparent p-0">
 
                   {settings.studyGenEnabled && (
@@ -833,7 +880,7 @@ const Index = () => {
                   >
                     {activeTab === "study" ? (
                       <div className="liquid-glass p-6 md:p-8">
-                        <StudyForm onSubmit={handleSubmit} isLoading={isLoading} presetTema={presetTema} />
+                        <StudyForm onSubmit={handleSubmit} isLoading={isLoading} presetTema={presetTema} presetModoResumo={presetModoResumo} />
                       </div>
                     ) : activeTab === "exercises" ? (
                       <div className="liquid-glass p-6 md:p-8">
@@ -844,7 +891,13 @@ const Index = () => {
                     ) : activeTab === "plan" ? (
                       <div className="liquid-glass p-6 md:p-8">
                         <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
-                          <StudyPlanForm onSubmit={handlePlanSubmit} isLoading={isPlanLoading} />
+                          <StudyPlanForm
+                            key={planPreset?.id ?? "blank"}
+                            onSubmit={handlePlanSubmit}
+                            isLoading={isPlanLoading}
+                            presetTema={planPreset?.tema}
+                            presetDias={planPreset?.dias}
+                          />
                         </Suspense>
                       </div>
                     ) : activeTab === "pro" ? (

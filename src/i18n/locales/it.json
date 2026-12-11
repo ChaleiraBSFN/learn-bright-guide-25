@@ -1344,5 +1344,25 @@
     "studiedAgo_one": "studiato {{count}} giorno fa",
     "studiedAgo_other": "studiato {{count}} giorni fa",
     "review": "Ripassa"
+  },
+  "quickActions": {
+    "title": "Altri modi di studiare",
+    "subtitle": "Inserisci un argomento una volta e scegli il passo successivo.",
+    "topicLabel": "Argomento",
+    "placeholder": "Es.: fotosintesi, frazioni o Rivoluzione francese",
+    "hint": "Inserisci un argomento per attivare i pulsanti. Non verrà generato nulla automaticamente.",
+    "summaryTitle": "Riassunto in punti",
+    "summaryDesc": "Un riassunto breve, visivo e diretto.",
+    "summaryAction": "Riassumi argomento",
+    "practiceTitle": "Allenamento con 5 domande",
+    "practiceDesc": "Allenati e scopri cosa devi rafforzare.",
+    "practiceAction": "Inizia allenamento",
+    "planTitle": "Percorso di 7 giorni",
+    "planDesc": "Organizza una settimana di studio su questo argomento.",
+    "planAction": "Crea percorso",
+    "chatTitle": "Conversa con Buddy",
+    "chatDesc": "Porta l’argomento nella chat e chiedi a modo tuo.",
+    "chatAction": "Apri conversazione",
+    "chatPrompt": "Voglio imparare {{topic}}. Spiegalo in punti brevi e concludi con una domanda per me."
   }
 }
