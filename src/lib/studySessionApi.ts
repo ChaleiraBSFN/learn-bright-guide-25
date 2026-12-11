@@ -54,20 +54,25 @@ async function viaChat(prompt: string, idioma: string): Promise<any> {
   return data;
 }
 
+// Lembra que a função dedicada não está publicada, para não pagar um 404 em toda pergunta.
+let sessionFnMissing = (() => { try { return sessionStorage.getItem("lb_session_fn_missing") === "1"; } catch { return false; } })();
+const markMissing = () => { sessionFnMissing = true; try { sessionStorage.setItem("lb_session_fn_missing", "1"); } catch { /* */ } };
+
 async function callSession(body: Record<string, unknown>): Promise<any | null> {
+  if (sessionFnMissing) return null;
   try {
     const res = await fetch(`${FN_URL}/study-session`, {
       method: "POST",
       headers: await authHeaders(),
       body: JSON.stringify(body),
     });
-    if (res.status === 404) return null; // função ainda não publicada
+    if (res.status === 404) { markMissing(); return null; } // função ainda não publicada
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new Error(data?.error || "Falha ao gerar pergunta.");
     return data;
   } catch (e) {
     // CORS/rede quando a função não existe também caem aqui
-    if (e instanceof TypeError) return null;
+    if (e instanceof TypeError) { markMissing(); return null; }
     throw e;
   }
 }
@@ -75,7 +80,28 @@ async function callSession(body: Record<string, unknown>): Promise<any | null> {
 const avoidList = (anteriores: string[]) =>
   anteriores.length ? ` Não repita estas perguntas: ${anteriores.join(" | ")}.` : "";
 
+// Primeira pergunta pré-carregada enquanto o aluno ainda está na tela "Pronto para focar?".
+const prefetched = new Map<string, Promise<SessionQuestion>>();
+const firstKey = (p: Pick<BaseParams, "tema" | "nivel" | "idioma">) => `||`;
+
+export function prefetchFirstQuestion(p: BaseParams) {
+  const key = firstKey(p);
+  if (!p.tema || prefetched.has(key)) return;
+  const job = generateQuestion({ ...p, numero: 1, anteriores: [] });
+  job.catch(() => prefetched.delete(key));
+  prefetched.set(key, job);
+}
+
 export async function fetchQuestion(p: BaseParams): Promise<SessionQuestion> {
+  if (p.numero === 1) {
+    const key = firstKey(p);
+    const ready = prefetched.get(key);
+    if (ready) { prefetched.delete(key); try { return await ready; } catch { /* gera de novo */ } }
+  }
+  return generateQuestion(p);
+}
+
+async function generateQuestion(p: BaseParams): Promise<SessionQuestion> {
   const data = await callSession({ action: "question", ...p });
   if (data?.pergunta) return { pergunta: data.pergunta, dica: data.dica || "" };
 
@@ -91,8 +117,10 @@ export async function fetchQuestion(p: BaseParams): Promise<SessionQuestion> {
 
 export async function evaluateAnswer(
   p: BaseParams & { pergunta: string; resposta: string },
+  opts: { withNext?: boolean } = {},
 ): Promise<SessionEvaluation> {
-  const data = await callSession({ action: "evaluate", ...p });
+  const withNext = opts.withNext ?? true;
+  const data = await callSession({ action: "evaluate", ...p, semProxima: !withNext });
   const normalize = (d: any): SessionEvaluation => {
     const nota = Math.max(0, Math.min(10, Math.round(Number(d.nota) || 0)));
     return {
@@ -108,11 +136,10 @@ export async function evaluateAnswer(
 
   const fb = await viaChat(
     `IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown, no formato ` +
-      `{"nota":0-10,"correta":true|false,"feedback":"2 a 3 frases","respostaModelo":"até 3 frases","proximaPergunta":"...","proximaDica":"..."}. ` +
+      `{"nota":0-10,"correta":true|false,"feedback":"2 a 3 frases","respostaModelo":"até 3 frases"${withNext ? ',"proximaPergunta":"...","proximaDica":"..."' : ""}}. ` +
       `Corrija com gentileza a resposta de um estudante (nível ${p.nivel}) sobre "${p.tema}". ` +
       `Pergunta: "${p.pergunta}". Resposta do estudante: "${p.resposta || "(em branco)"}". ` +
-      `Depois crie a próxima pergunta (nº ${p.numero + 1}), um pouco mais difícil.` +
-      avoidList(p.anteriores),
+      (withNext ? `Depois crie a próxima pergunta (nº ${p.numero + 1}), um pouco mais difícil.` + avoidList(p.anteriores) : ""),
     p.idioma,
   );
   return normalize(fb);

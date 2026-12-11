@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowLeft, CheckCircle2, Flame, Lightbulb, Loader2, Pause, Play, Plus, RotateCcw,
+  ArrowLeft, CheckCircle2, ChevronDown, Flame, Lightbulb, Loader2, Pause, Play, Plus, RotateCcw,
   Send, Settings2, SkipForward, Sparkles, Trophy, XCircle, Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { TimerRing } from "@/components/routine/TimerRing";
 import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { appendLog, dayKey } from "@/lib/studyRoutine";
-import { evaluateAnswer, fetchQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
+import { evaluateAnswer, fetchQuestion, prefetchFirstQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
 
 type Phase = "ready" | "running" | "paused" | "finished";
 
@@ -132,6 +132,11 @@ const StudySession = () => {
     [topic, level, i18n.language, items],
   );
 
+  // Já deixa a 1ª pergunta sendo gerada enquanto o aluno lê a tela inicial.
+  useEffect(() => {
+    if (phase === "ready" && topic) prefetchFirstQuestion({ tema: topic, nivel: level, idioma: i18n.language, anteriores: [], numero: 1 });
+  }, [phase, topic, level, i18n.language]);
+
   const loadFirstQuestion = async () => {
     setLoadingQ(true);
     try {
@@ -210,22 +215,34 @@ const StudySession = () => {
     const resposta = answer.trim();
     if (!resposta) { answerRef.current?.focus(); return; }
     setEvaluating(true);
+    // A próxima pergunta começa a ser gerada AGORA, junto com a correção (não depende dela).
+    const nextJob = fetchQuestion({
+      ...baseParams(),
+      numero: items.length + 1,
+      anteriores: [...items.map((q) => q.pergunta)].slice(-12),
+    }).catch(() => null);
     try {
-      const ev = await evaluateAnswer({ ...baseParams(), numero: items.length, pergunta: current.pergunta, resposta });
+      const ev = await evaluateAnswer(
+        { ...baseParams(), numero: items.length, pergunta: current.pergunta, resposta },
+        { withNext: false },
+      );
       const newCombo = ev.correta ? combo + 1 : 0;
       const gained = ev.nota * 2 + (ev.correta ? Math.min(newCombo, 5) * 2 : 0) + (showHint ? -2 : 0);
       setCombo(newCombo);
       setXp((x) => x + Math.max(1, gained));
       setBurst({ id: Date.now(), text: `+${Math.max(1, gained)} XP`, good: ev.correta });
       setItems((list) => list.map((q, i) => (i === list.length - 1 ? { ...q, resposta, avaliacao: ev } : q)));
-      if (ev.proximaPergunta) {
-        setPendingNext({ pergunta: ev.proximaPergunta, dica: ev.proximaDica });
-        // próxima pergunta no próximo "checkpoint" do intervalo escolhido
-        const interval = questionEvery * 60;
-        const next = Math.ceil((elapsed + 1) / interval) * interval;
-        // se o próximo checkpoint passa do fim da sessão, libera a última pergunta logo
-        setNextAt(next < durationSec ? next : elapsed + 20);
-      }
+      // próxima pergunta no próximo "checkpoint" do intervalo escolhido
+      // (se passar do fim da sessão, libera a última logo)
+      const interval = questionEvery * 60;
+      const checkpoint = Math.ceil((elapsed + 1) / interval) * interval;
+      setNextAt(checkpoint < durationSec ? checkpoint : elapsed + 20);
+      nextJob.then(async (q) => {
+        // se a geração paralela falhar, tenta mais uma vez em segundo plano
+        const ready = q ?? (await fetchQuestion({ ...baseParams(), numero: items.length + 1 }).catch(() => null));
+        if (ready) setPendingNext({ pergunta: ready.pergunta, dica: ready.dica });
+        else toast({ title: "Ops", description: "Não consegui preparar a próxima pergunta agora. Finalize ou recomece a sessão.", variant: "destructive" });
+      });
     } catch (e: any) {
       toast({ title: "Ops", description: e.message, variant: "destructive" });
     } finally {
@@ -322,13 +339,13 @@ const StudySession = () => {
             </div>
           )}
 
-          {phase === "running" && nextIn != null && pendingNext && (
+          {phase === "running" && nextIn != null && (
             <div className="w-full rounded-2xl border border-primary/30 bg-primary/10 p-3 text-center">
               <p className="text-xs text-muted-foreground">Próxima pergunta em</p>
               <p className="font-display text-2xl font-bold tabular-nums text-primary">{fmt(nextIn)}</p>
               <p className="mb-2 text-xs text-muted-foreground">Use esse tempo para revisar o tema 📚</p>
-              <Button size="sm" variant="outline" onClick={releaseNext} className="gap-1.5 rounded-full">
-                <SkipForward className="h-4 w-4" /> Quero agora
+              <Button size="sm" variant="outline" onClick={releaseNext} disabled={!pendingNext} className="gap-1.5 rounded-full">
+                {pendingNext ? <><SkipForward className="h-4 w-4" /> Quero agora</> : <><Loader2 className="h-4 w-4 animate-spin" /> Preparando…</>}
               </Button>
             </div>
           )}
@@ -535,13 +552,20 @@ const Feedback = ({ qa }: { qa: QA }) => {
         </div>
       </div>
       {ev.respostaModelo && (
-        <details className="rounded-xl bg-muted/40 px-4 py-3 text-sm">
-          <summary className="cursor-pointer font-semibold">Ver resposta ideal</summary>
-          <p className="mt-2 leading-relaxed text-muted-foreground">{ev.respostaModelo}</p>
+        <details open={ev.nota < 7} className="ideal-answer group rounded-2xl text-sm">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-bold text-foreground [&::-webkit-details-marker]:hidden">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-secondary to-primary text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--secondary)/0.8)]">
+              <Lightbulb className="h-4 w-4" />
+            </span>
+            Resposta ideal
+            <ChevronDown className="ml-auto h-4 w-4 text-secondary transition-transform group-open:rotate-180" />
+          </summary>
+          <p className="border-t border-secondary/20 px-4 pb-4 pt-3 text-[15px] leading-relaxed text-foreground/90">{ev.respostaModelo}</p>
         </details>
       )}
-      <div className="rounded-xl bg-background/40 px-4 py-2 text-xs text-muted-foreground">
-        <span className="font-semibold">Sua resposta:</span> {qa.resposta}
+      <div className="flex gap-2 rounded-xl border border-primary/20 bg-primary/10 px-4 py-2.5 text-sm">
+        <span className="shrink-0 font-bold text-primary">Sua resposta:</span>
+        <span className="text-foreground/85">{qa.resposta}</span>
       </div>
     </div>
   );

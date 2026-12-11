@@ -47,6 +47,8 @@ export interface GeminiCallOptions {
    * The first successful answer wins, cutting perceived latency a lot.
    */
   race?: number;
+  /** Desliga o "pensamento" (use só com modelos gemini-2.5). */
+  noThinking?: boolean;
 }
 
 export interface GeminiCallResult {
@@ -87,6 +89,7 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
     timeoutMs = 90_000,
     label = "Gemini",
     race = 1,
+    noThinking = false,
   } = opts;
 
   if (keys.length === 0) return { text: null, lastStatus: 0 };
@@ -99,6 +102,8 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
       temperature,
       maxOutputTokens: maxTokens,
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+      // Desliga o "pensamento" dos modelos 2.5, que soma segundos de espera.
+      ...(noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   });
 

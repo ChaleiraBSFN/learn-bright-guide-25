@@ -20,6 +20,8 @@ const requestSchema = z.object({
   resposta: z.string().max(4000).optional(),
   anteriores: z.array(z.string().max(600)).max(30).optional().default([]),
   numero: z.number().int().min(1).max(200).optional().default(1),
+  // true = só corrigir (a próxima pergunta é gerada em paralelo por outra chamada, mais rápido)
+  semProxima: z.boolean().optional().default(false),
 });
 
 const langMap: Record<string, string> = {
@@ -48,7 +50,7 @@ serve(async (req) => {
   try {
     const parsed = requestSchema.safeParse(await req.json());
     if (!parsed.success) return json({ error: "Dados inválidos." }, 400);
-    const { action, tema, nivel, idioma, pergunta, resposta, anteriores, numero } = parsed.data;
+    const { action, tema, nivel, idioma, pergunta, resposta, anteriores, numero, semProxima } = parsed.data;
     const lang = langMap[idioma] || "português brasileiro";
 
     const keys = getGeminiKeys();
@@ -77,31 +79,32 @@ Responda em ${lang}, SOMENTE com JSON no formato:
 Pergunta: ${pergunta}
 Resposta do estudante: ${resposta?.trim() || "(em branco)"}
 
-Avalie o conteúdo, não a ortografia. Seja encorajador, específico e breve.
+Avalie o conteúdo, não a ortografia. Seja encorajador, específico e breve.${semProxima ? "" : `
 Depois crie a PRÓXIMA pergunta da sessão.
-${regrasPergunta.replace(`nº ${numero}`, `nº ${numero + 1}`)}
+${regrasPergunta.replace(`nº ${numero}`, `nº ${numero + 1}`)}`}
 
 Responda em ${lang}, SOMENTE com JSON no formato:
 {
  "nota": número de 0 a 10,
  "correta": true se nota >= 6,
  "feedback": "2 a 3 frases: o que acertou, o que faltou ou errou",
- "respostaModelo": "resposta ideal em até 3 frases",
+ "respostaModelo": "resposta ideal em até 3 frases"${semProxima ? "" : `,
  "proximaPergunta": "texto da próxima pergunta",
- "proximaDica": "dica curta para a próxima pergunta"
+ "proximaDica": "dica curta para a próxima pergunta"`}
 }`;
     }
 
     const { text, lastStatus } = await callGeminiPool({
-      models: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"],
+      models: ["gemini-2.5-flash-lite", "gemini-2.5-flash"],
       keys,
       prompt,
-      maxTokens: action === "question" ? 300 : 800,
+      maxTokens: action === "question" ? 300 : semProxima ? 450 : 800,
       temperature: action === "question" ? 0.9 : 0.4,
       jsonMode: true,
-      timeoutMs: 30_000,
+      timeoutMs: 14_000,
       label: "study-session",
       race: 2,
+      noThinking: true,
     });
 
     if (!text) {
