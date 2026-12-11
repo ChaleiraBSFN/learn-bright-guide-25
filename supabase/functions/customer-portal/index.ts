@@ -1,6 +1,7 @@
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { findCustomerId, hasVerifiedEmail, safeOrigin } from "../_shared/stripe-customer.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -30,11 +31,12 @@ Deno.serve(async (req) => {
     if (!stripeKey) return json({ error: "Stripe not configured" }, 500);
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    const customerId = customers.data[0]?.id;
+    // Portal mostra cartão e faturas: só para o dono confirmado do cliente Stripe.
+    if (!hasVerifiedEmail(user)) return json({ error: "email_not_verified" }, 403);
+    const customerId = await findCustomerId(stripe, { id: user.id, email: user.email });
     if (!customerId) return json({ error: "no_customer" }, 404);
 
-    const origin = req.headers.get("origin") || "https://studdybuddy.com.br";
+    const origin = safeOrigin(req.headers.get("origin"));
     const portal = await stripe.billingPortal.sessions.create({
       customer: customerId,
       return_url: `${origin}/buddy`,
@@ -44,6 +46,6 @@ Deno.serve(async (req) => {
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error("[customer-portal] error", message);
-    return json({ error: message }, 500);
+    return json({ error: "request_failed" }, 500);
   }
 });

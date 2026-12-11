@@ -1,6 +1,7 @@
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { findCustomerId, hasVerifiedEmail } from "../_shared/stripe-customer.ts";
 
 const BUDDY_PRICE_ID = "price_1U81rtE1geDw4HorwUkDFTUa";
 const MONTHLY_CREDITS = 30;
@@ -52,8 +53,10 @@ Deno.serve(async (req) => {
     if (!stripeKey) return json({ subscribed: false, plan: "free" });
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    const customerId = customers.data[0]?.id;
+    // E-mail não confirmado não ganha Pro de ninguém.
+    const customerId = hasVerifiedEmail(user)
+      ? await findCustomerId(stripe, { id: user.id, email: user.email })
+      : undefined;
 
     if (!customerId) {
       await admin.rpc("sync_buddy_subscription", {
@@ -65,9 +68,10 @@ Deno.serve(async (req) => {
     }
 
     const subs = await stripe.subscriptions.list({ customer: customerId, status: "active", limit: 5 });
+    // Só a assinatura do preço do Buddy Pro libera o plano (antes qualquer assinatura ativa servia).
     const buddySub = subs.data.find((s) =>
       s.items.data.some((i) => i.price.id === BUDDY_PRICE_ID)
-    ) ?? subs.data[0];
+    );
 
     if (!buddySub) {
       await admin.rpc("sync_buddy_subscription", {
@@ -111,6 +115,6 @@ Deno.serve(async (req) => {
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error("[check-subscription] error", message);
-    return json({ error: message }, 500);
+    return json({ error: "request_failed" }, 500);
   }
 });

@@ -1,6 +1,7 @@
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { findCustomerId, hasVerifiedEmail, safeOrigin } from "../_shared/stripe-customer.ts";
 
 const BUDDY_PRICE_ID = "price_1U81rtE1geDw4HorwUkDFTUa";
 
@@ -38,15 +39,17 @@ Deno.serve(async (req) => {
     const { data: userData, error: userErr } = await userClient.auth.getUser();
     const user = userData?.user;
     if (userErr || !user?.email) return json({ error: "Invalid session" }, 401);
+    if (!hasVerifiedEmail(user)) return json({ error: "email_not_verified" }, 403);
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) return json({ error: "Stripe not configured" }, 500);
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    const customerId = customers.data[0]?.id;
+    // Cliente sempre ligado a esta conta pelo id (não só pelo e-mail).
+    const customerId = (await findCustomerId(stripe, { id: user.id, email: user.email })) ??
+      (await stripe.customers.create({ email: user.email, metadata: { user_id: user.id } })).id;
 
-    const origin = req.headers.get("origin") || "https://studdybuddy.com.br";
+    const origin = safeOrigin(req.headers.get("origin"));
 
     let currency = "brl";
     let locale: string | undefined;
@@ -65,7 +68,8 @@ Deno.serve(async (req) => {
     // adaptive_pricing desligado para o Stripe não trocar a moeda pela localização do comprador.
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
-      customer_email: customerId ? undefined : user.email,
+      client_reference_id: user.id,
+      subscription_data: { metadata: { user_id: user.id } },
       line_items: [{ price: BUDDY_PRICE_ID, quantity: 1 }],
       currency,
       locale: locale as Stripe.Checkout.SessionCreateParams.Locale | undefined,
@@ -82,6 +86,6 @@ Deno.serve(async (req) => {
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error("[create-checkout] error", message);
-    return json({ error: message }, 500);
+    return json({ error: "checkout_failed" }, 500);
   }
 });
