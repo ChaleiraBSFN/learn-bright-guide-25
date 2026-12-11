@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
@@ -123,20 +123,6 @@ const CopyableBlock = ({ text, children }: { text: string; children: ReactNode }
 
 
 
-const AdSenseSlot = lazy(() => import("@/components/AdSenseSlot").then((m) => ({ default: m.AdSenseSlot })));
-
-/**
- * Posição do único anúncio da conversa: antes da mensagem do aluno que vem depois
- * da 3ª resposta longa do Buddy. Nunca é o último item (fica longe do campo de texto).
- */
-const findAdSlot = (messages: { role: string; text: string }[]) => {
-  let long = 0;
-  for (let i = 0; i < messages.length - 1; i++) {
-    if (messages[i].role === "model" && messages[i].text.length > 400 && ++long === 3) return i + 1;
-  }
-  return -1;
-};
-
 const MessageActions = ({ text, canRegenerate, onRegenerate }: { text: string; canRegenerate: boolean; onRegenerate: () => void }) => {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -190,7 +176,6 @@ const ChatBuddy = () => {
   const abortRef = useRef<AbortController | null>(null);
   /** Só rola sozinho se o aluno estiver perto do fim (não atrapalha quem subiu para reler). */
   const stickRef = useRef(true);
-  const adBeforeIndex = findAdSlot(messages);
 
   useEffect(() => {
     const onScroll = () => {
@@ -485,12 +470,6 @@ const ChatBuddy = () => {
             if (m.role === "model" && !m.text && (!m.images || m.images.length === 0)) return null;
             return (
             <Fragment key={i}>
-            {i === adBeforeIndex && (
-              // Anúncio único da conversa: entre mensagens, nunca colado no campo de texto nem nos botões.
-              <div className="py-4">
-                <Suspense fallback={null}><AdSenseSlot variant="compact" /></Suspense>
-              </div>
-            )}
             <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               {m.role === "model" && (
                 <img src={learnBuddyLogo} alt="" className="h-8 w-8 rounded-lg border border-foreground/15 mr-2 shrink-0 self-start mt-0.5" />
