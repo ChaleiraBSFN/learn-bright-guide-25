@@ -47,3 +47,6 @@ verify_jwt = false
 
 [functions.buddy-tools]
 verify_jwt = false
+
+[functions.study-session]
+verify_jwt = false

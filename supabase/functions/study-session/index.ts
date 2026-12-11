@@ -1,0 +1,133 @@
+// Rotina de estudo: gera perguntas sobre um tema e corrige as respostas do aluno.
+// action "question"  → { pergunta, dica }
+// action "evaluate"  → { nota, correta, feedback, respostaModelo, proximaPergunta, proximaDica }
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { getGeminiKeys, callGeminiPool } from "../_shared/gemini-pool.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const requestSchema = z.object({
+  action: z.enum(["question", "evaluate"]),
+  tema: z.string().min(1).max(300),
+  nivel: z.string().max(40).optional().default("medio"),
+  idioma: z.string().nullable().optional().transform((v) => v || "pt-BR"),
+  pergunta: z.string().max(2000).optional(),
+  resposta: z.string().max(4000).optional(),
+  anteriores: z.array(z.string().max(600)).max(30).optional().default([]),
+  numero: z.number().int().min(1).max(200).optional().default(1),
+});
+
+const langMap: Record<string, string> = {
+  "pt-BR": "português brasileiro", en: "English", es: "español", fr: "français",
+  de: "Deutsch", it: "italiano", zh: "中文", ja: "日本語", ru: "русский",
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+function parseJson(text: string): any {
+  try {
+    return JSON.parse(text);
+  } catch {
+    const m = text.match(/\{[\s\S]*\}/);
+    if (m) {
+      try { return JSON.parse(m[0]); } catch { /* fallthrough */ }
+    }
+    return null;
+  }
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const parsed = requestSchema.safeParse(await req.json());
+    if (!parsed.success) return json({ error: "Dados inválidos." }, 400);
+    const { action, tema, nivel, idioma, pergunta, resposta, anteriores, numero } = parsed.data;
+    const lang = langMap[idioma] || "português brasileiro";
+
+    const keys = getGeminiKeys();
+    if (keys.length === 0) return json({ error: "Serviço não configurado." }, 500);
+
+    const evitar = anteriores.length
+      ? `\nNÃO repita nem reformule estas perguntas já feitas:\n${anteriores.map((p) => `- ${p}`).join("\n")}`
+      : "";
+
+    const regrasPergunta = `A pergunta deve:
+- ser curta (máx. 30 palavras), clara e respondível em 1 a 4 frases;
+- testar entendimento (por quê, como, exemplo, comparação), não só decoreba;
+- aumentar um pouco a dificuldade conforme o número da pergunta (esta é a nº ${numero});
+- variar o subtópico dentro do tema.${evitar}`;
+
+    let prompt: string;
+    if (action === "question") {
+      prompt = `Você é o Learn Buddy, tutor que faz uma sessão de perguntas para um estudante de nível "${nivel}" sobre o tema "${tema}".
+${regrasPergunta}
+Responda em ${lang}, SOMENTE com JSON no formato:
+{"pergunta": "texto da pergunta", "dica": "dica curta de até 15 palavras que ajuda sem entregar a resposta"}`;
+    } else {
+      if (!pergunta) return json({ error: "Pergunta ausente." }, 400);
+      prompt = `Você é o Learn Buddy, tutor caloroso e justo. Corrija a resposta de um estudante de nível "${nivel}" sobre "${tema}".
+
+Pergunta: ${pergunta}
+Resposta do estudante: ${resposta?.trim() || "(em branco)"}
+
+Avalie o conteúdo, não a ortografia. Seja encorajador, específico e breve.
+Depois crie a PRÓXIMA pergunta da sessão.
+${regrasPergunta.replace(`nº ${numero}`, `nº ${numero + 1}`)}
+
+Responda em ${lang}, SOMENTE com JSON no formato:
+{
+ "nota": número de 0 a 10,
+ "correta": true se nota >= 6,
+ "feedback": "2 a 3 frases: o que acertou, o que faltou ou errou",
+ "respostaModelo": "resposta ideal em até 3 frases",
+ "proximaPergunta": "texto da próxima pergunta",
+ "proximaDica": "dica curta para a próxima pergunta"
+}`;
+    }
+
+    const { text, lastStatus } = await callGeminiPool({
+      models: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"],
+      keys,
+      prompt,
+      maxTokens: action === "question" ? 300 : 800,
+      temperature: action === "question" ? 0.9 : 0.4,
+      jsonMode: true,
+      timeoutMs: 30_000,
+      label: "study-session",
+      race: 2,
+    });
+
+    if (!text) {
+      const isRate = lastStatus === 429;
+      return json({ error: isRate ? "Muitas perguntas ao mesmo tempo. Tente de novo em instantes." : "Serviço indisponível." }, isRate ? 429 : 503);
+    }
+
+    const data = parseJson(text);
+    if (!data) return json({ error: "Resposta inválida da IA." }, 502);
+
+    if (action === "question") {
+      if (!data.pergunta) return json({ error: "Resposta inválida da IA." }, 502);
+      return json({ pergunta: String(data.pergunta), dica: data.dica ? String(data.dica) : "" });
+    }
+
+    const nota = Math.max(0, Math.min(10, Math.round(Number(data.nota) || 0)));
+    return json({
+      nota,
+      correta: typeof data.correta === "boolean" ? data.correta : nota >= 6,
+      feedback: String(data.feedback || ""),
+      respostaModelo: String(data.respostaModelo || ""),
+      proximaPergunta: String(data.proximaPergunta || ""),
+      proximaDica: String(data.proximaDica || ""),
+    });
+  } catch (error) {
+    console.error("[study-session] error:", error);
+    return json({ error: "Erro na sessão de estudo." }, 500);
+  }
+});

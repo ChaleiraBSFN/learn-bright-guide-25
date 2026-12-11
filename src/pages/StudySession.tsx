@@ -1,0 +1,551 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowLeft, CheckCircle2, Flame, Lightbulb, Loader2, Pause, Play, Plus, RotateCcw,
+  Send, Settings2, SkipForward, Sparkles, Trophy, XCircle, Zap,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { SEO } from "@/components/SEO";
+import { useToast } from "@/hooks/use-toast";
+import { TimerRing } from "@/components/routine/TimerRing";
+import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
+import { useStudyRoutine } from "@/hooks/useStudyRoutine";
+import { appendLog, dayKey } from "@/lib/studyRoutine";
+import { evaluateAnswer, fetchQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
+
+type Phase = "ready" | "running" | "paused" | "finished";
+
+interface QA {
+  pergunta: string;
+  dica: string;
+  resposta?: string;
+  avaliacao?: SessionEvaluation;
+}
+
+const fmt = (s: number) => {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(sec).padStart(2, "0");
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+};
+
+const StudySession = () => {
+  const navigate = useNavigate();
+  const [params, setSearchParams] = useSearchParams();
+  const { i18n } = useTranslation();
+  const { toast } = useToast();
+  const reduceMotion = useReducedMotion();
+  const { routine, streak } = useStudyRoutine();
+
+  const topic = params.get("tema") || routine?.topic || "";
+  const totalMinutes = Number(params.get("min")) || routine?.minutes || 25;
+  const level = routine?.level || "medio";
+  const questionEvery = routine?.questionEvery || 5;
+
+  const [setupOpen, setSetupOpen] = useState(!topic);
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [durationSec, setDurationSec] = useState(totalMinutes * 60);
+  const [elapsed, setElapsed] = useState(0); // segundos inteiros decorridos
+  const runStartRef = useRef<number | null>(null); // timestamp do último "play"
+  const elapsedBeforeRef = useRef(0);
+
+  const [items, setItems] = useState<QA[]>([]);
+  const [answer, setAnswer] = useState("");
+  const [loadingQ, setLoadingQ] = useState(false);
+  const [evaluating, setEvaluating] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [pendingNext, setPendingNext] = useState<{ pergunta: string; dica: string } | null>(null);
+  const [nextAt, setNextAt] = useState<number | null>(null); // em segundos decorridos
+  const [xp, setXp] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [burst, setBurst] = useState<{ id: number; text: string; good: boolean } | null>(null);
+  const savedRef = useRef(false);
+  const answerRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => setDurationSec(totalMinutes * 60), [totalMinutes]);
+
+  const current = items[items.length - 1];
+  const answeredCount = items.filter((q) => q.avaliacao).length;
+  const correctCount = items.filter((q) => q.avaliacao?.correta).length;
+  const remaining = Math.max(0, durationSec - elapsed);
+
+  // ---------- Cronômetro (baseado em timestamp: não atrasa em abas em segundo plano) ----------
+  useEffect(() => {
+    if (phase !== "running") return;
+    let last = -1;
+    const tick = () => {
+      if (runStartRef.current == null) return;
+      const secs = Math.floor(elapsedBeforeRef.current + (Date.now() - runStartRef.current) / 1000);
+      if (secs !== last) {
+        last = secs;
+        setElapsed(secs);
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => window.clearInterval(id);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "running" && elapsed >= durationSec) finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elapsed, durationSec, phase]);
+
+  useEffect(() => {
+    const base = "Learn Buddy";
+    document.title = phase === "running" ? `⏱ ${fmt(remaining)} · ${topic}` : base;
+    return () => { document.title = base; };
+  }, [phase, remaining, topic]);
+
+  // Chegou a hora da próxima pergunta
+  useEffect(() => {
+    if (phase !== "running" || nextAt == null || !pendingNext) return;
+    if (elapsed >= nextAt) releaseNext();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elapsed, nextAt, pendingNext, phase]);
+
+  const baseParams = useCallback(
+    () => ({
+      tema: topic,
+      nivel: level,
+      idioma: i18n.language,
+      anteriores: items.map((q) => q.pergunta).slice(-12),
+      numero: items.length + 1,
+    }),
+    [topic, level, i18n.language, items],
+  );
+
+  const loadFirstQuestion = async () => {
+    setLoadingQ(true);
+    try {
+      const q = await fetchQuestion({ ...baseParams(), numero: 1, anteriores: [] });
+      setItems([{ pergunta: q.pergunta, dica: q.dica }]);
+      setTimeout(() => answerRef.current?.focus(), 150);
+    } catch (e: any) {
+      toast({ title: "Ops", description: e.message, variant: "destructive" });
+    } finally {
+      setLoadingQ(false);
+    }
+  };
+
+  const start = () => {
+    if (!topic) { setSetupOpen(true); return; }
+    savedRef.current = false;
+    elapsedBeforeRef.current = 0;
+    runStartRef.current = Date.now();
+    setElapsed(0);
+    setItems([]);
+    setXp(0);
+    setCombo(0);
+    setPendingNext(null);
+    setNextAt(null);
+    setPhase("running");
+    loadFirstQuestion();
+  };
+
+  const pause = () => {
+    if (runStartRef.current != null) elapsedBeforeRef.current += (Date.now() - runStartRef.current) / 1000;
+    runStartRef.current = null;
+    setPhase("paused");
+  };
+
+  const resume = () => {
+    runStartRef.current = Date.now();
+    setPhase("running");
+  };
+
+  const finish = useCallback(() => {
+    if (runStartRef.current != null) elapsedBeforeRef.current += (Date.now() - runStartRef.current) / 1000;
+    runStartRef.current = null;
+    setPhase("finished");
+  }, []);
+
+  // Salva a sessão no histórico local uma única vez
+  useEffect(() => {
+    if (phase !== "finished" || savedRef.current) return;
+    savedRef.current = true;
+    const minutes = Math.max(1, Math.round(elapsedBeforeRef.current / 60));
+    appendLog({ date: dayKey(), topic, minutes, questions: answeredCount, correct: correctCount, xp: xp + minutes });
+  }, [phase, topic, answeredCount, correctCount, xp]);
+
+  const addTime = (min: number) => {
+    setDurationSec((d) => d + min * 60);
+    savedRef.current = false;
+    if (phase === "finished") {
+      runStartRef.current = Date.now();
+      setPhase("running");
+      if (pendingNext) releaseNext();
+    }
+  };
+
+  const releaseNext = () => {
+    if (!pendingNext) return;
+    setItems((list) => [...list, { pergunta: pendingNext.pergunta, dica: pendingNext.dica }]);
+    setPendingNext(null);
+    setNextAt(null);
+    setAnswer("");
+    setShowHint(false);
+    setTimeout(() => answerRef.current?.focus(), 150);
+  };
+
+  const submit = async () => {
+    if (!current || current.avaliacao || evaluating) return;
+    const resposta = answer.trim();
+    if (!resposta) { answerRef.current?.focus(); return; }
+    setEvaluating(true);
+    try {
+      const ev = await evaluateAnswer({ ...baseParams(), numero: items.length, pergunta: current.pergunta, resposta });
+      const newCombo = ev.correta ? combo + 1 : 0;
+      const gained = ev.nota * 2 + (ev.correta ? Math.min(newCombo, 5) * 2 : 0) + (showHint ? -2 : 0);
+      setCombo(newCombo);
+      setXp((x) => x + Math.max(1, gained));
+      setBurst({ id: Date.now(), text: `+${Math.max(1, gained)} XP`, good: ev.correta });
+      setItems((list) => list.map((q, i) => (i === list.length - 1 ? { ...q, resposta, avaliacao: ev } : q)));
+      if (ev.proximaPergunta) {
+        setPendingNext({ pergunta: ev.proximaPergunta, dica: ev.proximaDica });
+        // próxima pergunta no próximo "checkpoint" do intervalo escolhido
+        const interval = questionEvery * 60;
+        const next = Math.ceil((elapsed + 1) / interval) * interval;
+        // se o próximo checkpoint passa do fim da sessão, libera a última pergunta logo
+        setNextAt(next < durationSec ? next : elapsed + 20);
+      }
+    } catch (e: any) {
+      toast({ title: "Ops", description: e.message, variant: "destructive" });
+    } finally {
+      setEvaluating(false);
+    }
+  };
+
+  // "Salvar e começar agora" chega com ?start=1: inicia sozinho
+  useEffect(() => {
+    if (params.get("start") !== "1" || !topic || phase !== "ready") return;
+    setSearchParams({}, { replace: true });
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, topic, phase]);
+
+  const progress = durationSec ? elapsed / durationSec : 0;
+  const nextIn = nextAt != null ? Math.max(0, nextAt - elapsed) : null;
+  const accuracy = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+  const sublabel = useMemo(() => {
+    if (phase === "paused") return "pausado";
+    if (phase === "ready") return `${totalMinutes} min de foco`;
+    if (phase === "finished") return "sessão concluída";
+    return "restantes";
+  }, [phase, totalMinutes]);
+
+  return (
+    <div className="relative min-h-svh overflow-hidden bg-background">
+      <SEO title="Rotina de estudo — Learn Buddy" description="Sessão de estudo com cronômetro e perguntas da IA." path="/rotina" />
+      <div aria-hidden="true" className="hero-aurora opacity-70" />
+
+      <header className="relative z-10 mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/")} aria-label="Voltar">
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Rotina de estudo</p>
+          <h1 className="truncate font-display text-lg font-bold sm:text-xl">{topic || "Escolha um tema"}</h1>
+        </div>
+        <div className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1.5 text-sm font-bold text-accent" title="Dias seguidos cumprindo a rotina">
+          <Flame className="h-4 w-4" /> {streak}
+        </div>
+        <Button variant="ghost" size="icon" onClick={() => setSetupOpen(true)} aria-label="Editar rotina" disabled={phase === "running"}>
+          <Settings2 className="h-5 w-5" />
+        </Button>
+      </header>
+
+      <main className="relative z-10 mx-auto grid max-w-5xl gap-6 px-4 pb-16 lg:grid-cols-[minmax(0,340px)_1fr] lg:items-start">
+        {/* Coluna do cronômetro */}
+        <section className="liquid-glass flex flex-col items-center gap-5 p-6 lg:sticky lg:top-6">
+          <TimerRing
+            progress={progress}
+            label={fmt(phase === "ready" ? durationSec : remaining)}
+            sublabel={sublabel}
+            running={phase === "running"}
+            size={250}
+          />
+
+          <div className="flex items-center gap-2">
+            {phase === "ready" && (
+              <Button variant="hero" size="lg" onClick={start} className="gap-2 rounded-full px-8">
+                <Play className="h-5 w-5" /> Começar
+              </Button>
+            )}
+            {phase === "running" && (
+              <>
+                <Button variant="outline" size="lg" onClick={pause} className="gap-2 rounded-full">
+                  <Pause className="h-5 w-5" /> Pausar
+                </Button>
+                <Button variant="ghost" size="lg" onClick={finish} className="rounded-full text-muted-foreground">
+                  Encerrar
+                </Button>
+              </>
+            )}
+            {phase === "paused" && (
+              <>
+                <Button variant="hero" size="lg" onClick={resume} className="gap-2 rounded-full">
+                  <Play className="h-5 w-5" /> Continuar
+                </Button>
+                <Button variant="ghost" size="lg" onClick={finish} className="rounded-full text-muted-foreground">
+                  Encerrar
+                </Button>
+              </>
+            )}
+          </div>
+
+          {phase !== "ready" && (
+            <div className="grid w-full grid-cols-3 gap-2 text-center">
+              <Stat icon={<Zap className="h-4 w-4 text-accent" />} value={xp} label="XP" />
+              <Stat icon={<CheckCircle2 className="h-4 w-4 text-secondary" />} value={`${correctCount}/${answeredCount}`} label="acertos" />
+              <Stat icon={<Flame className={`h-4 w-4 ${combo >= 2 ? "text-accent" : "text-muted-foreground"}`} />} value={`x${combo}`} label="combo" />
+            </div>
+          )}
+
+          {phase === "running" && nextIn != null && pendingNext && (
+            <div className="w-full rounded-2xl border border-primary/30 bg-primary/10 p-3 text-center">
+              <p className="text-xs text-muted-foreground">Próxima pergunta em</p>
+              <p className="font-display text-2xl font-bold tabular-nums text-primary">{fmt(nextIn)}</p>
+              <p className="mb-2 text-xs text-muted-foreground">Use esse tempo para revisar o tema 📚</p>
+              <Button size="sm" variant="outline" onClick={releaseNext} className="gap-1.5 rounded-full">
+                <SkipForward className="h-4 w-4" /> Quero agora
+              </Button>
+            </div>
+          )}
+        </section>
+
+        {/* Coluna das perguntas */}
+        <section className="min-w-0 space-y-4">
+          {phase === "ready" && (
+            <div className="liquid-glass space-y-4 p-6 sm:p-8">
+              <Sparkles className="h-8 w-8 text-primary" />
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">Pronto para focar?</h2>
+              <ul className="space-y-2 text-sm text-muted-foreground sm:text-base">
+                <li>⏱️ <strong className="text-foreground">{totalMinutes} minutos</strong> de estudo sobre <strong className="text-foreground">{topic || "…"}</strong></li>
+                <li>❓ Uma pergunta nova a cada <strong className="text-foreground">{questionEvery} min</strong>, cada vez um pouco mais difícil</li>
+                <li>🧠 O Buddy corrige sua resposta na hora e explica o que faltou</li>
+                <li>🔥 Acertos seguidos viram combo e valem mais XP</li>
+              </ul>
+              {!topic && (
+                <Button variant="outline" onClick={() => setSetupOpen(true)}>Definir tema e rotina</Button>
+              )}
+            </div>
+          )}
+
+          {phase !== "ready" && (
+            <>
+              <AnimatePresence initial={false}>
+                {items.slice(0, -1).reverse().slice(0, 4).map((q, i) => (
+                  <PastQuestion key={items.length - 2 - i} index={items.length - 1 - i} qa={q} />
+                ))}
+              </AnimatePresence>
+
+              {loadingQ && !current && (
+                <div className="liquid-glass p-6">
+                  <ThinkingBuddy first />
+                </div>
+              )}
+
+              {current && (
+                <motion.article
+                  key={items.length}
+                  initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  className="liquid-glass relative space-y-4 p-5 sm:p-7"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">Pergunta {items.length}</span>
+                    {current.dica && !current.avaliacao && (
+                      <button
+                        type="button"
+                        onClick={() => setShowHint((s) => !s)}
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-accent hover:bg-accent/10"
+                      >
+                        <Lightbulb className="h-3.5 w-3.5" /> {showHint ? "Esconder dica" : "Dica (−2 XP)"}
+                      </button>
+                    )}
+                  </div>
+                  <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl">{current.pergunta}</h2>
+                  {showHint && current.dica && !current.avaliacao && (
+                    <p className="rounded-xl bg-accent/10 px-3 py-2 text-sm text-foreground">💡 {current.dica}</p>
+                  )}
+
+                  {evaluating ? (
+                    <ThinkingBuddy />
+                  ) : !current.avaliacao ? (
+                    <div className="space-y-3">
+                      <Textarea
+                        ref={answerRef}
+                        value={answer}
+                        onChange={(e) => setAnswer(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
+                        }}
+                        placeholder="Escreva sua resposta com suas palavras…"
+                        className="min-h-[120px] resize-y rounded-xl bg-background/60 text-base"
+                        disabled={evaluating || phase !== "running"}
+                        maxLength={3000}
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="hidden text-xs text-muted-foreground sm:inline">Ctrl + Enter para enviar</span>
+                        <Button onClick={submit} disabled={evaluating || !answer.trim() || phase !== "running"} variant="hero" className="ml-auto gap-2 rounded-full">
+                          {evaluating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                          {evaluating ? "Analisando…" : "Enviar resposta"}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Feedback qa={current} />
+                  )}
+
+                  <AnimatePresence>
+                    {burst && (
+                      <motion.div
+                        key={burst.id}
+                        initial={{ opacity: 0, y: 10, scale: 0.6 }}
+                        animate={{ opacity: 1, y: -30, scale: 1.1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.7, ease: "easeOut" }}
+                        onAnimationComplete={() => setTimeout(() => setBurst(null), 500)}
+                        className={`pointer-events-none absolute right-6 top-4 font-display text-2xl font-black ${burst.good ? "text-secondary" : "text-accent"}`}
+                      >
+                        {burst.text}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.article>
+              )}
+            </>
+          )}
+
+          {phase === "finished" && (
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="liquid-glass space-y-5 p-6 text-center sm:p-8"
+            >
+              <Trophy className="mx-auto h-12 w-12 text-accent" />
+              <h2 className="font-display text-3xl font-bold">Sessão concluída! 🎉</h2>
+              <div className="grid grid-cols-3 gap-3">
+                <Stat icon={<Zap className="h-4 w-4 text-accent" />} value={xp} label="XP ganho" />
+                <Stat icon={<CheckCircle2 className="h-4 w-4 text-secondary" />} value={`${accuracy}%`} label="acertos" />
+                <Stat icon={<Flame className="h-4 w-4 text-accent" />} value={streak} label="dias seguidos" />
+              </div>
+              <p className="text-muted-foreground">
+                {accuracy >= 70 ? "Mandou muito bem! Continue assim e o tema vira seu ponto forte." : "Cada pergunta errada é algo que você aprendeu hoje. Amanhã tem mais!"}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="hero" onClick={() => addTime(10)} className="gap-2 rounded-full">
+                  <Plus className="h-4 w-4" /> Mais 10 minutos
+                </Button>
+                <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); }} className="gap-2 rounded-full">
+                  <RotateCcw className="h-4 w-4" /> Nova sessão
+                </Button>
+                <Button variant="ghost" onClick={() => navigate("/")} className="rounded-full">Voltar ao início</Button>
+              </div>
+            </motion.div>
+          )}
+        </section>
+      </main>
+
+      <RoutineSetupDialog open={setupOpen} onOpenChange={setSetupOpen} presetTopic={params.get("tema") || undefined} />
+    </div>
+  );
+};
+
+const TIPS = [
+  "Explicar com suas palavras fixa o conteúdo 2x mais que reler.",
+  "Errar e corrigir na hora é um dos jeitos mais rápidos de aprender.",
+  "Pausas curtas entre blocos de estudo ajudam a memória.",
+  "Tente ligar o tema a algo do seu dia a dia.",
+  "Revisar amanhã o que viu hoje evita esquecer na semana que vem.",
+];
+
+const ThinkingBuddy = ({ first = false }: { first?: boolean }) => {
+  const [tip, setTip] = useState(() => Math.floor(Math.random() * TIPS.length));
+  useEffect(() => {
+    const id = window.setInterval(() => setTip((t) => (t + 1) % TIPS.length), 4000);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4" role="status">
+      <div className="relative grid h-12 w-12 shrink-0 place-items-center">
+        <span className="absolute inset-0 animate-ping rounded-full bg-primary/20" />
+        <span className="relative grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-primary-foreground">
+          <Sparkles className="h-5 w-5" />
+        </span>
+      </div>
+      <div className="min-w-0">
+        <p className="font-semibold">{first ? "O Buddy está preparando sua primeira pergunta…" : "O Buddy está lendo sua resposta…"}</p>
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={tip}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="text-sm text-muted-foreground"
+          >
+            💡 {TIPS[tip]}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+const Stat = ({ icon, value, label }: { icon: React.ReactNode; value: React.ReactNode; label: string }) => (
+  <div className="rounded-2xl border border-border/60 bg-card/50 px-2 py-2.5">
+    <div className="flex items-center justify-center gap-1 font-display text-lg font-bold tabular-nums">{icon}{value}</div>
+    <p className="text-[11px] text-muted-foreground">{label}</p>
+  </div>
+);
+
+const Feedback = ({ qa }: { qa: QA }) => {
+  const ev = qa.avaliacao!;
+  return (
+    <div className="space-y-3">
+      <div className={`flex items-start gap-3 rounded-2xl border p-4 ${ev.correta ? "border-secondary/40 bg-secondary/10" : "border-accent/40 bg-accent/10"}`}>
+        {ev.correta ? <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-secondary" /> : <XCircle className="mt-0.5 h-6 w-6 shrink-0 text-accent" />}
+        <div className="min-w-0 space-y-1">
+          <p className="font-display font-bold">
+            {ev.correta ? "Boa!" : "Quase lá"} <span className="tabular-nums text-muted-foreground">· nota {ev.nota}/10</span>
+          </p>
+          <p className="text-sm leading-relaxed">{ev.feedback}</p>
+        </div>
+      </div>
+      {ev.respostaModelo && (
+        <details className="rounded-xl bg-muted/40 px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-semibold">Ver resposta ideal</summary>
+          <p className="mt-2 leading-relaxed text-muted-foreground">{ev.respostaModelo}</p>
+        </details>
+      )}
+      <div className="rounded-xl bg-background/40 px-4 py-2 text-xs text-muted-foreground">
+        <span className="font-semibold">Sua resposta:</span> {qa.resposta}
+      </div>
+    </div>
+  );
+};
+
+const PastQuestion = ({ qa, index }: { qa: QA; index: number }) => (
+  <motion.div
+    layout
+    initial={{ opacity: 0, height: 0 }}
+    animate={{ opacity: 1, height: "auto" }}
+    exit={{ opacity: 0, height: 0 }}
+    className="flex items-center gap-3 rounded-2xl border border-border/50 bg-card/30 px-4 py-2.5 text-sm"
+  >
+    {qa.avaliacao?.correta ? <CheckCircle2 className="h-4 w-4 shrink-0 text-secondary" /> : qa.avaliacao ? <XCircle className="h-4 w-4 shrink-0 text-accent" /> : <span className="h-4 w-4 shrink-0" />}
+    <span className="shrink-0 font-semibold text-muted-foreground">#{index}</span>
+    <span className="truncate">{qa.pergunta}</span>
+    {qa.avaliacao && <span className="ml-auto shrink-0 tabular-nums text-muted-foreground">{qa.avaliacao.nota}/10</span>}
+  </motion.div>
+);
+
+export default StudySession;
