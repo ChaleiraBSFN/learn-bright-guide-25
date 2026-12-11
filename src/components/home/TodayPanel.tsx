@@ -1,0 +1,181 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { CalendarCheck, Flame, Play, Settings2, Star, Zap } from "lucide-react";
+import { useStudyRoutine } from "@/hooks/useStudyRoutine";
+import { useStudyStats } from "@/hooks/useStudyStats";
+import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
+import { WEEKDAY_SHORT, dayKey, nextStudyDay } from "@/lib/studyRoutine";
+
+/** Nível a partir do XP total: cada nível pede um pouco mais que o anterior. */
+export function levelFromXp(xp: number) {
+  let level = 1;
+  let need = 60;
+  let rest = xp;
+  while (rest >= need) {
+    rest -= need;
+    level++;
+    need = Math.round(need * 1.25);
+  }
+  return { level, current: rest, need };
+}
+
+/**
+ * Painel "Hoje": sequência, meta do dia, nível e a sessão da rotina.
+ * É o primeiro gancho da página — mostra progresso e convida a continuar.
+ */
+export function TodayPanel({ compact = false }: { compact?: boolean }) {
+  const navigate = useNavigate();
+  const reduce = useReducedMotion();
+  const { routine, log, streak, doneToday, todayIsStudyDay, totalXp } = useStudyRoutine();
+  const { stats, isSignedIn } = useStudyStats();
+  const [setupOpen, setSetupOpen] = useState(false);
+
+  const today = dayKey();
+  const minutesToday = log.filter((l) => l.date === today).reduce((s, l) => s + l.minutes, 0);
+  const goal = routine?.minutes ?? 20;
+  const goalPct = Math.min(1, minutesToday / goal);
+  const bestStreak = Math.max(streak, isSignedIn ? stats.streak : 0);
+  const { level, current, need } = levelFromXp(totalXp);
+
+  const week = useMemo(() => {
+    const done = new Set(log.map((l) => l.date));
+    const days: Array<{ key: string; label: string; done: boolean; planned: boolean; isToday: boolean }> = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = dayKey(d);
+      days.push({
+        key,
+        label: WEEKDAY_SHORT[d.getDay()].slice(0, 1),
+        done: done.has(key),
+        planned: !!routine?.days.includes(d.getDay()),
+        isToday: i === 0,
+      });
+    }
+    return days;
+  }, [log, routine]);
+
+  const next = nextStudyDay(routine);
+  const r = 26;
+  const c = 2 * Math.PI * r;
+
+  const status = !routine
+    ? { title: "Crie sua rotina", text: "Escolha dias e tempo. O Buddy te faz perguntas enquanto você estuda." }
+    : doneToday
+      ? { title: "Rotina de hoje cumprida ✅", text: "Quer bater um recorde? Faça uma sessão extra." }
+      : todayIsStudyDay
+        ? { title: `Hoje: ${routine.minutes} min de ${routine.topic}`, text: "Sua sessão está esperando. Bora manter a sequência!" }
+        : {
+            title: "Hoje é dia livre",
+            text: next ? `Próxima sessão: ${WEEKDAY_SHORT[next.getDay()]}. Uma sessão extra conta pontos!` : "Aproveite para revisar.",
+          };
+
+  return (
+    <section
+      aria-label="Seu progresso de hoje"
+      className="liquid-glass relative overflow-hidden p-4 text-left sm:p-5"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
+
+      <div className={`relative grid gap-4 ${compact ? "" : "md:grid-cols-[auto_1fr]"}`}>
+        {/* Meta do dia */}
+        <div className="flex items-center gap-4">
+          <div className="relative grid h-16 w-16 shrink-0 place-items-center">
+            <svg width="64" height="64" className="-rotate-90" aria-hidden="true">
+              <circle cx="32" cy="32" r={r} fill="none" stroke="hsl(var(--foreground) / 0.1)" strokeWidth="7" />
+              <motion.circle
+                cx="32" cy="32" r={r} fill="none" stroke="hsl(var(--secondary))" strokeWidth="7" strokeLinecap="round"
+                strokeDasharray={c}
+                initial={reduce ? false : { strokeDashoffset: c }}
+                animate={{ strokeDashoffset: c - c * goalPct }}
+                transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              />
+            </svg>
+            <span className="absolute text-xs font-bold tabular-nums">{Math.round(goalPct * 100)}%</span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Meta de hoje</p>
+            <p className="font-display text-lg font-bold tabular-nums">{minutesToday}/{goal} min</p>
+            <div className="mt-1 flex items-center gap-3 text-sm">
+              <span className="inline-flex items-center gap-1 font-bold text-accent" title="Dias seguidos">
+                <Flame className={`h-4 w-4 ${bestStreak > 0 ? "animate-[pulse-glow_2.4s_ease-in-out_infinite]" : "opacity-50"}`} />
+                {bestStreak} {bestStreak === 1 ? "dia" : "dias"}
+              </span>
+              <span className="inline-flex items-center gap-1 font-bold text-primary" title="Nível">
+                <Star className="h-4 w-4" /> Nv {level}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Rotina + semana */}
+        <div className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{status.title}</p>
+              <p className="text-sm text-muted-foreground">{status.text}</p>
+            </div>
+            <div className="flex gap-2">
+              {routine && (
+                <button
+                  type="button"
+                  onClick={() => setSetupOpen(true)}
+                  className="grid h-10 w-10 place-items-center rounded-full border border-border/60 bg-card/50 text-muted-foreground transition-colors hover:text-foreground"
+                  aria-label="Editar rotina"
+                >
+                  <Settings2 className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => (routine ? navigate("/rotina") : setSetupOpen(true))}
+                className="liquid-btn inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 text-sm font-bold text-primary-foreground"
+              >
+                {routine ? <Play className="h-4 w-4" /> : <CalendarCheck className="h-4 w-4" />}
+                {routine ? (doneToday ? "Sessão extra" : "Começar sessão") : "Criar rotina"}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1.5" aria-label="Últimos 7 dias">
+              {week.map((d) => (
+                <div key={d.key} className="flex flex-col items-center gap-1">
+                  <span
+                    title={d.key}
+                    className={`grid h-7 w-7 place-items-center rounded-lg text-[10px] font-bold transition-colors ${
+                      d.done
+                        ? "bg-gradient-to-br from-accent to-accent/70 text-accent-foreground shadow-[0_0_14px_-4px_hsl(var(--accent))]"
+                        : d.planned
+                          ? "border border-dashed border-primary/50 text-primary"
+                          : "bg-foreground/5 text-muted-foreground"
+                    } ${d.isToday ? "ring-2 ring-primary/60 ring-offset-2 ring-offset-background" : ""}`}
+                  >
+                    {d.done ? <Flame className="h-3.5 w-3.5" /> : d.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex justify-between text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1"><Zap className="h-3 w-3 text-accent" /> {current}/{need} XP</span>
+                <span>Nv {level + 1}</span>
+              </div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-foreground/10">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-accent"
+                  initial={reduce ? false : { width: 0 }}
+                  animate={{ width: `${(current / need) * 100}%` }}
+                  transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <RoutineSetupDialog open={setupOpen} onOpenChange={setSetupOpen} />
+    </section>
+  );
+}

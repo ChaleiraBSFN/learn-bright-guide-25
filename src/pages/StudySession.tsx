@@ -224,7 +224,9 @@ const StudySession = () => {
   // "Salvar e começar agora" chega com ?start=1: inicia sozinho
   useEffect(() => {
     if (params.get("start") !== "1" || !topic || phase !== "ready") return;
-    setSearchParams({}, { replace: true });
+    const rest = new URLSearchParams(params);
+    rest.delete("start"); // mantém tema/min do desafio
+    setSearchParams(rest, { replace: true });
     start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, topic, phase]);

@@ -2,14 +2,26 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles, ArrowRight, BookOpen, PenTool, CalendarDays, History } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import { motion, AnimatePresence } from "framer-motion";
+import { TodayPanel } from "@/components/home/TodayPanel";
+import { StartGrid } from "@/components/home/StartGrid";
 
 export type IntroMode = "study" | "plan" | "exercises" | "history";
 
 interface IntroScreenProps {
   onSubmitTopic: (topic: string, mode: IntroMode) => void;
   onExplore: () => void;
+  onPractice: () => void;
 }
+
+const greeting = () => {
+  const h = new Date().getHours();
+  if (h < 5) return "Estudando de madrugada";
+  if (h < 12) return "Bom dia";
+  if (h < 18) return "Boa tarde";
+  return "Boa noite";
+};
 
 const MODE_ICONS: Record<IntroMode, typeof BookOpen> = {
   study: BookOpen,
@@ -29,9 +41,11 @@ const MODE_LABEL_KEYS: Record<IntroMode, string> = {
  * Gemini-style intro: on first load only the greeting and a single centered
  * glass input are visible. The rest of the home reveals after interaction.
  */
-export const IntroScreen = ({ onSubmitTopic, onExplore }: IntroScreenProps) => {
+export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScreenProps) => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { profile } = useProfile();
+  const firstName = (profile?.display_name || user?.email?.split("@")[0] || "").split(" ")[0];
   const [value, setValue] = useState("");
   const [mode, setMode] = useState<IntroMode>("study");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,7 +93,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore }: IntroScreenProps) => {
   const ModeIcon = MODE_ICONS[mode];
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-170px)] flex-col items-center justify-center gap-8 px-2 text-center">
+    <section className="relative isolate flex flex-col items-center gap-7 px-0 pt-4 text-center sm:px-2 md:pt-10">
       <motion.div
         className="hero-aurora"
         aria-hidden="true"
@@ -175,7 +189,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore }: IntroScreenProps) => {
       >
         <span className="liquid-glass-soft inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium text-primary md:text-sm">
           <Sparkles className="h-4 w-4" />
-          {t("hero.badge")}
+          {user ? `${greeting()}${firstName ? `, ${firstName}` : ""}! 👋` : t("hero.badge")}
         </span>
         <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl md:text-6xl">
           {t("hero.title")} <span className="gradient-text">{t("hero.titleHighlight")}</span>
@@ -201,15 +215,28 @@ export const IntroScreen = ({ onSubmitTopic, onExplore }: IntroScreenProps) => {
         ))}
       </motion.div>
 
+      <motion.div
+        className="order-4 w-full"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.45, ease: "easeOut" }}
+      >
+        <TodayPanel />
+      </motion.div>
+
+      <div className="order-5 w-full">
+        <StartGrid onPractice={onPractice} />
+      </div>
+
       <motion.button
         type="button"
         onClick={onExplore}
-        className="liquid-glass-soft order-4 border-2 border-primary/40 px-5 py-2 text-sm font-semibold text-foreground transition-all hover:border-primary hover:text-primary"
+        className="liquid-glass-soft order-6 border-2 border-primary/40 px-5 py-2 text-sm font-semibold text-foreground transition-all hover:border-primary hover:text-primary"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.55, ease: "easeOut" }}
+        transition={{ duration: 0.4, delay: 0.8, ease: "easeOut" }}
       >
-        {t("intro.explore", "Explorar a página inicial")}
+        {t("intro.explore", "Ver todas as ferramentas")}
       </motion.button>
     </section>
   );

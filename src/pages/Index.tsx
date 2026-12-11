@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { StudyForm } from "@/components/StudyForm";
 import { Hero } from "@/components/home/Hero";
 import { IntroScreen } from "@/components/home/IntroScreen";
+import { TodayPanel } from "@/components/home/TodayPanel";
 
 import { triggerRateLimit } from "@/components/RateLimitBar";
 import { StudyContent, StudyFormData, StudyPlanContent, StudyPlanFormData } from "@/types/study";
@@ -763,7 +764,7 @@ const Index = () => {
               initial="initial"
               animate="animate"
               exit="exit"
-              className="mx-auto max-w-2xl space-y-8"
+              className={`mx-auto space-y-8 ${introOpen ? "max-w-3xl" : "max-w-2xl"}`}
             >
               {/* Update Notice Banner */}
               <Suspense fallback={null}><UpdateNoticeBanner /></Suspense>
@@ -773,18 +774,12 @@ const Index = () => {
 
               {introOpen ? (
                 <>
-                  <IntroScreen onSubmitTopic={handlePickTopic} onExplore={() => setIntroOpen(false)} />
-                  <Button variant="outline" className="mx-auto flex gap-2 rounded-full border-buddy/40" onClick={() => { setIntroOpen(false); setActiveTab("pro"); }}><Crown className="h-4 w-4 text-buddy" />{t("proHub.tab")}</Button>
-                  {/* Planos logo abaixo do botão explorar */}
-                  <div className="pt-2 pb-8">
-                    {deferredReady ? (
-                      <Suspense fallback={<div className="min-h-[200px] rounded-xl bg-muted/20" />}>
-                        <ProHomePanel fallback={<PlanComparison />} />
-                      </Suspense>
-                    ) : (
-                      <div className="min-h-[200px] rounded-xl bg-muted/20" />
-                    )}
-                  </div>
+                  <IntroScreen
+                    onSubmitTopic={handlePickTopic}
+                    onExplore={() => setIntroOpen(false)}
+                    onPractice={() => openWorkspaceTab("exercises")}
+                  />
+                  <div className="pb-8" />
                 </>
 
               ) : (
@@ -795,6 +790,9 @@ const Index = () => {
 
               {/* Hero */}
               <Hero onPickTopic={handlePickTopic} />
+
+              {/* Progresso do dia: sequência, meta e rotina */}
+              <TodayPanel />
 
               {/* Prova social */}
               {deferredReady && (
