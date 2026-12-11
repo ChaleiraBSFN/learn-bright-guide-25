@@ -45,6 +45,7 @@ const Buddy = lazy(() => import("./pages/Buddy"));
 const ClassroomPage = lazy(() => import("./pages/Classroom"));
 const ClassroomJoin = lazy(() => import("./pages/ClassroomJoin"));
 const StudySession = lazy(() => import("./pages/StudySession"));
+const ProPage = lazy(() => import("./pages/ProPage"));
 
 
 const AppContent = () => {
@@ -112,6 +113,7 @@ const AppContent = () => {
             <Route path="/section-flags" element={<SectionFlagsAdmin />} />
             <Route path="/buddy" element={<Buddy />} />
             <Route path="/rotina" element={<StudySession />} />
+            <Route path="/pro" element={<ProPage />} />
             <Route path="/classroom" element={<ClassroomPage />} />
             <Route path="/sala" element={<ClassroomJoin />} />
             <Route path="/sala/:key" element={<ClassroomJoin />} />
