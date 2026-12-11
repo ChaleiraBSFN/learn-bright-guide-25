@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "framer-motion";
@@ -58,6 +59,7 @@ const ProPage = () => {
   const reduce = useReducedMotion();
   const { isBuddy, loading, subscriptionEnd } = useSubscription();
   const price = formatPlanPrice(i18n.language);
+  const { settings: site } = useSiteSettings();
   const renew = subscriptionEnd ? new Date(subscriptionEnd).toLocaleDateString(i18n.language) : null;
 
   const openTool = (tool?: string) => {
@@ -82,7 +84,7 @@ const ProPage = () => {
       className={`pro-cta liquid-btn group gap-2 rounded-full font-bold ${big ? "h-14 px-9 text-lg" : "h-12 px-7"}`}
     >
       <Crown className="h-5 w-5" />
-      {isBuddy ? "Gerenciar meu plano" : `Assinar por ${price}/mês`}
+      {isBuddy ? "Gerenciar meu plano" : site.pro.ctaLabel.trim() || `Assinar por ${price}/mês`}
       <ArrowUpRight className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </Button>
   );
@@ -118,11 +120,10 @@ const ProPage = () => {
               <Sparkles className="h-4 w-4" /> Buddy Pro
             </span>
             <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-              Estude no <span className="pro-gradient-text">modo lenda.</span>
+              {site.pro.headline}{" "}<span className="pro-gradient-text">{site.pro.highlight}</span>
             </h1>
             <p className="mx-auto max-w-xl text-base text-muted-foreground sm:text-lg md:mx-0">
-              Tudo do Learn Buddy, mais rápido e sem anúncios — com flashcards, quizzes, mapas visuais, revisão
-              guiada e 30 créditos extras todo mês.
+              {site.pro.subheadline.trim() || "Tudo do Learn Buddy, mais rápido e sem anúncios — com flashcards, quizzes, mapas visuais, revisão guiada e 30 créditos extras todo mês."}
             </p>
             <div className="flex flex-col items-center gap-3 sm:flex-row md:justify-start">
               <Cta big />

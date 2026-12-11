@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Crown, Dumbbell, MessagesSquare, Timer, Zap, type LucideIcon } from "lucide-react";
 
@@ -9,10 +10,11 @@ const CHALLENGES = [
 ];
 
 /** Tema do desafio relâmpago: muda todo dia, igual para todos. */
-export function dailyChallengeTopic() {
+export function dailyChallengeTopic(custom?: string[]) {
+  const list = custom && custom.length ? custom : CHALLENGES;
   const d = new Date();
   const seed = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate();
-  return CHALLENGES[seed % CHALLENGES.length];
+  return list[seed % list.length];
 }
 
 interface Tile {
@@ -33,7 +35,8 @@ interface Props {
 export function StartGrid({ onPractice }: Props) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const challenge = dailyChallengeTopic();
+  const { settings } = useSiteSettings();
+  const challenge = dailyChallengeTopic(settings.home.challengeTopics);
 
   const tiles: Tile[] = [
     {
@@ -83,7 +86,13 @@ export function StartGrid({ onPractice }: Props) {
 
   return (
     <section aria-label="Comece por aqui" className="grid grid-cols-2 gap-3 text-left sm:grid-cols-4">
-      {tiles.map((tile, i) => {
+      {tiles.filter((tile) => {
+          const f = settings.features;
+          if (tile.key === "routine" || tile.key === "challenge") return f.routineEnabled;
+          if (tile.key === "chat") return f.chatEnabled;
+          if (tile.key === "practice") return f.exercisesEnabled;
+          return true;
+        }).map((tile, i) => {
         const Icon = tile.icon;
         return (
           <motion.button

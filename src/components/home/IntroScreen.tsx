@@ -6,6 +6,9 @@ import { useProfile } from "@/hooks/useProfile";
 import { motion, AnimatePresence } from "framer-motion";
 import { TodayPanel } from "@/components/home/TodayPanel";
 import { StartGrid } from "@/components/home/StartGrid";
+import { RewardedAdButton } from "@/components/RewardedAdButton";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettings";
 
 export type IntroMode = "study" | "plan" | "exercises" | "history";
 
@@ -45,6 +48,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
   const { t } = useTranslation();
   const { user } = useAuth();
   const { profile } = useProfile();
+  const { settings: site } = useSiteSettings();
   const firstName = (profile?.display_name || user?.email?.split("@")[0] || "").split(" ")[0];
   const [value, setValue] = useState("");
   const [mode, setMode] = useState<IntroMode>("study");
@@ -74,6 +78,11 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
     t("home.chip4", "Tabela periódica"),
     t("home.chip5", "Present Perfect"),
   ];
+
+  // Textos do painel admin só substituem a tradução quando o admin os mudou.
+  const pick = (key: "heroTitle" | "heroHighlight" | "heroSubtitle" | "inputPlaceholder", fallback: string) =>
+    site.home[key].trim() && site.home[key] !== DEFAULT_SITE_SETTINGS.home[key] ? site.home[key] : fallback;
+  const siteChips = JSON.stringify(site.home.suggestions) !== JSON.stringify(DEFAULT_SITE_SETTINGS.home.suggestions) && site.home.suggestions.length ? site.home.suggestions : null;
 
   const modes: IntroMode[] = user
     ? ["study", "plan", "exercises", "history"]
@@ -166,7 +175,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
             ref={inputRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder={t("intro.placeholder", "O que você quer aprender hoje?")}
+            placeholder={pick("inputPlaceholder", t("intro.placeholder", "O que você quer aprender hoje?"))}
             aria-label={t("intro.placeholder", "O que você quer aprender hoje?")}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground md:text-base"
           />
@@ -192,9 +201,9 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
           {user ? `${greeting()}${firstName ? `, ${firstName}` : ""}! 👋` : t("hero.badge")}
         </span>
         <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl md:text-6xl">
-          {t("hero.title")} <span className="gradient-text">{t("hero.titleHighlight")}</span>
+          {pick("heroTitle", t("hero.title"))} <span className="gradient-text">{pick("heroHighlight", t("hero.titleHighlight"))}</span>
         </h1>
-        <p className="mx-auto max-w-xl text-sm text-muted-foreground md:text-lg">{t("hero.description")}</p>
+        <p className="mx-auto max-w-xl text-sm text-muted-foreground md:text-lg">{pick("heroSubtitle", t("hero.description"))}</p>
       </motion.div>
 
       <motion.div
@@ -203,7 +212,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.45, ease: "easeOut" }}
       >
-        {chips.map((chip) => (
+        {(siteChips ?? chips).map((chip) => (
           <button
             key={chip}
             type="button"
@@ -221,11 +230,12 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.45, ease: "easeOut" }}
       >
-        <TodayPanel />
+        {site.home.showTodayPanel && <TodayPanel />}
+        <RewardedAdButton className="mt-3 text-left" />
       </motion.div>
 
       <div className="order-5 w-full">
-        <StartGrid onPractice={onPractice} />
+        {site.home.showStartGrid && <StartGrid onPractice={onPractice} />}
       </div>
 
       <motion.button

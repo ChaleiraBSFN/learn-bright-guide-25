@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -33,7 +34,8 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
 
   const today = dayKey();
   const minutesToday = log.filter((l) => l.date === today).reduce((s, l) => s + l.minutes, 0);
-  const goal = routine?.minutes ?? 20;
+  const { settings } = useSiteSettings();
+  const goal = routine?.minutes ?? settings.home.defaultDailyMinutes;
   const goalPct = Math.min(1, minutesToday / goal);
   const bestStreak = Math.max(streak, isSignedIn ? stats.streak : 0);
   const { level, current, need } = levelFromXp(totalXp);

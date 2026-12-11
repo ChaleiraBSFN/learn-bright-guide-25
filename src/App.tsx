@@ -6,7 +6,8 @@ import { BuddyDonationNotifier } from "@/components/BuddyDonationNotifier";
 import { CookieConsent } from "@/components/CookieConsent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { SiteSettingsBridge } from "@/components/SiteSettingsBridge";
 import { lazy, Suspense, useEffect } from "react";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
@@ -29,7 +30,6 @@ const Settings = lazy(() => import("./pages/Settings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const UpdateNoticesAdmin = lazy(() => import("./pages/UpdateNoticesAdmin"));
-const PlatformControl = lazy(() => import("./pages/PlatformControl"));
 const AIConfigAdmin = lazy(() => import("./pages/AIConfigAdmin"));
 const Downloads = lazy(() => import("./pages/Downloads"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -81,6 +81,7 @@ const AppContent = () => {
 
       
       <BrowserRouter>
+        <SiteSettingsBridge />
         <Suspense
           fallback={
             <div className="min-h-[40vh] flex items-center justify-center">
@@ -100,7 +101,7 @@ const AppContent = () => {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/update-notices" element={<UpdateNoticesAdmin />} />
-            <Route path="/platform-control" element={<PlatformControl />} />
+            <Route path="/platform-control" element={<Navigate to="/admin?tab=features" replace />} />
             <Route path="/ai-config" element={<AIConfigAdmin />} />
             <Route path="/downloads" element={<Downloads />} />
             <Route path="/privacy" element={<Privacy />} />

@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettings";
 import { ArrowLeft, Send, Sparkles, Trash2, ImagePlus, X, Copy, Check, Square, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -149,6 +151,7 @@ const MessageActions = ({ text, canRegenerate, onRegenerate }: { text: string; c
 };
 
 const ChatBuddy = () => {
+  const { settings: site } = useSiteSettings();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -428,8 +431,8 @@ const ChatBuddy = () => {
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             <img src={learnBuddyLogo} alt="Learn Buddy" className="h-9 w-9 rounded-xl border-2 border-foreground/15 shadow-sm" />
             <div className="min-w-0">
-              <h1 className="font-display text-base sm:text-lg font-bold leading-tight truncate">{t("chatBuddy.title", "Chat Buddy")}</h1>
-              <p className="text-[11px] text-muted-foreground leading-tight truncate">{t("chatBuddy.subtitle", "Seu tutor IA — pergunte qualquer coisa ✨")}</p>
+              <h1 className="font-display text-base sm:text-lg font-bold leading-tight truncate">{site.chat.title.trim() && site.chat.title !== DEFAULT_SITE_SETTINGS.chat.title ? site.chat.title : t("chatBuddy.title", "Chat Buddy")}</h1>
+              <p className="text-[11px] text-muted-foreground leading-tight truncate">{site.chat.subtitle.trim() && site.chat.subtitle !== DEFAULT_SITE_SETTINGS.chat.subtitle ? site.chat.subtitle : t("chatBuddy.subtitle", "Seu tutor IA — pergunte qualquer coisa ✨")}</p>
             </div>
           </div>
           {messages.length > 0 && (
@@ -452,12 +455,12 @@ const ChatBuddy = () => {
                 <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">{t("chatBuddy.heroDesc", "Pergunte sobre matérias, peça exercícios, ajuda com código, roteiros de estudo, ou envie uma foto de um exercício.")}</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-xl mx-auto pt-2">
-                {[
+                {(site.chat.suggestions.length ? site.chat.suggestions.slice(0, 6) : [
                   t("chatBuddy.s1", "Me explique fotossíntese de forma simples"),
                   t("chatBuddy.s2", "Crie um plano de estudo de 7 dias para matemática"),
                   t("chatBuddy.s3", "Escreva uma função em Python para ordenar lista"),
                   t("chatBuddy.s4", "Me dê 3 exercícios sobre equação do 2º grau"),
-                ].map((s, i) => (
+                ]).map((s, i) => (
                   <button key={i} onClick={() => send(s)} className="chip-glass text-left text-xs sm:text-sm">
                     {s}
                   </button>

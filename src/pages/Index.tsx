@@ -10,6 +10,7 @@ import { TodayPanel } from "@/components/home/TodayPanel";
 import { triggerRateLimit } from "@/components/RateLimitBar";
 import { StudyContent, StudyFormData, StudyPlanContent, StudyPlanFormData } from "@/types/study";
 import { ExerciseContent, ExerciseFormData } from "@/types/exercises";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { BookOpen, Brain, Sparkles, ArrowLeft, Dumbbell, PenTool, History, Loader2, Languages, CalendarDays, BarChart3, Crown } from "lucide-react";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 import { Button } from "@/components/ui/button";
@@ -124,6 +125,7 @@ const getSettings = (): PlatformSettings => {
 
 const Index = () => {
   const navigate = useNavigate();
+  const { settings: siteSettings } = useSiteSettings();
   const deferredReady = useDeferredMount();
   const [isLoading, setIsLoading] = useState(false);
   const [isFinishingStudy, setIsFinishingStudy] = useState(false);
@@ -995,7 +997,7 @@ const Index = () => {
               </Suspense>
 
               {/* Ads accompany a finished, substantial lesson — never forms or navigation. */}
-              {studyContent.demonstracoes?.passos?.length > 0 && studyContent.resumo?.conteudo && (
+              {siteSettings.ads.studyResult && studyContent.demonstracoes?.passos?.length > 0 && studyContent.resumo?.conteudo && (
                 <div className="mt-8">
                   <Suspense fallback={null}><AdSenseSlot variant="card" /></Suspense>
                 </div>
@@ -1022,7 +1024,7 @@ const Index = () => {
               </Suspense>
 
               {/* Um anúncio só depois de uma lista de exercícios completa, longe dos botões. */}
-              {(exerciseContent.exercicios?.length ?? 0) >= 3 && (
+              {siteSettings.ads.exerciseResult && (exerciseContent.exercicios?.length ?? 0) >= 3 && (
                 <div className="mt-10">
                   <Suspense fallback={null}><AdSenseSlot variant="card" /></Suspense>
                 </div>

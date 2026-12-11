@@ -54,6 +54,18 @@ const StudySession = () => {
   const runStartRef = useRef<number | null>(null); // timestamp do último "play"
   const elapsedBeforeRef = useRef(0);
 
+  // Ao salvar a rotina pelo botão de ajustes, a sessão que ainda não começou passa a usar o novo tema e tempo.
+  const routineStamp = routine ? `${routine.topic}|${routine.minutes}|${routine.level}|${routine.questionEvery}` : "";
+  const lastStampRef = useRef(routineStamp);
+  useEffect(() => {
+    if (routineStamp === lastStampRef.current) return;
+    lastStampRef.current = routineStamp;
+    if (!routine || phase !== "ready") return;
+    setSearchParams((p) => { p.delete("tema"); p.delete("min"); return p; }, { replace: true });
+    setDurationSec(routine.minutes * 60);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routineStamp]);
+
   const [items, setItems] = useState<QA[]>([]);
   const [answer, setAnswer] = useState("");
   const [loadingQ, setLoadingQ] = useState(false);
