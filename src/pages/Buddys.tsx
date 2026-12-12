@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Crown, Egg, Flame, Gift, Lock, Play, Sparkles, Star, Timer } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, Crown, Egg, Flame, Gift, Info, Lock, Play, Sparkles, Star, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SEO } from "@/components/SEO";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
 import { useBuddys } from "@/hooks/useBuddys";
@@ -22,6 +24,9 @@ export default function Buddys() {
   const { isBuddy } = useSubscription();
   const { uid, state } = useBuddys();
   const [open, setOpen] = useState<Species | null>(null);
+  const [info, setInfo] = useState(false);
+  const [infoTab, setInfoTab] = useState("ovos");
+  const openGuide = (tab = "ovos") => { setInfoTab(tab); setInfo(true); };
   const choose = (sp: Species) => {
     setActiveBuddy(uid, sp.id);
     setOpen(null);
@@ -72,8 +77,9 @@ export default function Buddys() {
 
       <header className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-4">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label={tx("Voltar")}><ArrowLeft className="h-5 w-5" /></Button>
-        <h1 className="font-display text-2xl font-black">{tx("Meus Buddys")}</h1>
-        <span className="ml-auto rounded-full bg-foreground/10 px-3 py-1 text-sm font-bold tabular-nums">{ownedCount}/{SPECIES.length}</span>
+        <h1 className="whitespace-nowrap font-display text-xl font-black sm:text-2xl">{tx("Meus Buddys")}</h1>
+        <Button variant="outline" size="sm" className="ml-auto gap-1.5 rounded-full" onClick={() => openGuide()}><Info className="h-4 w-4" />{tx("Como funciona")}</Button>
+        <span className="rounded-full bg-foreground/10 px-3 py-1 text-sm font-bold tabular-nums">{ownedCount}/{SPECIES.length}</span>
       </header>
 
       <main className="mx-auto max-w-5xl space-y-7 px-4">
@@ -107,91 +113,11 @@ export default function Buddys() {
               <div className="flex-1 space-y-1">
                 <p className="font-display text-xl font-black">{tx("Seu primeiro Buddy está no ovo")}</p>
                 <p className="text-sm text-muted-foreground">{tx("Estude {n} minutos ou mais com o cronômetro da rotina e choque seu primeiro companheiro.").replace("{n}", String(MIN_SESSION))}</p>
+                <button type="button" onClick={() => openGuide()} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">{tx("Veja como funcionam os ovos")}<ChevronRight className="h-4 w-4" /></button>
               </div>
               <Button variant="hero" className="shrink-0 gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
             </>
           )}
-        </motion.section>
-
-        {/* Aviso: novidades em breve */}
-        <motion.aside {...fade(0.03)} role="note" className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#C026D3]/20 via-[#8B5CF6]/15 to-primary/15 p-4 ring-1 ring-[#E879F9]/35">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#E879F9]/20 text-[#F0ABFC]"><Sparkles className="h-6 w-6" /></span>
-          <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2 font-display text-base font-black">
-              {tx("Em breve: mais variantes e raridades")}
-              <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-accent">{tx("Em breve")}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">{tx("Novos Buddys, variantes e raridades ainda mais difíceis podem chegar a qualquer momento. Fique ligado e continue estudando para estar pronto!")}</p>
-          </div>
-        </motion.aside>
-
-        {/* Ovos por tempo */}
-        <motion.section {...fade(0.05)} className="space-y-3">
-          <div>
-            <h2 className="flex items-center gap-2 font-display text-xl font-black"><Timer className="h-5 w-5 text-primary" />{tx("Um ovo para cada tempo")}</h2>
-            <p className="text-sm text-muted-foreground">{tx("Escolha quanto tempo vai estudar: quanto mais tempo seguido, mais raro o Buddy que nasce.")}</p>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {TIERS.map((t) => {
-              const long = t.min > FREE_MAX && !isBuddy;
-              const sup = t.key === "supremo";
-              return (
-                <div key={t.key} className={`relative flex flex-col items-center rounded-2xl p-3 text-center ring-1 ${sup ? "bg-gradient-to-b from-[#C026D3]/25 via-[#8B5CF6]/10 to-card ring-[#E879F9]/40" : "bg-card/70 ring-foreground/10"}`}>
-                  {sup && <span className="absolute -top-2 rounded-full bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{tx("Máximo")}</span>}
-                  <EggArt tier={t.key} size={78} />
-                  <p className="font-display text-base font-black leading-tight">{timeLabel(t.min)}</p>
-                  <p className="text-xs font-bold" style={{ color: t.colors[1] }}>{tx(t.label)}</p>
-                  <div className="mt-1.5 flex flex-wrap justify-center gap-1">
-                    {(Object.entries(t.odds) as Array<[Rarity, number]>).map(([r, p]) => (
-                      <span key={r} className="rounded-full px-1.5 py-0.5 text-[10px] font-bold" style={{ background: `${RARITY[r].color}22`, color: RARITY[r].color }}>{tx(RARITY[r].label)} {p}%</span>
-                    ))}
-                  </div>
-                  <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">{tx(t.desc)}</p>
-                  <p className="mt-auto pt-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{tx("Chocados: {n}").replace("{n}", String(state.byTier[t.key] || 0))}</p>
-                  {long && (
-                    <button type="button" onClick={() => navigate("/pro")} className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-accent">
-                      <Crown className="h-3 w-3" />{tx("Sessão longa no Pro")}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <p className="text-xs text-muted-foreground">{tx("Os Buddys 💎 raríssimos às vezes escapam: aí o ovo choca um Buddy da raridade de baixo.")}</p>
-          {!isBuddy && <p className="text-xs text-muted-foreground">{tx("No Free a rotina vai até 45 min — no fim da sessão, o botão “Mais 10 minutos” também conta para o ovo.")}</p>}
-        </motion.section>
-
-        {/* Benefícios por raridade */}
-        <motion.section {...fade(0.08)} className="space-y-3">
-          <div>
-            <h2 className="flex items-center gap-2 font-display text-xl font-black"><Gift className="h-5 w-5 text-secondary" />{tx("Benefícios do companheiro")}</h2>
-            <p className="text-sm text-muted-foreground">{tx("O Buddy escolhido como companheiro ajuda nos estudos. Quanto mais raro, mais benefícios e maiores.")}</p>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-5">
-            {rarityOrder.map((r) => (
-              <div key={r} className="rounded-2xl bg-card/60 p-3 ring-1" style={{ borderColor: RARITY[r].color, boxShadow: `inset 0 0 0 1px ${RARITY[r].color}40` }}>
-                <p className="mb-1.5 text-sm font-black" style={{ color: RARITY[r].color }}>{tx(RARITY[r].label)}</p>
-                <ul className="space-y-1 text-xs text-foreground/85">
-                  {perkLines(RARITY_PERKS[r]).map((l) => <li key={l.key}>• {tx(l.text).replace("{n}", String(l.value))}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">{tx("Extras: Jovem +3% e Mestre +6% de XP (e +1 dica); cada cópia repetida +3% (até {t} cópias); versão Brilhante +5%; a cada 5 Buddys diferentes, +1% para todos.").replace("{t}", String(MAX_COPIES))}</p>
-        </motion.section>
-
-        {/* Como funciona */}
-        <motion.section {...fade(0.1)} className="grid gap-3 text-sm sm:grid-cols-3">
-          {[
-            { icon: Egg, t: tx("A matéria decide"), d: tx("Estude exatas e nasce um Buddy de Cristal; biologia, de Folha; história, de Pergaminho; línguas, de Tinta.") },
-            { icon: Sparkles, t: tx("Variante Brilhante"), d: tx("Todo Buddy pode nascer Brilhante, com cores raras e faíscas douradas. No Pro a chance é quase o dobro.") },
-            { icon: Flame, t: tx("Evolua juntos"), d: tx("Seu companheiro ganha 1 XP por minuto: vira Jovem com 90 e Mestre com 300. Cada Buddy vem no máximo 3 vezes; os marcados com 💎 são raríssimos.") },
-          ].map(({ icon: Icon, t, d }) => (
-            <div key={t} className="rounded-2xl bg-card/60 p-4 ring-1 ring-foreground/10">
-              <p className="mb-1 inline-flex items-center gap-1.5 font-bold"><Icon className="h-4 w-4 text-primary" />{t}</p>
-              <p className="text-muted-foreground">{d}</p>
-            </div>
-          ))}
         </motion.section>
 
         {/* Supremos */}
@@ -233,10 +159,128 @@ export default function Buddys() {
           );
         })}
 
+        {/* Guia no fim da galeria */}
+        <section className="grid gap-3 sm:grid-cols-3">
+          {[
+            { tab: "ovos", icon: Timer, t: tx("Um ovo para cada tempo"), d: tx("Quanto tempo estudar para cada ovo e as chances de cada raridade.") },
+            { tab: "beneficios", icon: Gift, t: tx("Benefícios do companheiro"), d: tx("O que cada raridade dá: XP extra, dicas grátis, escudos e mais.") },
+            { tab: "regras", icon: BookOpen, t: tx("Regras da coleção"), d: tx("Matéria e família, versão Brilhante, evolução e limite de cópias.") },
+          ].map(({ tab, icon: Icon, t, d }) => (
+            <button key={tab} type="button" onClick={() => openGuide(tab)} className="group flex items-start gap-3 rounded-2xl bg-card/60 p-4 text-left ring-1 ring-foreground/10 transition hover:ring-primary/40">
+              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold">{t}</span>
+                <span className="block text-sm text-muted-foreground">{d}</span>
+              </span>
+              <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+            </button>
+          ))}
+        </section>
+
+        {/* Aviso: novidades em breve */}
+        <aside role="note" className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#C026D3]/20 via-[#8B5CF6]/15 to-primary/15 p-4 ring-1 ring-[#E879F9]/35">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#E879F9]/20 text-[#F0ABFC]"><Sparkles className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2 font-display text-base font-black">
+              {tx("Em breve: mais variantes e raridades")}
+              <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-accent">{tx("Em breve")}</span>
+            </p>
+            <p className="text-sm text-muted-foreground">{tx("Novos Buddys, variantes e raridades ainda mais difíceis podem chegar a qualquer momento. Fique ligado e continue estudando para estar pronto!")}</p>
+          </div>
+        </aside>
+
         <p className="pb-4 text-center text-xs text-muted-foreground">
           {tx("Sua coleção fica salva neste aparelho, nesta conta.")} · {tx("{n} ovos chocados · {m} min estudados com Buddys").replace("{n}", String(state.hatched)).replace("{m}", String(state.totalMinutes))} · {tx("Maior sessão: {n} min").replace("{n}", String(state.bestSession))} · ✨ {shinyCount}
         </p>
       </main>
+
+      <Sheet open={info} onOpenChange={setInfo}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="pr-8 text-left">
+            <SheetTitle className="font-display text-2xl font-black">{tx("Como funcionam os Buddys")}</SheetTitle>
+            <SheetDescription>{tx("Estude com o cronômetro da rotina, choque ovos e monte sua coleção.")}</SheetDescription>
+          </SheetHeader>
+          <Tabs value={infoTab} onValueChange={setInfoTab} className="mt-4">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="ovos">{tx("Ovos")}</TabsTrigger>
+              <TabsTrigger value="beneficios">{tx("Benefícios")}</TabsTrigger>
+              <TabsTrigger value="regras">{tx("Regras")}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="ovos" className="mt-4">
+                {/* Ovos por tempo */}
+                <section className="space-y-3">
+                  <div>
+                    <h3 className="flex items-center gap-2 font-display text-lg font-black"><Timer className="h-5 w-5 text-primary" />{tx("Um ovo para cada tempo")}</h3>
+                    <p className="text-sm text-muted-foreground">{tx("Escolha quanto tempo vai estudar: quanto mais tempo seguido, mais raro o Buddy que nasce.")}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {TIERS.map((t) => {
+                      const long = t.min > FREE_MAX && !isBuddy;
+                      const sup = t.key === "supremo";
+                      return (
+                        <div key={t.key} className={`relative flex flex-col items-center rounded-2xl p-3 text-center ring-1 ${sup ? "bg-gradient-to-b from-[#C026D3]/25 via-[#8B5CF6]/10 to-card ring-[#E879F9]/40" : "bg-card/70 ring-foreground/10"}`}>
+                          {sup && <span className="absolute -top-2 rounded-full bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{tx("Máximo")}</span>}
+                          <EggArt tier={t.key} size={78} />
+                          <p className="font-display text-base font-black leading-tight">{timeLabel(t.min)}</p>
+                          <p className="text-xs font-bold" style={{ color: t.colors[1] }}>{tx(t.label)}</p>
+                          <div className="mt-1.5 flex flex-wrap justify-center gap-1">
+                            {(Object.entries(t.odds) as Array<[Rarity, number]>).map(([r, p]) => (
+                              <span key={r} className="rounded-full px-1.5 py-0.5 text-[10px] font-bold" style={{ background: `${RARITY[r].color}22`, color: RARITY[r].color }}>{tx(RARITY[r].label)} {p}%</span>
+                            ))}
+                          </div>
+                          <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">{tx(t.desc)}</p>
+                          <p className="mt-auto pt-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{tx("Chocados: {n}").replace("{n}", String(state.byTier[t.key] || 0))}</p>
+                          {long && (
+                            <button type="button" onClick={() => navigate("/pro")} className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-accent">
+                              <Crown className="h-3 w-3" />{tx("Sessão longa no Pro")}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{tx("Os Buddys 💎 raríssimos às vezes escapam: aí o ovo choca um Buddy da raridade de baixo.")}</p>
+                  {!isBuddy && <p className="text-xs text-muted-foreground">{tx("No Free a rotina vai até 45 min — no fim da sessão, o botão “Mais 10 minutos” também conta para o ovo.")}</p>}
+                </section>
+            </TabsContent>
+            <TabsContent value="beneficios" className="mt-4">
+                {/* Benefícios por raridade */}
+                <section className="space-y-3">
+                  <div>
+                    <h3 className="flex items-center gap-2 font-display text-lg font-black"><Gift className="h-5 w-5 text-secondary" />{tx("Benefícios do companheiro")}</h3>
+                    <p className="text-sm text-muted-foreground">{tx("O Buddy escolhido como companheiro ajuda nos estudos. Quanto mais raro, mais benefícios e maiores.")}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {rarityOrder.map((r) => (
+                      <div key={r} className="rounded-2xl bg-card/60 p-3 ring-1" style={{ borderColor: RARITY[r].color, boxShadow: `inset 0 0 0 1px ${RARITY[r].color}40` }}>
+                        <p className="mb-1.5 text-sm font-black" style={{ color: RARITY[r].color }}>{tx(RARITY[r].label)}</p>
+                        <ul className="space-y-1 text-xs text-foreground/85">
+                          {perkLines(RARITY_PERKS[r]).map((l) => <li key={l.key}>• {tx(l.text).replace("{n}", String(l.value))}</li>)}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{tx("Extras: Jovem +3% e Mestre +6% de XP (e +1 dica); cada cópia repetida +3% (até {t} cópias); versão Brilhante +5%; a cada 5 Buddys diferentes, +1% para todos.").replace("{t}", String(MAX_COPIES))}</p>
+                </section>
+            </TabsContent>
+            <TabsContent value="regras" className="mt-4">
+                {/* Como funciona */}
+                <section className="grid gap-3 text-sm">
+                  {[
+                    { icon: Egg, t: tx("A matéria decide"), d: tx("Estude exatas e nasce um Buddy de Cristal; biologia, de Folha; história, de Pergaminho; línguas, de Tinta.") },
+                    { icon: Sparkles, t: tx("Variante Brilhante"), d: tx("Todo Buddy pode nascer Brilhante, com cores raras e faíscas douradas. No Pro a chance é quase o dobro.") },
+                    { icon: Flame, t: tx("Evolua juntos"), d: tx("Seu companheiro ganha 1 XP por minuto: vira Jovem com 90 e Mestre com 300. Cada Buddy vem no máximo 3 vezes; os marcados com 💎 são raríssimos.") },
+                  ].map(({ icon: Icon, t, d }) => (
+                    <div key={t} className="rounded-2xl bg-card/60 p-4 ring-1 ring-foreground/10">
+                      <p className="mb-1 inline-flex items-center gap-1.5 font-bold"><Icon className="h-4 w-4 text-primary" />{t}</p>
+                      <p className="text-muted-foreground">{d}</p>
+                    </div>
+                  ))}
+                </section>
+            </TabsContent>
+          </Tabs>
+        </SheetContent>
+      </Sheet>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-h-[calc(100svh-1.5rem)] w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl p-5 text-center sm:max-w-sm">
