@@ -157,7 +157,10 @@ const Index = () => {
   const [presetModoResumo, setPresetModoResumo] = useState<boolean | undefined>(undefined);
   const [exercisePresetTema, setExercisePresetTema] = useState<string | undefined>(undefined);
   const [planPreset, setPlanPreset] = useState<{ tema: string; dias: number; id: number } | null>(null);
-  const [introOpen, setIntroOpen] = useState(true);
+  // Quem já está logado vê a página principal completa na hora; visitantes começam pela intro.
+  const [introOpen, setIntroOpen] = useState(() => {
+    try { return !Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return true; }
+  });
 
   const submitRef = useRef<((data: StudyFormData) => void) | null>(null);
 
@@ -190,6 +193,7 @@ const Index = () => {
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  useEffect(() => { if (user) setIntroOpen(false); }, [user]);
   const { hasCredits, consumeCredit } = useCredits();
   const [isTranslating, setIsTranslating] = useState(false);
   const contentLanguageRef = useRef(i18n.language);
@@ -642,7 +646,7 @@ const Index = () => {
     setCurrentPlanTema("");
     setAiImages([]);
     setWebImages([]);
-    setIntroOpen(true);
+    setIntroOpen(!user);
   };
 
   const showingResult = studyContent || exerciseContent || planContent;

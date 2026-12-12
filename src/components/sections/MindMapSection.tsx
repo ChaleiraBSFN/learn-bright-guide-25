@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Map, Loader2 } from "lucide-react";
 
 interface AIImage {
@@ -7,33 +8,160 @@ interface AIImage {
   descricao: string;
 }
 
+type Ramo = { nome: string; icone: string; cor: string; subitens: string[] };
+
 interface MindMapSectionProps {
   data: {
     titulo: string;
     temaCentral: string;
-    ramos: Array<{
-      nome: string;
-      icone: string;
-      cor: string;
-      subitens: string[];
-    }>;
+    ramos: Ramo[];
   };
   aiImages?: AIImage[];
   imagesLoading?: boolean;
 }
 
-const colorClasses: Record<string, { bg: string; text: string; border: string; line: string; dot: string }> = {
-  blue: { bg: "bg-blue-100 dark:bg-blue-950/40", text: "text-blue-700 dark:text-blue-200", border: "border-blue-300 dark:border-blue-700", line: "stroke-blue-400", dot: "bg-white dark:bg-blue-950" },
-  green: { bg: "bg-emerald-100 dark:bg-emerald-950/40", text: "text-emerald-700 dark:text-emerald-200", border: "border-emerald-300 dark:border-emerald-700", line: "stroke-emerald-400", dot: "bg-white dark:bg-emerald-950" },
-  amber: { bg: "bg-amber-100 dark:bg-amber-950/40", text: "text-amber-700 dark:text-amber-200", border: "border-amber-300 dark:border-amber-700", line: "stroke-amber-400", dot: "bg-white dark:bg-amber-950" },
-  purple: { bg: "bg-purple-100 dark:bg-purple-950/40", text: "text-purple-700 dark:text-purple-200", border: "border-purple-300 dark:border-purple-700", line: "stroke-purple-400", dot: "bg-white dark:bg-purple-950" },
-  rose: { bg: "bg-rose-100 dark:bg-rose-950/40", text: "text-rose-700 dark:text-rose-200", border: "border-rose-300 dark:border-rose-700", line: "stroke-rose-400", dot: "bg-white dark:bg-rose-950" },
-  cyan: { bg: "bg-cyan-100 dark:bg-cyan-950/40", text: "text-cyan-700 dark:text-cyan-200", border: "border-cyan-300 dark:border-cyan-700", line: "stroke-cyan-400", dot: "bg-white dark:bg-cyan-950" },
-};
+/** Uma cor por ramo, fácil de distinguir no claro e no escuro. */
+const PALETTE = ["#3B82F6", "#10B981", "#F59E0B", "#8B5CF6", "#F43F5E", "#06B6D4", "#84CC16", "#EC4899"];
+const NAMED: Record<string, string> = { blue: "#3B82F6", green: "#10B981", amber: "#F59E0B", purple: "#8B5CF6", rose: "#F43F5E", cyan: "#06B6D4" };
+
+function branchColors(ramos: Ramo[]) {
+  const fromAi = ramos.map((r) => NAMED[r.cor?.toLowerCase?.() ?? ""]);
+  // A IA costuma repetir a mesma cor: só usa as dela quando todas são diferentes.
+  const distinct = fromAi.every(Boolean) && new Set(fromAi).size === ramos.length;
+  return ramos.map((_, i) => (distinct ? fromAi[i] : PALETTE[i % PALETTE.length]));
+}
+
+function useWide(query = "(min-width: 1024px)") {
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [query]);
+  return wide;
+}
+
+function BranchCard({ ramo, color, align = "left" }: { ramo: Ramo; color: string; align?: "left" | "right" }) {
+  return (
+    <div
+      className="relative rounded-2xl p-4 ring-1"
+      style={{ background: `linear-gradient(160deg, ${color}1f, ${color}0a)`, boxShadow: `inset 0 0 0 1px ${color}55` }}
+    >
+      <div className={`flex items-center gap-2.5 ${align === "right" ? "lg:flex-row-reverse lg:text-right" : ""}`}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg" style={{ background: `${color}26` }} aria-hidden="true">
+          {ramo.icone}
+        </span>
+        <h4 className="font-display text-base font-bold leading-tight" style={{ color }}>{ramo.nome}</h4>
+      </div>
+      <ul className="mt-3 space-y-1.5 border-l-2 pl-3.5" style={{ borderColor: `${color}66` }}>
+        {ramo.subitens.map((s, i) => (
+          <li key={i} className="relative text-sm leading-snug text-foreground/90">
+            <span className="absolute -left-[15px] top-[0.6em] h-0.5 w-2.5 rounded-full" style={{ background: `${color}99` }} aria-hidden="true" />
+            {s}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Telas largas: tema no centro, ramos dos dois lados ligados por curvas coloridas. */
+function RadialMap({ center, ramos, colors }: { center: string; ramos: Ramo[]; colors: string[] }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const centerRef = useRef<HTMLDivElement>(null);
+  const branchRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [paths, setPaths] = useState<Array<{ d: string; color: string; x: number; y: number }>>([]);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  const half = Math.ceil(ramos.length / 2);
+  const left = ramos.slice(0, half).map((r, i) => ({ r, i }));
+  const right = ramos.slice(half).map((r, k) => ({ r, i: half + k }));
+
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const draw = () => {
+      const box = wrap.getBoundingClientRect();
+      const c = centerRef.current?.getBoundingClientRect();
+      if (!c) return;
+      const next: typeof paths = [];
+      branchRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const b = el.getBoundingClientRect();
+        const isLeft = i < half;
+        const sx = (isLeft ? c.left : c.right) - box.left;
+        const sy = c.top + c.height / 2 - box.top;
+        const ex = (isLeft ? b.right : b.left) - box.left;
+        const ey = b.top + Math.min(26, b.height / 2) - box.top;
+        const mx = (sx + ex) / 2;
+        next.push({ d: `M${sx},${sy} C${mx},${sy} ${mx},${ey} ${ex},${ey}`, color: colors[i], x: ex, y: ey });
+      });
+      setSize({ w: box.width, h: box.height });
+      setPaths(next);
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [ramos, colors, half]);
+
+  return (
+    <div ref={wrapRef} className="relative grid grid-cols-[minmax(0,1fr)_minmax(150px,210px)_minmax(0,1fr)] items-center gap-x-14">
+      <svg className="pointer-events-none absolute inset-0" width={size.w} height={size.h} aria-hidden="true">
+        {paths.map((p, i) => (
+          <g key={i}>
+            <path d={p.d} fill="none" stroke={p.color} strokeOpacity={0.75} strokeWidth={2.5} strokeLinecap="round" />
+            <circle cx={p.x} cy={p.y} r={4.5} fill={p.color} />
+          </g>
+        ))}
+      </svg>
+      <div className="flex flex-col gap-4">
+        {left.map(({ r, i }) => (
+          <div key={i} ref={(el) => { branchRefs.current[i] = el; }}><BranchCard ramo={r} color={colors[i]} align="right" /></div>
+        ))}
+      </div>
+      <div ref={centerRef} className="relative z-10 rounded-3xl bg-gradient-to-br from-primary to-secondary px-5 py-5 text-center font-display text-lg font-black leading-tight text-primary-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary))] ring-4 ring-primary/20">
+        {center}
+      </div>
+      <div className="flex flex-col gap-4">
+        {right.map(({ r, i }) => (
+          <div key={i} ref={(el) => { branchRefs.current[i] = el; }}><BranchCard ramo={r} color={colors[i]} /></div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Celular e tablet: árvore vertical, com cada ramo saindo do tronco. */
+function TreeMap({ center, ramos, colors }: { center: string; ramos: Ramo[]; colors: string[] }) {
+  return (
+    <div>
+      <div className="w-fit max-w-full rounded-2xl bg-gradient-to-br from-primary to-secondary px-5 py-3 text-center font-display text-base font-black text-primary-foreground shadow-lg ring-4 ring-primary/20">
+        {center}
+      </div>
+      <div className="relative ml-4 mt-0 border-l-2 border-foreground/15 pb-1 pl-6 pt-5">
+        <div className="space-y-4">
+          {ramos.map((r, i) => (
+            <div key={i} className="relative">
+              <span className="absolute -left-6 top-[22px] h-0.5 w-6" style={{ background: colors[i] }} aria-hidden="true" />
+              <span className="absolute -left-[31px] top-[17px] h-3 w-3 rounded-full ring-4 ring-background" style={{ background: colors[i] }} aria-hidden="true" />
+              <BranchCard ramo={r} color={colors[i]} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function MindMapSection({ data, aiImages, imagesLoading }: MindMapSectionProps) {
   const mindmapCenterImage = aiImages?.find(img => img.label === "mindmap-center");
   const mindmapBranchImage = aiImages?.find(img => img.label === "mindmap-branch");
+  const wide = useWide();
+  const ramos = (data.ramos || []).filter((r) => r && r.nome);
+  const colors = branchColors(ramos);
 
   return (
     <section className="section-card bg-card border border-border fade-in" style={{ animationDelay: '0.6s' }}>
@@ -47,104 +175,22 @@ export function MindMapSection({ data, aiImages, imagesLoading }: MindMapSection
             6. {data.titulo}
           </h3>
         </div>
-        
+
         <div className="ml-0 md:ml-16">
-          {/* Central Theme with Image */}
-          <div className="flex flex-col items-center mb-8 relative">
-            {mindmapCenterImage && (
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-primary shadow-xl mb-4">
-                <img
-                  src={mindmapCenterImage.url}
-                  alt={mindmapCenterImage.descricao}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            )}
-            {imagesLoading && !mindmapCenterImage && (
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-primary/30 bg-muted/50 flex items-center justify-center mb-4">
-                <Loader2 className="h-8 w-8 animate-spin text-primary/50" />
-              </div>
-            )}
-            <div className="px-6 py-3 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground font-bold text-base md:text-lg shadow-lg text-center relative z-10">
-              {data.temaCentral}
+          {mindmapCenterImage && (
+            <div className="mx-auto mb-5 h-28 w-28 overflow-hidden rounded-full border-4 border-primary shadow-xl md:h-36 md:w-36">
+              <img src={mindmapCenterImage.url} alt={mindmapCenterImage.descricao} className="h-full w-full object-cover" loading="lazy" />
             </div>
-            
-            {/* SVG arrows from center to branches */}
-            <svg className="absolute top-full left-1/2 -translate-x-1/2 w-full h-12 pointer-events-none" viewBox="0 0 400 48" preserveAspectRatio="none">
-              <defs>
-                <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" className="fill-primary/40" />
-                </marker>
-              </defs>
-              {data.ramos.map((_, i) => {
-                const totalBranches = data.ramos.length;
-                const xEnd = ((i + 0.5) / totalBranches) * 400;
-                return (
-                  <path
-                    key={i}
-                    d={`M200,0 Q${200 + (xEnd - 200) * 0.3},24 ${xEnd},48`}
-                    fill="none"
-                    strokeWidth="2"
-                    className="stroke-primary/30"
-                    markerEnd="url(#arrowhead)"
-                    strokeDasharray="6 3"
-                  />
-                );
-              })}
-            </svg>
-          </div>
+          )}
+          {imagesLoading && !mindmapCenterImage && (
+            <div className="mx-auto mb-5 flex h-28 w-28 items-center justify-center rounded-full border-4 border-primary/30 bg-muted/50 md:h-36 md:w-36">
+              <Loader2 className="h-8 w-8 animate-spin text-primary/50" />
+            </div>
+          )}
 
-          {/* Branches with connections */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 relative">
-            {data.ramos.map((ramo, index) => {
-              const colors = colorClasses[ramo.cor] || colorClasses.blue;
-              return (
-                <div
-                  key={index}
-                  className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4 transition-all hover:scale-[1.02] hover:shadow-lg relative`}
-                >
-                  {/* Connection dot at top */}
-                  <div className={`absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full border-2 ${colors.border} ${colors.dot}`} />
-                  
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-2xl">{ramo.icone}</span>
-                    <h4 className={`font-semibold ${colors.text}`}>{ramo.nome}</h4>
-                  </div>
-
-                  {/* Summary arrow path */}
-                  <div className="flex items-center gap-1 mb-2">
-                    <div className={`h-0.5 flex-1 ${colors.bg} border-t-2 border-dashed ${colors.border}`} />
-                    <svg width="12" height="12" viewBox="0 0 12 12">
-                      <polygon points="0,2 12,6 0,10" className={`${colors.text} fill-current opacity-40`} />
-                    </svg>
-                  </div>
-
-                  <ul className="space-y-1.5">
-                    {ramo.subitens.map((subitem, subIndex) => (
-                      <li key={subIndex} className={`text-sm ${colors.text} flex items-start gap-2`}>
-                        <svg className="mt-1.5 shrink-0" width="10" height="10" viewBox="0 0 10 10">
-                          <circle cx="5" cy="5" r="4" fill="none" strokeWidth="1.5" className={`${colors.text} stroke-current`} />
-                          <circle cx="5" cy="5" r="2" className={`${colors.text} fill-current`} />
-                        </svg>
-                        {subitem}
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Inter-branch arrow for non-last items */}
-                  {index < data.ramos.length - 1 && index % 3 !== 2 && (
-                    <div className="absolute -right-3 top-1/2 -translate-y-1/2 hidden sm:block">
-                      <svg width="20" height="16" viewBox="0 0 20 16">
-                        <path d="M0,8 L14,8" fill="none" strokeWidth="1.5" className="stroke-muted-foreground/30" strokeDasharray="3 2" />
-                        <polygon points="14,4 20,8 14,12" className="fill-muted-foreground/30" />
-                      </svg>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          {wide && ramos.length > 1
+            ? <RadialMap center={data.temaCentral} ramos={ramos} colors={colors} />
+            : <TreeMap center={data.temaCentral} ramos={ramos} colors={colors} />}
 
           {/* Mind Map Images Row */}
           {(mindmapBranchImage || imagesLoading) && (
