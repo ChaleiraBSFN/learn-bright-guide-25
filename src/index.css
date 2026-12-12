@@ -328,7 +328,7 @@
       transparent 65%
     );
     background-size: 250% 100%;
-    animation: dock-sheen 9s ease-in-out infinite;
+    animation: none;
   }
 
   @keyframes dock-sheen {
@@ -502,12 +502,11 @@
   .hero-aurora {
     /* sem filter: blur — os gradientes já são suaves, e blur animado custa muito ao celular */
     @apply pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[600px] max-w-5xl;
-    will-change: transform;
     background:
       radial-gradient(50% 60% at 30% 40%, hsl(var(--primary) / 0.26) 0%, transparent 75%),
       radial-gradient(50% 60% at 70% 35%, hsl(var(--secondary) / 0.2) 0%, transparent 75%),
       radial-gradient(45% 55% at 50% 75%, hsl(var(--accent) / 0.13) 0%, transparent 75%);
-    animation: aurora-float 12s ease-in-out infinite alternate;
+    /* estático: a animação infinita prendia a página em 60 qps */
   }
 
   @keyframes aurora-float {
@@ -560,8 +559,7 @@
   .pro-orb {
     /* gradiente radial no lugar de blur: mesmo brilho, sem custo de filtro */
     @apply absolute rounded-full;
-    will-change: transform;
-    animation: aurora-float 14s ease-in-out infinite alternate;
+
   }
   .pro-orb--gold { left: -10%; top: -10%; height: 520px; width: 520px; background: radial-gradient(closest-side, hsl(var(--accent) / 0.24), transparent); }
   .pro-orb--teal { right: -12%; top: 18%; height: 460px; width: 460px; background: radial-gradient(closest-side, hsl(var(--buddy) / 0.2), transparent); animation-delay: -5s; }
@@ -573,7 +571,7 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: pro-text-flow 6s ease-in-out infinite alternate;
+    /* estático para não repintar a cada quadro */
   }
   @keyframes pro-text-flow {
     from { background-position: 0% 0; }
@@ -608,7 +606,7 @@
     @apply pointer-events-none absolute inset-0;
     background: linear-gradient(115deg, transparent 30%, hsl(0 0% 100% / 0.16) 45%, transparent 60%);
     background-size: 250% 100%;
-    animation: dock-sheen 7s ease-in-out infinite;
+    animation: none;
   }
 
   .pro-final {
@@ -720,33 +718,30 @@ html[data-expanded="true"] .lb-expand-container {
 
 
 
-/* ===== Desempenho em celulares e telas de toque =====
-   O efeito de vidro (backdrop-filter) recalcula o fundo a cada quadro de rolagem/animação.
-   Em telas pequenas ou de toque, trocamos por fundos quase opacos (mesmo visual, muito mais leve)
-   e paramos as animações infinitas de fundo. */
+/* ===== Desempenho (PC e celular) =====
+   backdrop-filter recalcula o fundo a cada quadro de rolagem — era o maior custo do site.
+   Fica só no dock (leve); o resto usa fundos sólidos com tinta, no estilo da página Pro. */
+*:not(.ios-liquid-dock):not(.ios-liquid-dock *) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.liquid-glass { background: linear-gradient(150deg, hsl(var(--card) / 0.96), hsl(var(--card) / 0.86)) !important; }
+.liquid-glass-soft { background: hsl(var(--card) / 0.9) !important; }
+.liquid-glass-soft:hover { background: hsl(var(--card)) !important; }
+.depth-card { background: linear-gradient(160deg, hsl(var(--card) / 0.97), hsl(var(--card) / 0.86)) !important; }
+.chip-glass { background: hsl(var(--card) / 0.9) !important; }
+.ios-liquid-dock {
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+}
+.ios-liquid-dock::after { animation: none !important; }
 @media (max-width: 767px), (pointer: coarse) {
-  .liquid-glass,
-  .liquid-glass-soft,
-  .depth-card,
-  .chip-glass {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-  .liquid-glass { background: linear-gradient(145deg, hsl(var(--card) / 0.94), hsl(var(--card) / 0.82)); }
-  .liquid-glass-soft { background: hsl(var(--card) / 0.88); }
-  .depth-card { background: linear-gradient(160deg, hsl(var(--card) / 0.95), hsl(var(--card) / 0.82)); }
-  .chip-glass { background: hsl(var(--card) / 0.85); }
-  .ios-liquid-dock {
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
-  }
-  .hero-aurora,
-  .pro-orb,
-  .ios-liquid-dock::after,
-  .pro-gradient-text { animation: none !important; }
+  .hero-aurora, .pro-orb, .pro-gradient-text { animation: none !important; }
   .depth-card:hover, .chip-glass:hover { transform: none; }
 }
-
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora, .pro-orb, .pro-gradient-text { animation: none !important; }
+}
 /* ===== Espaço de estudo da página inicial ===== */
 @layer components {
   .workspace-tabs {
