@@ -1,25 +1,25 @@
 /**
- * Ninho de Buddys: o aluno choca ovos com minutos de estudo focado e coleciona criaturas
- * que evoluem enquanto estudam juntos.
+ * Buddys: cada sessão de estudo com cronômetro choca um ovo, e o tempo da sessão decide o ovo
+ * (10, 15, 25, 45, 60 min e o Supremo, para 2 h ou mais). Quanto mais tempo, mais raro o Buddy.
  *
- * - Um ovo choca com EGG_GOAL minutos de sessões da rotina (sessões com menos de MIN_SESSION
- *   minutos não esquentam o ovo).
- * - A família do Buddy vem da matéria mais estudada enquanto o ovo esquentava.
- * - O Buddy companheiro ganha XP com cada minuto estudado e evolui: Filhote → Jovem → Mestre.
- * - Assinantes Pro chocam também a família Constelação e têm mais chance de raros.
+ * - A família do Buddy vem da matéria estudada (Cristal, Folha, Pergaminho, Tinta).
+ * - Todo Buddy pode nascer na variante Brilhante (cores especiais e brilho).
+ * - O Buddy companheiro ganha 1 XP por minuto estudado e evolui: Filhote → Jovem → Mestre.
+ * - Assinantes Pro chocam também a família Constelação, têm mais chance de raros e de Brilhantes.
  *
  * A coleção fica salva neste aparelho, por conta. Ela é só cosmética: nunca decide plano,
  * créditos ou permissões (o plano vem do servidor via useSubscription).
  */
 
 export type Family = "cristal" | "folha" | "pergaminho" | "tinta" | "constelacao";
-export type Rarity = "comum" | "raro" | "epico" | "lendario";
+export type Rarity = "comum" | "raro" | "epico" | "lendario" | "supremo";
 export type Feature =
   | "glasses" | "orbit" | "antenna" | "crystal" | "apple" | "ring" | "halo"
   | "sprout" | "mushroom" | "drop" | "compass" | "lava" | "wings" | "flowers"
   | "scroll" | "owl" | "nemes" | "laurel" | "helmet" | "hourglass"
   | "quill" | "letter" | "bubble" | "beret" | "book"
-  | "stars" | "comet" | "moon" | "sun" | "galaxy" | "crown" | "flame";
+  | "stars" | "comet" | "moon" | "sun" | "galaxy" | "crown" | "flame"
+  | "cap" | "headphones" | "star" | "bow" | "scarf";
 
 export interface Species {
   id: string;
@@ -33,8 +33,40 @@ export interface Species {
   pro?: boolean;
 }
 
-export const EGG_GOAL = 25;
-export const MIN_SESSION = 5;
+/** Sessões com menos que isso não chocam ovo (mas o companheiro ganha XP do mesmo jeito). */
+export const MIN_SESSION = 10;
+
+export type TierKey = "pingo" | "broto" | "estrela" | "cometa" | "coroa" | "supremo";
+export interface Tier {
+  key: TierKey;
+  min: number;
+  label: string;
+  desc: string;
+  colors: [string, string];
+  /** chance de cada raridade, em % */
+  odds: Partial<Record<Rarity, number>>;
+}
+
+export const TIERS: Tier[] = [
+  { key: "pingo", min: 10, label: "Ovo Pingo", desc: "Uma sessão rapidinha já choca um Buddy comum.", colors: ["#E0F2FE", "#38BDF8"], odds: { comum: 100 } },
+  { key: "broto", min: 15, label: "Ovo Broto", desc: "Comuns e a primeira chance de um raro.", colors: ["#DCFCE7", "#22C55E"], odds: { comum: 65, raro: 35 } },
+  { key: "estrela", min: 25, label: "Ovo Estrela", desc: "O clássico pomodoro: raros e chance de épico.", colors: ["#FEF9C3", "#EAB308"], odds: { comum: 25, raro: 55, epico: 20 } },
+  { key: "cometa", min: 45, label: "Ovo Cometa", desc: "Épicos aparecem muito, e lendários também.", colors: ["#EDE9FE", "#8B5CF6"], odds: { raro: 35, epico: 50, lendario: 15 } },
+  { key: "coroa", min: 60, label: "Ovo Coroa", desc: "Uma hora de foco: épico ou lendário garantido.", colors: ["#FEF3C7", "#F59E0B"], odds: { epico: 45, lendario: 55 } },
+  { key: "supremo", min: 120, label: "Ovo Supremo", desc: "2 horas ou mais: um Buddy Supremo, o mais especial de todos.", colors: ["#FDF4FF", "#C026D3"], odds: { supremo: 100 } },
+];
+
+export const tierByKey = (k?: string | null) => TIERS.find((t) => t.key === k);
+/** Ovo que uma sessão desse tamanho choca (null se for curta demais). */
+export function tierFor(minutes: number): Tier | null {
+  let t: Tier | null = null;
+  for (const x of TIERS) if (minutes >= x.min) t = x;
+  return t;
+}
+export function nextTier(minutes: number): Tier | null {
+  return TIERS.find((x) => x.min > minutes) ?? null;
+}
+
 export const STAGES = [
   { key: "filhote", label: "Filhote", from: 0 },
   { key: "jovem", label: "Jovem", from: 90 },
@@ -42,12 +74,12 @@ export const STAGES = [
 ] as const;
 export type StageKey = (typeof STAGES)[number]["key"];
 
-export const FAMILIES: Record<Family, { label: string; hint: string; color: string; egg: [string, string] }> = {
-  cristal: { label: "Cristal", hint: "Matemática, Física, Química, Programação", color: "#60A5FA", egg: ["#DBEAFE", "#60A5FA"] },
-  folha: { label: "Folha", hint: "Biologia, Geografia, Ciências", color: "#34D399", egg: ["#D1FAE5", "#34D399"] },
-  pergaminho: { label: "Pergaminho", hint: "História, Filosofia, Sociologia", color: "#FBBF24", egg: ["#FEF3C7", "#F59E0B"] },
-  tinta: { label: "Tinta", hint: "Português, Inglês, Redação", color: "#F472B6", egg: ["#FCE7F3", "#EC4899"] },
-  constelacao: { label: "Constelação", hint: "Exclusiva do Pro · qualquer matéria", color: "#A78BFA", egg: ["#312E81", "#A78BFA"] },
+export const FAMILIES: Record<Family, { label: string; hint: string; color: string }> = {
+  cristal: { label: "Cristal", hint: "Matemática, Física, Química, Programação", color: "#60A5FA" },
+  folha: { label: "Folha", hint: "Biologia, Geografia, Ciências", color: "#34D399" },
+  pergaminho: { label: "Pergaminho", hint: "História, Filosofia, Sociologia", color: "#FBBF24" },
+  tinta: { label: "Tinta", hint: "Português, Inglês, Redação", color: "#F472B6" },
+  constelacao: { label: "Constelação", hint: "Exclusiva do Pro · qualquer matéria", color: "#A78BFA" },
 };
 
 export const RARITY: Record<Rarity, { label: string; color: string; xpDup: number }> = {
@@ -55,6 +87,7 @@ export const RARITY: Record<Rarity, { label: string; color: string; xpDup: numbe
   raro: { label: "Raro", color: "#38BDF8", xpDup: 35 },
   epico: { label: "Épico", color: "#A78BFA", xpDup: 60 },
   lendario: { label: "Lendário", color: "#FBBF24", xpDup: 100 },
+  supremo: { label: "Supremo", color: "#E879F9", xpDup: 200 },
 };
 
 export const SPECIES: Species[] = [
@@ -95,6 +128,21 @@ export const SPECIES: Species[] = [
   { id: "galaxio", name: "Galáxio", family: "constelacao", rarity: "lendario", colors: ["#DDD6FE", "#5B21B6"], feature: "galaxy", desc: "Carrega uma galáxia inteira girando na barriga.", pro: true },
   { id: "dourado", name: "Buddy Dourado", family: "constelacao", rarity: "lendario", colors: ["#FEF3C7", "#D97706"], feature: "crown", desc: "O Buddy mais raro de todos. Diz a lenda que só nasce de quem não desiste.", pro: true },
   { id: "fenix", name: "Fênix", family: "constelacao", rarity: "lendario", colors: ["#FED7AA", "#DC2626"], feature: "flame", desc: "Renasce mais forte a cada nota baixa. Igual a você.", pro: true },
+  // Variantes novas
+  { id: "geometrix", name: "Geometrix", family: "cristal", rarity: "comum", colors: ["#FDE68A", "#F59E0B"], feature: "star", desc: "Enxerga triângulos, quadrados e ângulos em tudo." },
+  { id: "robozinho", name: "Robozinho", family: "cristal", rarity: "raro", colors: ["#E2E8F0", "#64748B"], feature: "headphones", desc: "Estuda ouvindo lo-fi e nunca perde o foco." },
+  { id: "petalinha", name: "Petalinha", family: "folha", rarity: "comum", colors: ["#FBCFE8", "#EC4899"], feature: "bow", desc: "Sabe o nome de todas as partes de uma flor." },
+  { id: "abelhudo", name: "Abelhudo", family: "folha", rarity: "raro", colors: ["#FEF08A", "#CA8A04"], feature: "wings", desc: "Poliniza ideias de matéria em matéria." },
+  { id: "formando", name: "Formando", family: "pergaminho", rarity: "comum", colors: ["#C7D2FE", "#4F46E5"], feature: "cap", desc: "Já está treinando para jogar o capelo para cima." },
+  { id: "viajante", name: "Viajante", family: "pergaminho", rarity: "raro", colors: ["#FECACA", "#B91C1C"], feature: "scarf", desc: "Visitou todas as épocas da história de cachecol." },
+  { id: "ecozinho", name: "Ecozinho", family: "tinta", rarity: "comum", colors: ["#A7F3D0", "#059669"], feature: "headphones", desc: "Repete tudo que ouve, em qualquer idioma." },
+  { id: "rimador", name: "Rimador", family: "tinta", rarity: "raro", colors: ["#DDD6FE", "#7C3AED"], feature: "scarf", desc: "Transforma regra de gramática em verso." },
+  // Supremos (sessões de 2 h ou mais)
+  { id: "omega", name: "Ômega", family: "cristal", rarity: "supremo", colors: ["#BFDBFE", "#1D4ED8"], feature: "halo", desc: "Resolveu a última equação do universo. Só aparece para quem estuda 2 horas seguidas." },
+  { id: "yggdra", name: "Yggdra", family: "folha", rarity: "supremo", colors: ["#BBF7D0", "#15803D"], feature: "flowers", desc: "A árvore da vida em forma de Buddy. Nasce de sessões de 2 horas ou mais." },
+  { id: "imperador", name: "Imperador", family: "pergaminho", rarity: "supremo", colors: ["#FDE68A", "#B45309"], feature: "crown", desc: "Governou todos os impérios da história. Só se curva a quem estuda 2 horas." },
+  { id: "musa", name: "Musa", family: "tinta", rarity: "supremo", colors: ["#FBCFE8", "#BE185D"], feature: "quill", desc: "Inspiração de todos os poetas. Escreve o seu nome nas estrelas depois de 2 horas de estudo." },
+  { id: "cosmo", name: "Cosmo Supremo", family: "constelacao", rarity: "supremo", colors: ["#E9D5FF", "#6D28D9"], feature: "galaxy", desc: "Contém todas as estrelas do céu. O Buddy mais raro do Learn Buddy.", pro: true },
 ];
 
 export const speciesById = (id?: string | null) => SPECIES.find((s) => s.id === id);
@@ -115,34 +163,40 @@ export function familyFor(subjectOrTopic = ""): Family | null {
   return null;
 }
 
-export interface OwnedBuddy { xp: number; count: number; hatchedAt: string }
+export interface OwnedBuddy { xp: number; count: number; hatchedAt: string; shiny?: number; useShiny?: boolean }
 export interface BuddyState {
-  egg: { minutes: number; byFamily: Partial<Record<Family, number>> };
   owned: Record<string, OwnedBuddy>;
   active: string | null;
   hatched: number;
   totalMinutes: number;
+  bestSession: number;
+  byTier: Partial<Record<TierKey, number>>;
 }
 
 export const BUDDYS_EVENT = "lb_buddys_changed";
 const keyFor = (uid?: string | null) => `lb_buddys_v1:${uid || "anon"}`;
-const empty = (): BuddyState => ({ egg: { minutes: 0, byFamily: {} }, owned: {}, active: null, hatched: 0, totalMinutes: 0 });
+const empty = (): BuddyState => ({ owned: {}, active: null, hatched: 0, totalMinutes: 0, bestSession: 0, byTier: {} });
+const num = (v: unknown, min = 0) => Math.max(min, Number(v) || 0);
 
 export function loadBuddys(uid?: string | null): BuddyState {
   try {
-    const raw = JSON.parse(localStorage.getItem(keyFor(uid)) || "null") as BuddyState | null;
-    if (raw && typeof raw === "object" && raw.egg && raw.owned) {
+    const raw = JSON.parse(localStorage.getItem(keyFor(uid)) || "null") as Partial<BuddyState> | null;
+    if (raw && typeof raw === "object" && raw.owned && typeof raw.owned === "object") {
       // só mantém espécies conhecidas e números válidos
       const owned: Record<string, OwnedBuddy> = {};
       for (const [id, b] of Object.entries(raw.owned)) {
-        if (speciesById(id)) owned[id] = { xp: Math.max(0, Number(b.xp) || 0), count: Math.max(1, Number(b.count) || 1), hatchedAt: String(b.hatchedAt || "") };
+        if (!speciesById(id) || !b) continue;
+        owned[id] = { xp: num(b.xp), count: num(b.count, 1), hatchedAt: String(b.hatchedAt || ""), shiny: num(b.shiny), useShiny: !!b.useShiny && num(b.shiny) > 0 };
       }
+      const byTier: Partial<Record<TierKey, number>> = {};
+      for (const t of TIERS) if (raw.byTier?.[t.key]) byTier[t.key] = num(raw.byTier[t.key]);
       return {
-        egg: { minutes: Math.max(0, Number(raw.egg.minutes) || 0), byFamily: raw.egg.byFamily || {} },
         owned,
         active: raw.active && owned[raw.active] ? raw.active : null,
-        hatched: Math.max(0, Number(raw.hatched) || 0),
-        totalMinutes: Math.max(0, Number(raw.totalMinutes) || 0),
+        hatched: num(raw.hatched),
+        totalMinutes: num(raw.totalMinutes),
+        bestSession: num(raw.bestSession),
+        byTier,
       };
     }
   } catch { /* começa do zero */ }
@@ -161,23 +215,40 @@ export function setActiveBuddy(uid: string | null | undefined, id: string) {
   save(uid, s);
 }
 
-function rollRarity(pro: boolean): Rarity {
-  const r = Math.random() * 100;
-  const [c, ra, e] = pro ? [45, 78, 94] : [60, 88, 98];
-  return r < c ? "comum" : r < ra ? "raro" : r < e ? "epico" : "lendario";
+export function setShinyLook(uid: string | null | undefined, id: string, on: boolean) {
+  const s = loadBuddys(uid);
+  const b = s.owned[id];
+  if (!b || !b.shiny) return;
+  b.useShiny = on;
+  save(uid, s);
 }
 
-function pickSpecies(family: Family | null, pro: boolean): Species {
+const ORDER: Rarity[] = ["comum", "raro", "epico", "lendario", "supremo"];
+
+function rollRarity(tier: Tier, pro: boolean): Rarity {
+  let r = Math.random() * 100;
+  let rarity: Rarity = "comum";
+  for (const k of ORDER) {
+    const p = tier.odds[k] ?? 0;
+    if (r < p) { rarity = k; break; }
+    r -= p;
+  }
+  // Pro: 25% de chance de subir uma raridade (nunca vira Supremo fora do Ovo Supremo)
+  if (pro && rarity !== "supremo" && rarity !== "lendario" && Math.random() < 0.25) rarity = ORDER[ORDER.indexOf(rarity) + 1];
+  return rarity;
+}
+
+function pickSpecies(family: Family | null, tier: Tier, pro: boolean): Species {
   let fam: Family = family ?? (["cristal", "folha", "pergaminho", "tinta"] as Family[])[Math.floor(Math.random() * 4)];
-  // Pro: 30% de chance do ovo virar Constelação
-  if (pro && Math.random() < 0.3) fam = "constelacao";
-  const rarity = rollRarity(pro);
+  // Pro: a partir do Ovo Estrela, 30% de chance de virar Constelação
+  if (pro && tier.min >= 25 && Math.random() < 0.3) fam = "constelacao";
+  const rarity = rollRarity(tier, pro);
   const candidates = SPECIES.filter((s) => s.family === fam && (!s.pro || pro));
   // raridade sorteada; se a família não tiver essa raridade, a mais próxima que ela tiver
-  const order: Rarity[] = ["comum", "raro", "epico", "lendario"];
-  const want = order.indexOf(rarity);
-  const byDistance = [...order].sort((a, b) => Math.abs(order.indexOf(a) - want) - Math.abs(order.indexOf(b) - want) || order.indexOf(a) - order.indexOf(b));
+  const want = ORDER.indexOf(rarity);
+  const byDistance = [...ORDER].sort((a, b) => Math.abs(ORDER.indexOf(a) - want) - Math.abs(ORDER.indexOf(b) - want) || ORDER.indexOf(a) - ORDER.indexOf(b));
   for (const r of byDistance) {
+    if (r === "supremo" && rarity !== "supremo") continue; // Supremo só no ovo dele
     const pool = candidates.filter((s) => s.rarity === r);
     if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
   }
@@ -186,49 +257,49 @@ function pickSpecies(family: Family | null, pro: boolean): Species {
 
 export interface StudyResult {
   counted: number;
-  hatched: { species: Species; isNew: boolean } | null;
+  tier: Tier | null;
+  hatched: { species: Species; isNew: boolean; shiny: boolean } | null;
   evolved: { species: Species; stage: string } | null;
-  eggMinutes: number;
 }
 
-/** Soma minutos de uma sessão: esquenta o ovo, dá XP ao companheiro e choca quando completa. */
-export function addStudyMinutes(uid: string | null | undefined, minutes: number, subjectOrTopic: string, pro: boolean): StudyResult {
+/**
+ * Entrega uma sessão ao ninho.
+ * - xpMinutes: minutos novos (ainda não contados) — viram XP do companheiro.
+ * - sessionMinutes: duração total da sessão — escolhe o ovo.
+ * - alreadyTier: ovo que esta sessão já chocou (ao estender a sessão, só choca de novo se subir de ovo).
+ */
+export function finishSession(
+  uid: string | null | undefined,
+  opts: { xpMinutes: number; sessionMinutes: number; subjectOrTopic: string; pro: boolean; alreadyTier?: TierKey | null },
+): StudyResult {
   const s = loadBuddys(uid);
-  const m = Math.floor(minutes);
-  if (m < MIN_SESSION) return { counted: 0, hatched: null, evolved: null, eggMinutes: s.egg.minutes };
-  const counted = Math.min(m, 240);
+  const counted = Math.max(0, Math.min(Math.floor(opts.xpMinutes), 240));
+  const session = Math.max(0, Math.floor(opts.sessionMinutes));
   s.totalMinutes += counted;
+  s.bestSession = Math.max(s.bestSession, session);
 
   let evolved: StudyResult["evolved"] = null;
-  if (s.active && s.owned[s.active]) {
+  if (counted > 0 && s.active && s.owned[s.active]) {
     const before = stageOf(s.owned[s.active].xp).index;
     s.owned[s.active].xp += counted;
     const after = stageOf(s.owned[s.active].xp);
     if (after.index > before) evolved = { species: speciesById(s.active)!, stage: after.label };
   }
 
-  const fam = familyFor(subjectOrTopic);
-  if (fam) s.egg.byFamily[fam] = (s.egg.byFamily[fam] || 0) + counted;
-  s.egg.minutes += counted;
-
+  const tier = tierFor(session);
+  const prev = tierByKey(opts.alreadyTier);
   let hatched: StudyResult["hatched"] = null;
-  if (s.egg.minutes >= EGG_GOAL) {
-    const top = (Object.entries(s.egg.byFamily) as Array<[Family, number]>).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-    const sp = pickSpecies(top, pro);
+  if (tier && (!prev || tier.min > prev.min)) {
+    const sp = pickSpecies(familyFor(opts.subjectOrTopic), tier, opts.pro);
+    const shiny = Math.random() < (opts.pro ? 1 / 8 : 1 / 15);
     const had = s.owned[sp.id];
-    if (had) { had.count += 1; had.xp += RARITY[sp.rarity].xpDup; }
-    else s.owned[sp.id] = { xp: 0, count: 1, hatchedAt: new Date().toISOString() };
+    if (had) { had.count += 1; had.xp += RARITY[sp.rarity].xpDup; if (shiny) { had.shiny = (had.shiny || 0) + 1; had.useShiny = true; } }
+    else s.owned[sp.id] = { xp: 0, count: 1, hatchedAt: new Date().toISOString(), shiny: shiny ? 1 : 0, useShiny: shiny };
     if (!s.active) s.active = sp.id;
     s.hatched += 1;
-    // sobra de minutos já começa a esquentar o próximo ovo (no máximo meio ovo)
-    s.egg = { minutes: Math.min(Math.floor(EGG_GOAL / 2), s.egg.minutes - EGG_GOAL), byFamily: {} };
-    hatched = { species: sp, isNew: !had };
+    s.byTier[tier.key] = (s.byTier[tier.key] || 0) + 1;
+    hatched = { species: sp, isNew: !had, shiny };
   }
   save(uid, s);
-  return { counted, hatched, evolved, eggMinutes: s.egg.minutes };
-}
-
-/** Família do próximo ovo (a mais estudada até agora), para desenhar o ovo certo. */
-export function eggFamily(s: BuddyState): Family | null {
-  return (Object.entries(s.egg.byFamily) as Array<[Family, number]>).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  return { counted, tier: hatched ? tier : null, hatched, evolved };
 }

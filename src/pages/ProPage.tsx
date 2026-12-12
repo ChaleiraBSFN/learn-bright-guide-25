@@ -12,6 +12,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { formatPlanPrice } from "@/lib/currency";
 import { tx } from "@/i18n/tx";
 import { CompareTable } from "@/components/pro/CompareTable";
+import { BuddysBanner } from "@/components/buddys/BuddysBanner";
 
 interface Feature {
   icon: LucideIcon;
@@ -209,6 +210,9 @@ const ProPage = () => {
             })}
           </div>
         </section>
+
+        {/* Buddys */}
+        <motion.section {...fadeUp(0)}><BuddysBanner /></motion.section>
 
         {/* Comparação */}
         <motion.section {...fadeUp(0)} className="space-y-6">

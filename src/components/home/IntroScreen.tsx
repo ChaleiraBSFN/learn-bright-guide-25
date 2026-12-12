@@ -6,6 +6,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { motion, AnimatePresence } from "framer-motion";
 import { TodayPanel } from "@/components/home/TodayPanel";
 import { StartGrid } from "@/components/home/StartGrid";
+import { BuddysBanner } from "@/components/buddys/BuddysBanner";
 import { RewardedAdButton } from "@/components/RewardedAdButton";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettings";
@@ -232,6 +233,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
       >
         {site.home.showTodayPanel && <TodayPanel />}
         <RewardedAdButton className="mt-3 text-left" />
+        {site.home.showStartGrid && <BuddysBanner className="mt-4" />}
       </motion.div>
 
       <div className="order-5 w-full">
@@ -241,10 +243,10 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
       <motion.button
         type="button"
         onClick={onExplore}
-        className="liquid-glass-soft order-6 border-2 border-primary/40 px-5 py-2 text-sm font-semibold text-foreground transition-all hover:border-primary hover:text-primary"
+        className="liquid-glass-soft order-3 inline-flex items-center gap-2 border-2 border-primary/60 px-6 py-2.5 text-sm font-bold text-foreground shadow-[0_0_24px_-6px_hsl(var(--primary)/0.7)] transition-all hover:border-primary hover:text-primary"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.8, ease: "easeOut" }}
+        transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
       >
         {t("intro.explore", "Ver todas as ferramentas")}
       </motion.button>

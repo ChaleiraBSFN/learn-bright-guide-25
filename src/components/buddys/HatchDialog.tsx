@@ -27,8 +27,10 @@ export function HatchDialog({ result, onClose }: { result: StudyResult | null; o
   const sp = result.hatched?.species ?? result.evolved?.species;
   if (!sp) return null;
   const rarity = RARITY[sp.rarity];
+  const supremo = sp.rarity === "supremo";
+  const shiny = !!result.hatched?.shiny;
   const title = result.hatched
-    ? (result.hatched.isNew ? tx("Um Buddy novo nasceu!") : tx("Nasceu outro {nome}!").replace("{nome}", sp.name))
+    ? supremo ? tx("Um Buddy SUPREMO nasceu!") : (result.hatched.isNew ? tx("Um Buddy novo nasceu!") : tx("Nasceu outro {nome}!").replace("{nome}", sp.name))
     : tx("{nome} evoluiu!").replace("{nome}", sp.name);
 
   return (
@@ -39,11 +41,11 @@ export function HatchDialog({ result, onClose }: { result: StudyResult | null; o
           <AnimatePresence mode="wait">
             {!revealed ? (
               <motion.div key="egg" initial={{ scale: 0.9 }} animate={{ scale: 1, rotate: [0, -8, 8, -10, 10, -6, 0] }} exit={{ scale: 1.4, opacity: 0 }} transition={{ duration: 1.5 }}>
-                <EggArt family={sp.family} progress={1} size={170} still />
+                <EggArt tier={result.tier?.key ?? null} progress={1} size={170} still />
               </motion.div>
             ) : (
               <motion.div key="buddy" initial={reduce ? false : { scale: 0.3, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>
-                <BuddyArt species={sp} stage={result.evolved && !result.hatched ? (result.evolved.stage === "Mestre" ? "mestre" : "jovem") : "filhote"} size={180} />
+                <BuddyArt species={sp} shiny={shiny} stage={result.evolved && !result.hatched ? (result.evolved.stage === "Mestre" ? "mestre" : "jovem") : "filhote"} size={180} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -61,6 +63,8 @@ export function HatchDialog({ result, onClose }: { result: StudyResult | null; o
             <span className="inline-block rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider" style={{ background: `${rarity.color}26`, color: rarity.color }}>
               {tx(rarity.label)} · {tx(FAMILIES[sp.family].label)}
             </span>
+            {shiny && <span className="ml-1.5 inline-block rounded-full bg-[#FDE047]/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-[#FDE047]">✨ {tx("Brilhante")}</span>}
+            {result.tier && <p className="text-xs font-semibold text-muted-foreground">{tx(result.tier.label)} · {result.tier.min >= 120 ? tx("2 h ou mais") : `${result.tier.min} min`}</p>}
             <DialogTitle className="font-display text-2xl font-black">{title}</DialogTitle>
             <p className="font-display text-3xl font-black" style={{ color: FAMILIES[sp.family].color }}>{sp.name}</p>
             <DialogDescription className="text-sm">{tx(sp.desc)}</DialogDescription>

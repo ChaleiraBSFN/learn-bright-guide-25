@@ -4,8 +4,9 @@ import type { CSSProperties } from "react";
 import {
   BookOpen, Brain, Dumbbell, ChevronRight, ChevronLeft, Sparkles, CheckCircle2,
   Cpu, Map, Trophy, Users, Coins, HeartHandshake, MessageSquare,
-  Heart, Star, Zap, Megaphone, Loader2, Crown,
+  Heart, Star, Zap, Megaphone, Loader2, Crown, Egg,
 } from "lucide-react";
+import { tx } from "@/i18n/tx";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -256,8 +257,21 @@ export function FeatureCarousel() {
       route: '/pro',
     };
 
+    const buddysFeature: Feature = {
+      id: 'buddys',
+      icon: Egg,
+      ...THEME_MAP.primary,
+      tint: '292 84% 61%',
+      title: tx('Buddys: choque estudando'),
+      description: tx('Um ovo para cada tempo: 10, 15, 25, 45, 60 min — e o Supremo para quem estuda 2 horas.'),
+      detail: tx('Um ovo para cada tempo: 10, 15, 25, 45, 60 min — e o Supremo para quem estuda 2 horas.'),
+      examples: [],
+      route: '/buddys',
+    };
+
     return [
       premiumFeature,
+      buddysFeature,
       ...rows.map((r) => {
         const theme = THEME_MAP[r.color_theme] || THEME_MAP.primary;
         const Icon = ICON_MAP[r.icon] || Sparkles;

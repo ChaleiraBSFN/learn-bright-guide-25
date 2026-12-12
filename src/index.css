@@ -855,3 +855,6 @@ html[data-expanded="true"] .lb-expand-container {
 @media (prefers-reduced-motion: reduce) {
   .buddy-float, .buddy-blink, .buddy-aura, .egg-wobble { animation: none; }
 }
+@keyframes buddy-spin { to { transform: rotate(360deg); } }
+.buddy-spin { animation: buddy-spin 12s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .buddy-spin { animation: none; } }

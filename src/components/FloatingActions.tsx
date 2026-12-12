@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Map, Users, MessageSquare, Maximize, Minimize, ChevronUp, ChevronDown, Coins, Trophy } from 'lucide-react';
+import { Download, Map, Users, MessageSquare, Maximize, Minimize, ChevronUp, ChevronDown, Coins, Trophy, Egg } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 
 
@@ -107,6 +108,12 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
       icon: <Map className="h-5 w-5 text-primary" />,
       label: t('trail.title', 'Trilha'),
       onClick: trailGate.guard(() => setShowTrail(true)),
+    },
+    {
+      key: 'buddys',
+      icon: <Egg className="h-5 w-5 text-fuchsia-400" />,
+      label: tx('Buddys'),
+      onClick: () => navigate('/buddys'),
     },
     {
       key: 'shop',
@@ -255,6 +262,22 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
             </TooltipContent>
           </Tooltip>
         )}
+
+        {/* Meus Buddys */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => navigate('/buddys')}
+              aria-label={tx('Meus Buddys')}
+              className="h-10 w-10 !min-w-10 !min-h-10 shrink-0 p-0 flex items-center justify-center rounded-full bg-background/95 backdrop-blur-sm border-2 border-fuchsia-500/40 hover:bg-fuchsia-500 hover:text-white transition-all shadow-[0_0_24px_-2px_hsl(292_84%_61%/0.6),0_4px_14px_-3px_hsl(292_84%_61%/0.5),inset_0_1px_0_hsl(0_0%_100%/0.2)]"
+            >
+              <Egg className="h-4 w-4 text-fuchsia-400" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="left">{tx('Meus Buddys')}</TooltipContent>
+        </Tooltip>
 
         {/* Reward shop / mercadinho */}
         <Tooltip>

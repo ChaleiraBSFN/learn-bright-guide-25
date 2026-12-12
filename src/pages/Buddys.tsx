@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Crown, Egg, Flame, Lock, Play, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, Crown, Egg, Flame, Lock, Play, Sparkles, Star, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SEO } from "@/components/SEO";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
 import { useBuddys } from "@/hooks/useBuddys";
 import { useSubscription } from "@/hooks/useSubscription";
-import { EGG_GOAL, FAMILIES, MIN_SESSION, RARITY, SPECIES, STAGES, eggFamily, setActiveBuddy, speciesById, stageOf, type Family, type Species } from "@/lib/buddys";
+import { FAMILIES, MIN_SESSION, RARITY, SPECIES, STAGES, TIERS, setActiveBuddy, setShinyLook, speciesById, stageOf, type Family, type Rarity, type Species } from "@/lib/buddys";
 import { tx } from "@/i18n/tx";
 
 const FAMILY_ORDER: Family[] = ["cristal", "folha", "pergaminho", "tinta", "constelacao"];
+const FREE_MAX = 45;
+const timeLabel = (min: number) => (min >= 120 ? tx("2 h ou mais") : `${min} min`);
 
 export default function Buddys() {
   const navigate = useNavigate();
@@ -21,12 +23,30 @@ export default function Buddys() {
   const [open, setOpen] = useState<Species | null>(null);
 
   const active = speciesById(state.active);
-  const activeXp = active ? state.owned[active.id]?.xp ?? 0 : 0;
+  const activeOwn = active ? state.owned[active.id] : undefined;
+  const activeXp = activeOwn?.xp ?? 0;
   const stage = stageOf(activeXp);
-  const eggProgress = state.egg.minutes / EGG_GOAL;
-  const fam = eggFamily(state);
   const ownedCount = Object.keys(state.owned).length;
+  const shinyCount = Object.values(state.owned).filter((b) => (b.shiny || 0) > 0).length;
+  const supremos = SPECIES.filter((s) => s.rarity === "supremo");
   const fade = (d = 0) => (reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: d } });
+
+  const tile = (s: Species) => {
+    const own = state.owned[s.id];
+    const r = RARITY[s.rarity];
+    const proLocked = !!s.pro && !isBuddy && !own;
+    return (
+      <button key={s.id} type="button" onClick={() => (proLocked ? navigate("/pro") : setOpen(s))}
+        className={`group relative flex flex-col items-center rounded-2xl p-2 pb-3 text-center ring-1 transition active:scale-95 ${own ? "bg-card ring-foreground/10 hover:-translate-y-0.5" : "bg-card/40 ring-foreground/5"} ${s.id === state.active ? "ring-2 ring-primary" : ""} ${s.rarity === "supremo" && own ? "bg-gradient-to-b from-[#C026D3]/20 to-card" : ""}`}>
+        <span className="absolute left-2 top-2 h-2 w-2 rounded-full" style={{ background: r.color }} title={tx(r.label)} />
+        {s.pro && !own && <Lock className="absolute right-2 top-2 h-3.5 w-3.5 text-accent" />}
+        {own && (own.shiny || 0) > 0 && <span className="absolute right-2 top-1.5 text-xs" title={tx("Brilhante")}>✨</span>}
+        <BuddyArt species={s} stage={own ? stageOf(own.xp).key : "jovem"} shiny={!!own?.useShiny} locked={!own} size={84} still={!own} />
+        <span className={`mt-1 line-clamp-1 text-xs font-bold ${own ? "" : "text-muted-foreground"}`}>{own ? s.name : "???"}</span>
+        {own && own.count > 1 && <span className="absolute bottom-8 right-2 rounded-full bg-foreground/10 px-1.5 text-[10px] font-bold">×{own.count}</span>}
+      </button>
+    );
+  };
 
   return (
     <div className="relative min-h-svh overflow-x-hidden bg-background pb-28">
@@ -39,55 +59,79 @@ export default function Buddys() {
         <span className="ml-auto rounded-full bg-foreground/10 px-3 py-1 text-sm font-bold tabular-nums">{ownedCount}/{SPECIES.length}</span>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4">
-        <div className="grid gap-4 md:grid-cols-2">
-          {/* Companheiro */}
-          <motion.section {...fade(0)} className="tint-card relative flex items-center gap-4 p-5" style={{ ["--tint" as string]: active ? hexToHsl(FAMILIES[active.family].color) : "var(--primary)" }}>
-            {active ? (
-              <>
-                <BuddyArt species={active} stage={stage.key} size={130} />
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Seu companheiro")}</p>
-                  <p className="font-display text-2xl font-black leading-tight">{active.name}</p>
-                  <p className="text-sm font-semibold"><Star className="mr-1 inline h-4 w-4 text-accent" />{tx(stage.label)}</p>
-                  {stage.next ? (
-                    <>
-                      <div className="h-2 overflow-hidden rounded-full bg-foreground/10">
-                        <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${((activeXp - stage.from) / (stage.next - stage.from)) * 100}%` }} />
-                      </div>
-                      <p className="text-xs text-muted-foreground">{tx("Faltam {n} min de estudo para evoluir").replace("{n}", String(stage.next - activeXp))}</p>
-                    </>
-                  ) : <p className="text-xs font-semibold text-accent">{tx("Fase máxima! Um verdadeiro mestre.")}</p>}
-                </div>
-              </>
-            ) : (
-              <div className="space-y-1">
+      <main className="mx-auto max-w-5xl space-y-7 px-4">
+        {/* Companheiro */}
+        <motion.section {...fade(0)} className="tint-card relative flex flex-col items-center gap-4 p-5 sm:flex-row" style={{ ["--tint" as string]: "var(--primary)" }}>
+          {active ? (
+            <>
+              <BuddyArt species={active} stage={stage.key} shiny={!!activeOwn?.useShiny} size={140} />
+              <div className="w-full min-w-0 flex-1 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Seu companheiro")}</p>
+                <p className="font-display text-2xl font-black leading-tight">{active.name}{activeOwn?.useShiny ? " ✨" : ""}</p>
+                <p className="text-sm font-semibold"><Star className="mr-1 inline h-4 w-4 text-accent" />{tx(stage.label)} · <span style={{ color: RARITY[active.rarity].color }}>{tx(RARITY[active.rarity].label)}</span></p>
+                {stage.next ? (
+                  <>
+                    <div className="h-2 overflow-hidden rounded-full bg-foreground/10">
+                      <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${((activeXp - stage.from) / (stage.next - stage.from)) * 100}%` }} />
+                    </div>
+                    <p className="text-xs text-muted-foreground">{tx("Faltam {n} min de estudo para evoluir").replace("{n}", String(stage.next - activeXp))}</p>
+                  </>
+                ) : <p className="text-xs font-semibold text-accent">{tx("Fase máxima! Um verdadeiro mestre.")}</p>}
+              </div>
+              <Button variant="hero" className="shrink-0 gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
+            </>
+          ) : (
+            <>
+              <EggArt tier="estrela" size={120} />
+              <div className="flex-1 space-y-1">
                 <p className="font-display text-xl font-black">{tx("Seu primeiro Buddy está no ovo")}</p>
-                <p className="text-sm text-muted-foreground">{tx("Estude com o cronômetro da rotina para chocar e ganhar um companheiro.")}</p>
+                <p className="text-sm text-muted-foreground">{tx("Estude {n} minutos ou mais com o cronômetro da rotina e choque seu primeiro companheiro.").replace("{n}", String(MIN_SESSION))}</p>
               </div>
-            )}
-          </motion.section>
+              <Button variant="hero" className="shrink-0 gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
+            </>
+          )}
+        </motion.section>
 
-          {/* Ninho */}
-          <motion.section {...fade(0.06)} className="tint-card flex items-center gap-4 p-5" style={{ ["--tint" as string]: fam ? hexToHsl(FAMILIES[fam].color) : "var(--secondary)" }}>
-            <EggArt family={fam} progress={eggProgress} size={120} />
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground"><Egg className="mr-1 inline h-3.5 w-3.5" />{tx("Ninho")}</p>
-              <p className="font-display text-xl font-black leading-tight">{fam ? tx("Ovo de {familia}").replace("{familia}", tx(FAMILIES[fam].label)) : tx("Ovo misterioso")}</p>
-              <div className="h-2 overflow-hidden rounded-full bg-foreground/10">
-                <div className="h-full rounded-full bg-gradient-to-r from-accent to-secondary transition-[width] duration-700" style={{ width: `${Math.min(100, eggProgress * 100)}%` }} />
-              </div>
-              <p className="text-xs text-muted-foreground">{tx("{m}/{g} min · choca estudando com o cronômetro").replace("{m}", String(state.egg.minutes)).replace("{g}", String(EGG_GOAL))}</p>
-              <Button size="sm" variant="hero" className="mt-1 gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
-            </div>
-          </motion.section>
-        </div>
+        {/* Ovos por tempo */}
+        <motion.section {...fade(0.05)} className="space-y-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-xl font-black"><Timer className="h-5 w-5 text-primary" />{tx("Um ovo para cada tempo")}</h2>
+            <p className="text-sm text-muted-foreground">{tx("Escolha quanto tempo vai estudar: quanto mais tempo seguido, mais raro o Buddy que nasce.")}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {TIERS.map((t) => {
+              const long = t.min > FREE_MAX && !isBuddy;
+              const sup = t.key === "supremo";
+              return (
+                <div key={t.key} className={`relative flex flex-col items-center rounded-2xl p-3 text-center ring-1 ${sup ? "bg-gradient-to-b from-[#C026D3]/25 via-[#8B5CF6]/10 to-card ring-[#E879F9]/40" : "bg-card/70 ring-foreground/10"}`}>
+                  {sup && <span className="absolute -top-2 rounded-full bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{tx("Máximo")}</span>}
+                  <EggArt tier={t.key} size={78} />
+                  <p className="font-display text-base font-black leading-tight">{timeLabel(t.min)}</p>
+                  <p className="text-xs font-bold" style={{ color: t.colors[1] }}>{tx(t.label)}</p>
+                  <div className="mt-1.5 flex flex-wrap justify-center gap-1">
+                    {(Object.entries(t.odds) as Array<[Rarity, number]>).map(([r, p]) => (
+                      <span key={r} className="rounded-full px-1.5 py-0.5 text-[10px] font-bold" style={{ background: `${RARITY[r].color}22`, color: RARITY[r].color }}>{tx(RARITY[r].label)} {p}%</span>
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">{tx(t.desc)}</p>
+                  <p className="mt-auto pt-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{tx("Chocados: {n}").replace("{n}", String(state.byTier[t.key] || 0))}</p>
+                  {long && (
+                    <button type="button" onClick={() => navigate("/pro")} className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-accent">
+                      <Crown className="h-3 w-3" />{tx("Sessão longa no Pro")}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {!isBuddy && <p className="text-xs text-muted-foreground">{tx("No Free a rotina vai até 45 min — no fim da sessão, o botão “Mais 10 minutos” também conta para o ovo.")}</p>}
+        </motion.section>
 
         {/* Como funciona */}
         <motion.section {...fade(0.1)} className="grid gap-3 text-sm sm:grid-cols-3">
           {[
-            { icon: Egg, t: tx("Choque ovos"), d: tx("Cada {g} min de estudo com cronômetro chocam um ovo. Sessões com menos de {m} min não contam.").replace("{g}", String(EGG_GOAL)).replace("{m}", String(MIN_SESSION)) },
-            { icon: Sparkles, t: tx("A matéria decide"), d: tx("Estude exatas e nasce um Buddy de Cristal; biologia, de Folha; história, de Pergaminho; línguas, de Tinta.") },
+            { icon: Egg, t: tx("A matéria decide"), d: tx("Estude exatas e nasce um Buddy de Cristal; biologia, de Folha; história, de Pergaminho; línguas, de Tinta.") },
+            { icon: Sparkles, t: tx("Variante Brilhante"), d: tx("Todo Buddy pode nascer Brilhante, com cores raras e faíscas douradas. No Pro a chance é quase o dobro.") },
             { icon: Flame, t: tx("Evolua juntos"), d: tx("Seu companheiro ganha 1 XP por minuto: vira Jovem com 90 e Mestre com 300. Repetidos também dão XP.") },
           ].map(({ icon: Icon, t, d }) => (
             <div key={t} className="rounded-2xl bg-card/60 p-4 ring-1 ring-foreground/10">
@@ -97,13 +141,25 @@ export default function Buddys() {
           ))}
         </motion.section>
 
-        {/* Coleção */}
+        {/* Supremos */}
+        <motion.section {...fade(0.12)} className="space-y-3 rounded-3xl bg-gradient-to-br from-[#C026D3]/15 via-[#8B5CF6]/10 to-transparent p-4 ring-1 ring-[#E879F9]/30">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl font-black"><span className="bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] bg-clip-text text-transparent">{tx("Supremos")}</span></h2>
+              <p className="text-xs text-muted-foreground">{tx("Só nascem do Ovo Supremo: estude 2 horas ou mais numa sessão.")}</p>
+            </div>
+            <span className="text-sm font-bold tabular-nums text-muted-foreground">{supremos.filter((s) => state.owned[s.id]).length}/{supremos.length}</span>
+          </div>
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">{supremos.map(tile)}</div>
+        </motion.section>
+
+        {/* Coleção por família */}
         {FAMILY_ORDER.map((f, fi) => {
-          const list = SPECIES.filter((s) => s.family === f);
+          const list = SPECIES.filter((s) => s.family === f && s.rarity !== "supremo");
           const got = list.filter((s) => state.owned[s.id]).length;
           const proLocked = f === "constelacao" && !isBuddy;
           return (
-            <motion.section key={f} {...fade(0.12 + fi * 0.04)} className="space-y-3">
+            <motion.section key={f} {...fade(0.14 + fi * 0.04)} className="space-y-3">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h2 className="font-display text-xl font-black" style={{ color: FAMILIES[f].color }}>
@@ -113,22 +169,7 @@ export default function Buddys() {
                 </div>
                 <span className="text-sm font-bold tabular-nums text-muted-foreground">{got}/{list.length}</span>
               </div>
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-                {list.map((s) => {
-                  const own = state.owned[s.id];
-                  const r = RARITY[s.rarity];
-                  return (
-                    <button key={s.id} type="button" onClick={() => (own ? setOpen(s) : proLocked ? navigate("/pro") : setOpen(s))}
-                      className={`group relative flex flex-col items-center rounded-2xl p-2 pb-3 text-center ring-1 transition active:scale-95 ${own ? "bg-card ring-foreground/10 hover:-translate-y-0.5" : "bg-card/40 ring-foreground/5"} ${s.id === state.active ? "ring-2 ring-primary" : ""}`}>
-                      <span className="absolute left-2 top-2 h-2 w-2 rounded-full" style={{ background: r.color }} title={tx(r.label)} />
-                      {s.pro && !own && <Lock className="absolute right-2 top-2 h-3.5 w-3.5 text-accent" />}
-                      <BuddyArt species={s} stage={own ? stageOf(own.xp).key : "jovem"} locked={!own} size={84} still={!own} />
-                      <span className={`mt-1 line-clamp-1 text-xs font-bold ${own ? "" : "text-muted-foreground"}`}>{own ? s.name : "???"}</span>
-                      {own && own.count > 1 && <span className="absolute bottom-8 right-2 rounded-full bg-foreground/10 px-1.5 text-[10px] font-bold">×{own.count}</span>}
-                    </button>
-                  );
-                })}
-              </div>
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">{list.map(tile)}</div>
               {proLocked && (
                 <button type="button" onClick={() => navigate("/pro")} className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-accent/20 to-[hsl(262_83%_58%/0.2)] p-4 text-left ring-1 ring-accent/30">
                   <Crown className="h-6 w-6 shrink-0 text-accent" />
@@ -139,7 +180,9 @@ export default function Buddys() {
           );
         })}
 
-        <p className="pb-4 text-center text-xs text-muted-foreground">{tx("Sua coleção fica salva neste aparelho, nesta conta.")} · {tx("{n} ovos chocados · {m} min estudados com Buddys").replace("{n}", String(state.hatched)).replace("{m}", String(state.totalMinutes))}</p>
+        <p className="pb-4 text-center text-xs text-muted-foreground">
+          {tx("Sua coleção fica salva neste aparelho, nesta conta.")} · {tx("{n} ovos chocados · {m} min estudados com Buddys").replace("{n}", String(state.hatched)).replace("{m}", String(state.totalMinutes))} · {tx("Maior sessão: {n} min").replace("{n}", String(state.bestSession))} · ✨ {shinyCount}
+        </p>
       </main>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
@@ -148,14 +191,15 @@ export default function Buddys() {
             const own = state.owned[open.id];
             const st = own ? stageOf(own.xp) : null;
             const r = RARITY[open.rarity];
+            const hint = open.rarity === "supremo" ? tx("Só nascem do Ovo Supremo: estude 2 horas ou mais numa sessão.") : tx("Ainda não chocado. Estude {familia} para ter a chance de encontrá-lo.").replace("{familia}", tx(FAMILIES[open.family].hint));
             return (
               <div className="space-y-3">
-                <div className="mx-auto w-fit"><BuddyArt species={open} stage={st?.key ?? "jovem"} locked={!own} size={170} /></div>
+                <div className="mx-auto w-fit"><BuddyArt species={open} stage={st?.key ?? "jovem"} shiny={!!own?.useShiny} locked={!own} size={170} /></div>
                 <span className="inline-block rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider" style={{ background: `${r.color}26`, color: r.color }}>
                   {tx(r.label)} · {tx(FAMILIES[open.family].label)}{open.pro ? " · Pro" : ""}
                 </span>
                 <DialogTitle className="font-display text-2xl font-black">{own ? open.name : "???"}</DialogTitle>
-                <DialogDescription>{own ? tx(open.desc) : tx("Ainda não chocado. Estude {familia} para ter a chance de encontrá-lo.").replace("{familia}", tx(FAMILIES[open.family].hint))}</DialogDescription>
+                <DialogDescription>{own ? tx(open.desc) : hint}</DialogDescription>
                 {own && st && (
                   <>
                     <div className="flex justify-center gap-1.5">
@@ -163,7 +207,13 @@ export default function Buddys() {
                         <span key={s.key} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${i <= st.index ? "bg-primary text-primary-foreground" : "bg-foreground/10 text-muted-foreground"}`}>{tx(s.label)}</span>
                       ))}
                     </div>
-                    <p className="text-xs text-muted-foreground">{own.xp} XP{own.count > 1 ? ` · ${tx("chocado {n} vezes").replace("{n}", String(own.count))}` : ""}</p>
+                    <p className="text-xs text-muted-foreground">{own.xp} XP{own.count > 1 ? ` · ${tx("chocado {n} vezes").replace("{n}", String(own.count))}` : ""}{own.shiny ? ` · ✨ ${own.shiny}` : ""}</p>
+                    {(own.shiny || 0) > 0 && (
+                      <div className="flex justify-center gap-1.5">
+                        <Button size="sm" variant={own.useShiny ? "outline" : "hero"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, false)}>{tx("Normal")}</Button>
+                        <Button size="sm" variant={own.useShiny ? "hero" : "outline"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, true)}>✨ {tx("Brilhante")}</Button>
+                      </div>
+                    )}
                     {state.active === open.id ? (
                       <p className="text-sm font-bold text-primary">{tx("É o seu companheiro agora")}</p>
                     ) : (
@@ -178,19 +228,4 @@ export default function Buddys() {
       </Dialog>
     </div>
   );
-}
-
-/** "#60A5FA" → "217 91% 68%" para usar no --tint dos cartões. */
-function hexToHsl(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-  let h = 0, s = 0;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    h *= 60;
-  }
-  return `${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 }

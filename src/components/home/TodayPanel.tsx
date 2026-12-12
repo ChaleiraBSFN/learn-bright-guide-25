@@ -9,6 +9,9 @@ import { useStudyStats } from "@/hooks/useStudyStats";
 import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
 import { weekdayShort, dayKey, nextStudyDay } from "@/lib/studyRoutine";
 import { tx } from "@/i18n/tx";
+import { useBuddys } from "@/hooks/useBuddys";
+import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
+import { SPECIES, speciesById, stageOf } from "@/lib/buddys";
 
 /** Nível a partir do XP total: cada nível pede um pouco mais que o anterior. */
 export function levelFromXp(xp: number) {
@@ -185,9 +188,31 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
       </div>
 
       {!compact && <MissionsStrip />}
+      {!compact && <CompanionStrip />}
 
       <RoutineSetupDialog open={setupOpen} onOpenChange={setSetupOpen} />
     </section>
+  );
+}
+
+/** Companheiro do aluno e atalho para a galeria de Buddys. */
+function CompanionStrip() {
+  const navigate = useNavigate();
+  const { state } = useBuddys();
+  const sp = speciesById(state.active);
+  const own = sp ? state.owned[sp.id] : undefined;
+  const stage = stageOf(own?.xp ?? 0);
+  return (
+    <button type="button" onClick={() => navigate("/buddys")} className="relative mt-3 flex w-full items-center gap-3 rounded-2xl bg-background/40 p-2.5 text-left ring-1 ring-foreground/10 transition hover:bg-background/60">
+      {sp ? <BuddyArt species={sp} stage={stage.key} shiny={!!own?.useShiny} size={52} /> : <EggArt tier="estrela" size={52} />}
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold">{sp ? `${sp.name} · ${tx(stage.label)}` : tx("Choque seu primeiro Buddy")}</span>
+        <span className="block text-xs text-muted-foreground">
+          {sp ? tx("{n} de {t} Buddys na coleção").replace("{n}", String(Object.keys(state.owned).length)).replace("{t}", String(SPECIES.length)) : tx("Estude 10 min ou mais com o cronômetro")}
+        </span>
+      </span>
+      <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary">{tx("Meus Buddys")}</span>
+    </button>
   );
 }
 

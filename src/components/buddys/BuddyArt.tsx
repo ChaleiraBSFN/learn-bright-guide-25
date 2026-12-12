@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { FAMILIES, type Family, type Feature, type Species, type StageKey } from "@/lib/buddys";
+import { FAMILIES, tierByKey, type Feature, type Species, type StageKey, type TierKey } from "@/lib/buddys";
 
 const INK = "#1E293B";
 
@@ -11,16 +11,41 @@ interface Props {
   className?: string;
   /** sem animação de flutuar/piscar */
   still?: boolean;
+  /** variante Brilhante: outras cores e brilho dourado */
+  shiny?: boolean;
 }
 
+/** Gira o matiz de uma cor hex (para a variante Brilhante). */
+function hueShift(hex: string, deg: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  let h = 0, sat = 0;
+  if (max !== min) {
+    const d = max - min;
+    sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60;
+  }
+  h = (h + deg) % 360; sat = Math.min(1, sat * 1.15 + 0.1);
+  const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [rr, gg, bb] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  const to = (v: number) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+  return `#${to(rr)}${to(gg)}${to(bb)}`;
+}
+
+const SPARK = (x: number, y: number, r = 4) => `M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z`;
+const RAINBOW = ["#F43F5E", "#F59E0B", "#FDE047", "#22C55E", "#38BDF8", "#8B5CF6", "#EC4899"];
+
 /** Desenho de um Buddy. Filhote é menor e de olhos grandes; Jovem ganha o acessório; Mestre ganha aura. */
-export function BuddyArt({ species, stage = "jovem", locked = false, size = 120, className = "", still = false }: Props) {
+export function BuddyArt({ species, stage = "jovem", locked = false, size = 120, className = "", still = false, shiny = false }: Props) {
   const uid = useId().replace(/:/g, "");
-  const [c1, c2] = locked ? ["#334155", "#1E293B"] : species.colors;
+  const supremo = species.rarity === "supremo";
+  const [c1, c2] = locked ? ["#334155", "#1E293B"] : shiny ? [hueShift(species.colors[0], 150), hueShift(species.colors[1], 150)] : species.colors;
   const scale = stage === "filhote" ? 0.8 : stage === "jovem" ? 0.92 : 1;
   const eye = stage === "filhote" ? { rx: 8.5, ry: 9.5, p: 4.8 } : { rx: 7, ry: 8, p: 4.2 };
-  const showFeature = !locked && (stage !== "filhote" || species.feature === "glasses");
-  const aura = !locked && stage === "mestre";
+  const showFeature = !locked && (stage !== "filhote" || species.feature === "glasses" || supremo);
+  const aura = !locked && (stage === "mestre" || supremo);
   const famColor = FAMILIES[species.family].color;
 
   return (
@@ -45,7 +70,27 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
         </g>
       )}
 
+      {!locked && supremo && (
+        <g className={still ? "" : "buddy-spin"} style={{ transformOrigin: "60px 68px" }}>
+          {RAINBOW.map((c, i) => {
+            const a1 = (i / RAINBOW.length) * Math.PI * 2, a2 = ((i + 1) / RAINBOW.length) * Math.PI * 2;
+            return <path key={c} d={`M${60 + Math.cos(a1) * 54} ${68 + Math.sin(a1) * 54} A54 54 0 0 1 ${60 + Math.cos(a2) * 54} ${68 + Math.sin(a2) * 54}`} stroke={c} strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.9" />;
+          })}
+        </g>
+      )}
+      {!locked && shiny && (
+        <g className={still ? "" : "buddy-aura"} fill="#FDE047">
+          {[[14, 44, 5], [104, 40, 4], [20, 96, 3.5], [100, 98, 5], [86, 16, 3], [30, 16, 3.5]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} />)}
+        </g>
+      )}
+
       <g transform={`translate(60 76) scale(${scale}) translate(-60 -76)`}>
+        {!locked && supremo && (
+          <g>
+            <path d="M32 66 C2 40 -2 70 10 82 C14 74 22 72 30 78 Z" fill="#FDE68A" stroke="#D97706" strokeWidth="1.5" />
+            <path d="M88 66 C118 40 122 70 110 82 C106 74 98 72 90 78 Z" fill="#FDE68A" stroke="#D97706" strokeWidth="1.5" />
+          </g>
+        )}
         {/* sombra */}
         <ellipse cx="60" cy="108" rx="30" ry="4.5" fill="#000" opacity="0.18" />
         {showFeature && behind(species.feature, c2)}
@@ -129,25 +174,33 @@ function front(f: Feature, c1: string, c2: string): ReactNode {
     case "galaxy": return <g><path d="M60 88 C66 84 70 90 64 94 C56 98 50 88 58 82 C68 76 78 90 68 98" stroke="#FFFFFF" strokeWidth="2" fill="none" opacity="0.8" /></g>;
     case "crown": return <g><path d="M40 40 L44 20 L52 32 L60 16 L68 32 L76 20 L80 40 Z" fill="#FBBF24" stroke="#B45309" strokeWidth="2" strokeLinejoin="round" /><circle cx="60" cy="32" r="3" fill="#EF4444" /><circle cx="48" cy="35" r="2" fill="#3B82F6" /><circle cx="72" cy="35" r="2" fill="#22C55E" /></g>;
     case "flame": return <path d="M60 12 C68 22 70 28 66 36 C64 30 60 30 60 36 C56 30 52 32 54 38 C48 30 50 20 60 12 Z" fill="#FB923C" stroke="#DC2626" strokeWidth="1.5" />;
+    case "cap": return <g><path d="M30 38 L60 26 L90 38 L60 50 Z" fill="#1E293B" /><path d="M44 44 L44 52 C52 58 68 58 76 52 L76 44 L60 50 Z" fill="#334155" /><path d="M86 40 L86 54" stroke="#FBBF24" strokeWidth="2" /><circle cx="86" cy="56" r="2.6" fill="#FBBF24" /></g>;
+    case "headphones": return <g><path d="M28 66 C26 34 94 34 92 66" stroke="#1E293B" strokeWidth="5" fill="none" strokeLinecap="round" /><rect x="20" y="58" width="12" height="20" rx="5" fill="#F43F5E" stroke="#1E293B" strokeWidth="2" /><rect x="88" y="58" width="12" height="20" rx="5" fill="#F43F5E" stroke="#1E293B" strokeWidth="2" /></g>;
+    case "star": return <path d="M60 14 L65 26 L78 27 L68 35 L71 48 L60 41 L49 48 L52 35 L42 27 L55 26 Z" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.8" strokeLinejoin="round" />;
+    case "bow": return <g><path d="M60 40 C50 28 38 30 40 42 C42 50 54 46 60 40 Z" fill="#F43F5E" /><path d="M60 40 C70 28 82 30 80 42 C78 50 66 46 60 40 Z" fill="#F43F5E" /><circle cx="60" cy="40" r="4" fill="#BE123C" /></g>;
+    case "scarf": return <g><path d="M30 84 C44 92 76 92 90 84 L90 92 C76 100 44 100 30 92 Z" fill="#F43F5E" /><path d="M70 92 L76 108 L66 108 L64 94 Z" fill="#E11D48" /><path d="M36 88 L36 94 M46 90 L46 96 M74 90 L74 96 M84 88 L84 94" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="2" /></g>;
     default: return <circle cx="60" cy="30" r="4" fill={c1} />;
   }
 }
 
-/** Ovo que vai rachando conforme esquenta (progress 0–1). */
-export function EggArt({ family, progress, size = 120, className = "", still = false }: { family: Family | null; progress: number; size?: number; className?: string; still?: boolean }) {
+/** Ovo de cada tempo de sessão. progress (0–1) faz rachaduras aparecerem. */
+export function EggArt({ tier, progress = 0, size = 120, className = "", still = false, locked = false }: { tier: TierKey | null; progress?: number; size?: number; className?: string; still?: boolean; locked?: boolean }) {
   const uid = useId().replace(/:/g, "");
-  const [e1, e2] = family ? FAMILIES[family].egg : ["#F1F5F9", "#94A3B8"];
+  const t = tierByKey(tier);
+  const [e1, e2] = locked ? ["#334155", "#1E293B"] : t ? t.colors : ["#F1F5F9", "#94A3B8"];
   const p = Math.max(0, Math.min(1, progress));
-  const wobble = !still && p >= 0.8;
+  const wobble = !still && p >= 0.85;
+  const k = locked ? null : t?.key;
   return (
-    <svg viewBox="0 0 120 120" width={size} height={size} className={`${wobble ? "egg-wobble" : still ? "" : "buddy-float"} ${className}`} role="img" aria-label="Ovo">
+    <svg viewBox="0 0 120 120" width={size} height={size} className={`${wobble ? "egg-wobble" : still ? "" : "buddy-float"} ${className}`} role="img" aria-label={t ? t.label : "Ovo"}>
       <defs>
         <linearGradient id={`e${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={e1} />
-          <stop offset="1" stopColor={e2} />
+          {k === "supremo"
+            ? RAINBOW.map((c, i) => <stop key={c} offset={i / (RAINBOW.length - 1)} stopColor={c} />)
+            : [<stop key="a" offset="0" stopColor={e1} />, <stop key="b" offset="1" stopColor={e2} />]}
         </linearGradient>
         <radialGradient id={`g${uid}`} cx="0.5" cy="0.55" r="0.5">
-          <stop offset="0" stopColor={e2} stopOpacity={0.15 + p * 0.45} />
+          <stop offset="0" stopColor={k === "supremo" ? "#F0ABFC" : e2} stopOpacity={locked ? 0 : k === "supremo" || k === "coroa" ? 0.7 : 0.2 + p * 0.4} />
           <stop offset="1" stopColor={e2} stopOpacity="0" />
         </radialGradient>
       </defs>
@@ -155,10 +208,13 @@ export function EggArt({ family, progress, size = 120, className = "", still = f
       <ellipse cx="60" cy="108" rx="26" ry="4.5" fill="#000" opacity="0.18" />
       <path d="M60 14 C82 14 94 50 94 72 C94 94 79 106 60 106 C41 106 26 94 26 72 C26 50 38 14 60 14 Z" fill={`url(#e${uid})`} />
       <path d="M44 34 C48 26 54 22 58 21" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <g fill="#FFFFFF" opacity="0.45">
-        <circle cx="72" cy="46" r="5" /><circle cx="44" cy="70" r="6.5" /><circle cx="70" cy="84" r="4" /><circle cx="80" cy="66" r="2.6" />
-      </g>
-      {family === "constelacao" && <g fill="#FFFFFF">{[[50, 40], [70, 60], [46, 86], [76, 90]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.6" />)}</g>}
+      {k === "pingo" && <g fill="#FFFFFF" opacity="0.55"><circle cx="70" cy="48" r="5" /><circle cx="46" cy="72" r="6" /><circle cx="68" cy="86" r="3.5" /></g>}
+      {k === "broto" && <g><path d="M60 14 C60 8 58 4 60 2" stroke="#15803D" strokeWidth="2.5" fill="none" /><path d="M60 6 C52 0 46 4 48 8 C52 10 57 9 60 6 Z" fill="#4ADE80" /><path d="M42 70 Q60 60 78 70" stroke="#15803D" strokeWidth="3" fill="none" opacity="0.5" /><path d="M40 82 Q60 72 80 82" stroke="#15803D" strokeWidth="3" fill="none" opacity="0.35" /></g>}
+      {k === "estrela" && <g fill="#FFFFFF">{[[70, 44, 6], [46, 70, 5], [72, 84, 4], [50, 46, 3]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} />)}</g>}
+      {k === "cometa" && <g><path d="M36 82 C50 70 64 56 80 40" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.5" /><circle cx="80" cy="40" r="6" fill="#FFFFFF" /><circle cx="46" cy="56" r="2" fill="#FFFFFF" /><circle cx="70" cy="80" r="2.5" fill="#FFFFFF" /></g>}
+      {k === "coroa" && <g><path d="M42 58 L46 44 L53 52 L60 40 L67 52 L74 44 L78 58 Z" fill="#FFFFFF" opacity="0.85" /><rect x="42" y="58" width="36" height="6" rx="2" fill="#FFFFFF" opacity="0.85" /></g>}
+      {k === "supremo" && <g fill="#FFFFFF">{[[48, 44, 5], [72, 54, 6], [52, 80, 4], [74, 86, 3.5], [60, 30, 3]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} />)}</g>}
+      {locked && <text x="60" y="76" textAnchor="middle" fontSize="24" fontWeight="900" fill="#64748B">?</text>}
       {p >= 0.45 && <path d="M40 58 L48 64 L44 70 L52 74" stroke="#1E293B" strokeWidth="2" fill="none" strokeLinejoin="round" opacity="0.7" />}
       {p >= 0.75 && <path d="M70 44 L64 52 L72 56 L66 64" stroke="#1E293B" strokeWidth="2" fill="none" strokeLinejoin="round" opacity="0.7" />}
       {p >= 0.92 && <path d="M56 88 L62 82 L66 90 L74 84" stroke="#1E293B" strokeWidth="2" fill="none" strokeLinejoin="round" opacity="0.7" />}

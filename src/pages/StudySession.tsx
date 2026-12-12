@@ -20,7 +20,7 @@ import { tx } from "@/i18n/tx";
 import { trackMission } from "@/lib/missions";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useBuddys } from "@/hooks/useBuddys";
-import { addStudyMinutes, eggFamily, EGG_GOAL, MIN_SESSION, speciesById, stageOf, type StudyResult } from "@/lib/buddys";
+import { finishSession, MIN_SESSION, nextTier, speciesById, stageOf, tierFor, type StudyResult, type Tier, type TierKey } from "@/lib/buddys";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
 import { HatchDialog } from "@/components/buddys/HatchDialog";
 
@@ -56,8 +56,9 @@ const StudySession = () => {
   const { isBuddy } = useSubscription();
   const { uid: buddyUid, state: buddys } = useBuddys();
   const [buddyResult, setBuddyResult] = useState<StudyResult | null>(null);
-  const [eggGain, setEggGain] = useState(0);
-  const creditedRef = useRef(0); // minutos desta sessão já entregues ao ninho (evita contar 2x ao estender)
+  const [sessionEgg, setSessionEgg] = useState<{ tier: Tier | null; minutes: number } | null>(null);
+  const creditedRef = useRef(0); // minutos desta sessão já entregues ao companheiro (evita contar 2x ao estender)
+  const hatchedTierRef = useRef<TierKey | null>(null); // ovo que esta sessão já chocou
 
   const topic = params.get("tema") || routine?.topic || "";
   const totalMinutes = examMode ? 15 : Number(params.get("min")) || routine?.minutes || 25;
@@ -181,6 +182,7 @@ const StudySession = () => {
     savedRef.current = false;
     elapsedBeforeRef.current = 0;
     creditedRef.current = 0;
+    hatchedTierRef.current = null;
     runStartRef.current = Date.now();
     setElapsed(0);
     setItems([]);
@@ -216,14 +218,19 @@ const StudySession = () => {
     const minutes = Math.max(1, Math.round(elapsedBeforeRef.current / 60));
     appendLog({ date: dayKey(), topic, minutes, questions: answeredCount, correct: correctCount, xp: xp + minutes });
     trackMission("session");
-    // Ninho de Buddys: só os minutos ainda não contados desta sessão
-    const fresh = Math.floor(elapsedBeforeRef.current / 60) - creditedRef.current;
-    if (fresh >= MIN_SESSION) {
-      const res = addStudyMinutes(buddyUid, fresh, `${routine?.subject || ""} ${topic}`, isBuddy);
-      creditedRef.current += res.counted;
-      setEggGain(res.counted);
-      if (res.hatched || res.evolved) setBuddyResult(res);
-    } else setEggGain(0);
+    // Buddys: o tempo total da sessão escolhe o ovo; os minutos novos viram XP do companheiro
+    const sessionMinutes = Math.floor(elapsedBeforeRef.current / 60);
+    const res = finishSession(buddyUid, {
+      xpMinutes: sessionMinutes - creditedRef.current,
+      sessionMinutes,
+      subjectOrTopic: `${routine?.subject || ""} ${topic}`,
+      pro: isBuddy,
+      alreadyTier: hatchedTierRef.current,
+    });
+    creditedRef.current += res.counted;
+    if (res.tier) hatchedTierRef.current = res.tier.key;
+    setSessionEgg({ tier: tierFor(sessionMinutes), minutes: sessionMinutes });
+    if (res.hatched || res.evolved) setBuddyResult(res);
   }, [phase, topic, answeredCount, correctCount, xp, buddyUid, isBuddy, routine?.subject]);
 
   const addTime = (min: number) => {
@@ -337,7 +344,7 @@ const StudySession = () => {
             size={250}
           />
 
-          {phase !== "finished" && <NestChip buddys={buddys} liveMinutes={Math.floor(elapsed / 60) - creditedRef.current} />}
+          {phase !== "finished" && <NestChip buddys={buddys} minutes={phase === "ready" ? Math.round(durationSec / 60) : Math.floor(elapsed / 60)} planned={phase === "ready"} />}
 
           <div className="flex items-center gap-2">
             {phase === "ready" && (
@@ -518,7 +525,7 @@ const StudySession = () => {
                 <Stat icon={<CheckCircle2 className="h-4 w-4 text-secondary" />} value={`${accuracy}%`} label="acertos" />
                 <Stat icon={<Flame className="h-4 w-4 text-accent" />} value={streak} label="dias seguidos" />
               </div>
-              <NestResult buddys={buddys} gain={eggGain} onOpen={() => navigate("/buddys")} />
+              <NestResult egg={sessionEgg} onOpen={() => navigate("/buddys")} />
               <p className="text-muted-foreground">
                 {accuracy >= 70 ? "Mandou muito bem! Continue assim e o tema vira seu ponto forte." : "Cada pergunta errada é algo que você aprendeu hoje. Amanhã tem mais!"}
               </p>
@@ -526,7 +533,7 @@ const StudySession = () => {
                 <Button variant="hero" onClick={() => addTime(10)} className="gap-2 rounded-full">
                   <Plus className="h-4 w-4" /> {tx("Mais 10 minutos")}
                 </Button>
-                <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); creditedRef.current = 0; setEggGain(0); }} className="gap-2 rounded-full">
+                <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); creditedRef.current = 0; hatchedTierRef.current = null; setSessionEgg(null); }} className="gap-2 rounded-full">
                   <RotateCcw className="h-4 w-4" /> {tx("Nova sessão")}
                 </Button>
                 <Button variant="ghost" onClick={() => navigate("/")} className="rounded-full">{tx("Voltar ao início")}</Button>
@@ -544,35 +551,50 @@ const StudySession = () => {
 
 type Nest = ReturnType<typeof useBuddys>["state"];
 
-/** Durante a sessão: o ovo (ou o companheiro) esquentando com os minutos do cronômetro. */
-const NestChip = ({ buddys, liveMinutes }: { buddys: Nest; liveMinutes: number }) => {
-  const live = Math.max(0, liveMinutes);
-  const egg = Math.min(EGG_GOAL, buddys.egg.minutes + (live >= MIN_SESSION ? live : 0));
+/** Durante a sessão: o ovo que ela vai chocar, mudando a cada tempo alcançado (10, 15, 25, 45, 60 min, 2 h). */
+const NestChip = ({ buddys, minutes, planned }: { buddys: Nest; minutes: number; planned: boolean }) => {
+  const tier = tierFor(minutes);
+  const next = nextTier(minutes);
+  const from = tier?.min ?? 0;
+  const progress = next ? (minutes - from) / (next.min - from) : 1;
   const companion = speciesById(buddys.active);
+  const own = companion ? buddys.owned[companion.id] : undefined;
+  const label = planned
+    ? (tier ? tx("Esta sessão choca um {ovo}").replace("{ovo}", tx(tier.label)) : tx("Sessões a partir de {n} min chocam um ovo").replace("{n}", String(MIN_SESSION)))
+    : tier ? tx("{ovo} garantido!").replace("{ovo}", tx(tier.label)) : tx("Ovo chocando: {m}/{g} min").replace("{m}", String(minutes)).replace("{g}", String(MIN_SESSION));
   return (
     <div className="flex items-center gap-3 rounded-full bg-card/60 py-1.5 pl-1.5 pr-4 text-left ring-1 ring-foreground/10" role="status">
-      <EggArt family={eggFamily(buddys)} progress={egg / EGG_GOAL} size={44} still />
+      <EggArt tier={tier?.key ?? null} progress={planned ? 0 : progress} size={44} still />
       <div className="min-w-0">
-        <p className="text-xs font-bold">{egg >= EGG_GOAL ? tx("Pronto para chocar ao terminar!") : tx("Ovo esquentando: {m}/{g} min").replace("{m}", String(egg)).replace("{g}", String(EGG_GOAL))}</p>
-        <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-foreground/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-accent to-secondary transition-[width] duration-700" style={{ width: `${(egg / EGG_GOAL) * 100}%` }} />
-        </div>
+        <p className="text-xs font-bold">{label}</p>
+        {!planned && next && (
+          <>
+            <div className="mt-1 h-1.5 w-40 overflow-hidden rounded-full bg-foreground/10">
+              <div className="h-full rounded-full bg-gradient-to-r from-accent to-secondary transition-[width] duration-700" style={{ width: `${Math.min(100, progress * 100)}%` }} />
+            </div>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{tx("Mais {n} min para o {ovo}").replace("{n}", String(next.min - minutes)).replace("{ovo}", tx(next.label))}</p>
+          </>
+        )}
       </div>
-      {companion && <BuddyArt species={companion} stage={stageOf(buddys.owned[companion.id]?.xp ?? 0).key} size={44} still />}
+      {companion && <BuddyArt species={companion} shiny={!!own?.useShiny} stage={stageOf(own?.xp ?? 0).key} size={44} still />}
     </div>
   );
 };
 
-/** No fim: quanto o ovo esquentou e quanto falta. */
-const NestResult = ({ buddys, gain, onOpen }: { buddys: Nest; gain: number; onOpen: () => void }) => (
-  <button type="button" onClick={onOpen} className="mx-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/60 p-3 text-left ring-1 ring-foreground/10 transition hover:bg-card">
-    <EggArt family={eggFamily(buddys)} progress={buddys.egg.minutes / EGG_GOAL} size={56} />
-    <span className="min-w-0 flex-1 text-sm">
-      <strong className="block">{gain > 0 ? tx("+{n} min no seu ovo").replace("{n}", String(gain)) : tx("Sessões a partir de {n} min esquentam o ovo").replace("{n}", String(MIN_SESSION))}</strong>
-      <span className="text-muted-foreground">{tx("Faltam {n} min para chocar um Buddy").replace("{n}", String(Math.max(0, EGG_GOAL - buddys.egg.minutes)))}</span>
-    </span>
-  </button>
-);
+/** No fim: qual ovo a sessão chocou e quanto faltou para o próximo. */
+const NestResult = ({ egg, onOpen }: { egg: { tier: Tier | null; minutes: number } | null; onOpen: () => void }) => {
+  if (!egg) return null;
+  const next = nextTier(egg.minutes);
+  return (
+    <button type="button" onClick={onOpen} className="mx-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/60 p-3 text-left ring-1 ring-foreground/10 transition hover:bg-card">
+      <EggArt tier={egg.tier?.key ?? null} progress={egg.tier ? 1 : 0} size={56} still />
+      <span className="min-w-0 flex-1 text-sm">
+        <strong className="block">{egg.tier ? tx("Você chocou um {ovo}!").replace("{ovo}", tx(egg.tier.label)) : tx("Sessões a partir de {n} min chocam um ovo").replace("{n}", String(MIN_SESSION))}</strong>
+        {next && <span className="text-muted-foreground">{tx("Com {n} min seguidos você choca um {ovo}").replace("{n}", next.min >= 120 ? "120" : String(next.min)).replace("{ovo}", tx(next.label))}</span>}
+      </span>
+    </button>
+  );
+};
 
 const TIPS = [
   "Explicar com suas palavras fixa o conteúdo 2x mais que reler.",
