@@ -209,7 +209,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
       >
         <span className="liquid-glass-soft inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-1.5 text-xs font-medium text-primary md:text-sm">
           <Sparkles className="h-4 w-4" />
-          {user ? `${greeting()}${firstName ? `, ${firstName}` : ""}! 👋` : tx("Grátis para começar · feito para estudantes")}
+          {user ? `${tx(greeting())}${firstName ? `, ${firstName}` : ""}! 👋` : tx("Grátis para começar · feito para estudantes")}
           {user && streak > 0 && (
             <span className="inline-flex items-center gap-1 font-bold text-orange-400">
               <Flame className="h-3.5 w-3.5" />{tx(streak === 1 ? "{n} dia seguido" : "{n} dias seguidos").replace("{n}", String(streak))}

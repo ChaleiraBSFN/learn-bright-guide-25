@@ -501,7 +501,13 @@
   /* Aurora ambiente do hero */
   .hero-aurora {
     /* sem filter: blur — os gradientes já são suaves, e blur animado custa muito ao celular */
-    @apply pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[600px] max-w-5xl;
+    /* mais largo que a coluna e apagado por máscara nas bordas: sem linha reta em nenhum lado */
+    @apply pointer-events-none absolute -top-40 -z-10 h-[640px];
+    left: 50%;
+    width: min(100vw, 1400px);
+    transform: translateX(-50%);
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 35%, transparent 100%);
     background:
       radial-gradient(50% 60% at 30% 40%, hsl(var(--primary) / 0.26) 0%, transparent 75%),
       radial-gradient(50% 60% at 70% 35%, hsl(var(--secondary) / 0.2) 0%, transparent 75%),
