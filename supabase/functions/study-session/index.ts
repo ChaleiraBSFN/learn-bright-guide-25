@@ -15,6 +15,7 @@ const corsHeaders = {
 const requestSchema = z.object({
   action: z.enum(["question", "evaluate"]),
   tema: z.string().min(1).max(300),
+  materia: z.string().max(60).optional().default(""),
   nivel: z.string().max(40).optional().default("medio"),
   idioma: z.string().nullable().optional().transform((v) => v || "pt-BR"),
   pergunta: z.string().max(2000).optional(),
@@ -89,7 +90,13 @@ serve(async (req) => {
   try {
     const parsed = requestSchema.safeParse(await req.json());
     if (!parsed.success) return json({ error: "Dados inválidos." }, 400);
-    const { action, tema, nivel, idioma, pergunta, resposta, anteriores, numero, semProxima } = parsed.data;
+    const { action, tema, nivel, idioma, pergunta, resposta, anteriores, numero, semProxima, materia } = parsed.data;
+    // Matérias de exatas (ou temas com números) pedem perguntas de cálculo.
+    const exatas = /matem|f[ií]sic|qu[ií]mic|estat|financ|geometr|[aá]lgebr|c[aá]lcul|equa[cç]|fun[cç][aã]o|porcent|juros|math|physic|chemi/i.test(`${materia} ${tema}`);
+    const regraCalculo = exatas
+      ? `\n- como é matéria de exatas, pelo menos metade das perguntas deve ser um CÁLCULO com números concretos (dados no enunciado), com resposta numérica e unidade quando houver; peça para mostrar a conta. Alterne com perguntas de conceito.`
+      : "";
+    const contexto = materia ? `${materia} — ${tema}` : tema;
     const lang = langMap[idioma] || "português brasileiro";
 
     const keys = getGeminiKeys();
@@ -103,17 +110,17 @@ serve(async (req) => {
 - ser curta (máx. 30 palavras), clara e respondível em 1 a 4 frases;
 - testar entendimento (por quê, como, exemplo, comparação), não só decoreba;
 - aumentar um pouco a dificuldade conforme o número da pergunta (esta é a nº ${numero});
-- variar o subtópico dentro do tema.${evitar}`;
+- variar o subtópico dentro do tema.${regraCalculo}${evitar}`;
 
     let prompt: string;
     if (action === "question") {
-      prompt = `Você é o Learn Buddy, tutor que faz uma sessão de perguntas para um estudante de nível "${nivel}" sobre o tema "${tema}".
+      prompt = `Você é o Learn Buddy, tutor que faz uma sessão de perguntas para um estudante de nível "${nivel}" sobre o tema "${contexto}".
 ${regrasPergunta}
 Responda em ${lang}, SOMENTE com JSON no formato:
 {"pergunta": "texto da pergunta", "dica": "dica curta de até 15 palavras que ajuda sem entregar a resposta"}`;
     } else {
       if (!pergunta) return json({ error: "Pergunta ausente." }, 400);
-      prompt = `Você é o Learn Buddy, tutor caloroso e justo. Corrija a resposta de um estudante de nível "${nivel}" sobre "${tema}".
+      prompt = `Você é o Learn Buddy, tutor caloroso e justo. Corrija a resposta de um estudante de nível "${nivel}" sobre "${contexto}".${exatas ? " Se a pergunta for de cálculo, confira a conta: resultado certo com raciocínio coerente vale nota alta; erro só de conta no fim, nota parcial. Na resposta ideal, mostre a conta resumida." : ""}
 
 Pergunta: ${pergunta}
 Resposta do estudante: ${resposta?.trim() || "(em branco)"}

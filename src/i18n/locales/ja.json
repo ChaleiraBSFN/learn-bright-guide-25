@@ -1685,6 +1685,24 @@
     "Faculdade": "大学",
     "Pergunta": "質問",
     "Ver o plano Pro": "Proプランを見る",
-    "Ver todos os benefícios": "すべての特典を見る"
+    "Ver todos os benefícios": "すべての特典を見る",
+    "Matéria": "教科",
+    "Sessões de até 180 min no Pro": "Proなら最大180分",
+    "A cada 1 ou 2 min no Pro": "Proなら1〜2分ごと",
+    "Menos": "減らす",
+    "Mais": "増やす",
+    "Ajustar minutos": "分数を調整",
+    "Matemática": "数学",
+    "Física": "物理",
+    "Química": "化学",
+    "Biologia": "生物",
+    "História": "歴史",
+    "Geografia": "地理",
+    "Português": "ポルトガル語",
+    "Inglês": "英語",
+    "Redação": "作文",
+    "Filosofia": "哲学",
+    "Sociologia": "社会学",
+    "Programação": "プログラミング"
   }
 }

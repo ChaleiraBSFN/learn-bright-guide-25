@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarCheck, Clock, Crown, Rocket, Target } from "lucide-react";
+import { BookOpen, CalendarCheck, Clock, Crown, Minus, Plus, Rocket, Target } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,14 @@ import { WEEKDAY_SHORT, weekdayShort, saveRoutine, type StudyRoutine } from "@/l
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { tx } from "@/i18n/tx";
 
-// 60/90 min e perguntas a cada 1–2 min são benefícios Pro.
-const DURATIONS = [15, 25, 45, 60, 90];
-const PRO_DURATIONS = [60, 90];
-const INTERVALS = [1, 2, 3, 5, 10];
-const PRO_INTERVALS = [1, 2];
+// Tempo e intervalo livres. Sessões acima de 45 min e perguntas a cada 1–2 min são benefícios Pro.
+const MIN_MINUTES = 5;
+const FREE_MAX_MINUTES = 45;
+const PRO_MAX_MINUTES = 180;
+const FREE_MIN_INTERVAL = 3;
+const MAX_INTERVAL = 30;
+export const SUBJECTS = ["Matemática", "Física", "Química", "Biologia", "História", "Geografia", "Português", "Inglês", "Redação", "Filosofia", "Sociologia", "Programação"];
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)));
 const LEVELS: Array<{ value: StudyRoutine["level"]; label: string }> = [
   { value: "fundamental", label: "Fundamental" },
   { value: "medio", label: "Médio" },
@@ -36,33 +39,37 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
   const [topic, setTopic] = useState("");
   const [level, setLevel] = useState<StudyRoutine["level"]>("medio");
   const [questionEvery, setQuestionEvery] = useState(5);
+  const [subject, setSubject] = useState("");
+  const maxMinutes = isBuddy ? PRO_MAX_MINUTES : FREE_MAX_MINUTES;
+  const minInterval = isBuddy ? 1 : FREE_MIN_INTERVAL;
 
   useEffect(() => {
     if (!open) return;
     if (routine) {
       setDays(routine.days);
-      setMinutes(!isBuddy && PRO_DURATIONS.includes(routine.minutes) ? 45 : routine.minutes);
+      setMinutes(clamp(routine.minutes, MIN_MINUTES, isBuddy ? PRO_MAX_MINUTES : FREE_MAX_MINUTES));
+      setSubject(routine.subject ?? "");
       setTopic(routine.topic);
       setLevel(routine.level);
-      setQuestionEvery(!isBuddy && PRO_INTERVALS.includes(routine.questionEvery) ? 3 : routine.questionEvery);
+      setQuestionEvery(clamp(routine.questionEvery, isBuddy ? 1 : FREE_MIN_INTERVAL, MAX_INTERVAL));
     }
     if (presetTopic) setTopic(presetTopic);
   }, [open, routine, presetTopic, isBuddy]);
 
-  const proChip = (locked: boolean, active: boolean) => (locked ? `${chip(false)} opacity-70` : chip(active));
   const goPro = () => { onOpenChange(false); navigate("/pro"); };
 
   const toggleDay = (d: number) =>
     setDays((curr) => (curr.includes(d) ? curr.filter((x) => x !== d) : [...curr, d].sort()));
 
   const valid = days.length > 0 && topic.trim().length > 1 && minutes >= 5;
-  const totalQuestions = Math.max(1, Math.floor(minutes / questionEvery));
+  const totalQuestions = Math.max(1, Math.floor(minutes / Math.max(1, questionEvery)));
 
   const persist = () => {
     const r: StudyRoutine = {
       days,
       minutes,
       topic: topic.trim(),
+      subject: subject || undefined,
       level,
       questionEvery,
       createdAt: routine?.createdAt ?? new Date().toISOString(),
@@ -97,6 +104,19 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
         </DialogHeader>
 
         <div className="space-y-6 pt-2">
+          <fieldset className="space-y-2">
+            <legend className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+              <BookOpen className="h-4 w-4 text-primary" /> {tx("Matéria")} <span className="text-xs font-normal text-muted-foreground">{tx("(opcional)")}</span>
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {SUBJECTS.map((m) => (
+                <button key={m} type="button" aria-pressed={subject === m} onClick={() => setSubject(subject === m ? "" : m)} className={chip(subject === m)}>
+                  {tx(m)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           <div className="space-y-2">
             <Label htmlFor="routine-topic" className="flex items-center gap-1.5">
               <Target className="h-4 w-4 text-primary" /> {tx("Tema")}
@@ -126,15 +146,12 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
             <legend className="mb-2 flex items-center gap-1.5 text-sm font-medium">
               <Clock className="h-4 w-4 text-primary" /> {tx("Tempo por sessão")}
             </legend>
-            <div className="flex flex-wrap gap-2">
-              {DURATIONS.map((m) => (
-                <button key={m} type="button" aria-pressed={minutes === m}
-                  onClick={() => (!isBuddy && PRO_DURATIONS.includes(m) ? goPro() : setMinutes(m))}
-                  className={`${proChip(!isBuddy && PRO_DURATIONS.includes(m), minutes === m)} inline-flex items-center gap-1`}>
-                  {m} min{PRO_DURATIONS.includes(m) && <Crown className="h-3.5 w-3.5 text-accent" aria-label="Pro" />}
-                </button>
-              ))}
-            </div>
+            <Stepper id="routine-minutes" value={minutes} min={MIN_MINUTES} max={maxMinutes} step={5} onChange={setMinutes} />
+            {!isBuddy && (
+              <button type="button" onClick={goPro} className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                <Crown className="h-3.5 w-3.5" />{tx("Sessões de até 180 min no Pro")}
+              </button>
+            )}
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -150,15 +167,12 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
             </fieldset>
             <fieldset className="space-y-2">
               <legend className="mb-2 text-sm font-medium">{tx("Pergunta a cada")}</legend>
-              <div className="flex flex-wrap gap-2">
-                {INTERVALS.map((m) => (
-                  <button key={m} type="button" aria-pressed={questionEvery === m}
-                    onClick={() => (!isBuddy && PRO_INTERVALS.includes(m) ? goPro() : setQuestionEvery(m))}
-                    className={`${proChip(!isBuddy && PRO_INTERVALS.includes(m), questionEvery === m)} inline-flex items-center gap-1`}>
-                    {m} min{PRO_INTERVALS.includes(m) && <Crown className="h-3.5 w-3.5 text-accent" aria-label="Pro" />}
-                  </button>
-                ))}
-              </div>
+              <Stepper id="routine-interval" value={questionEvery} min={minInterval} max={Math.min(MAX_INTERVAL, minutes)} step={1} onChange={setQuestionEvery} />
+              {!isBuddy && (
+                <button type="button" onClick={goPro} className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                  <Crown className="h-3.5 w-3.5" />{tx("A cada 1 ou 2 min no Pro")}
+                </button>
+              )}
             </fieldset>
           </div>
 
@@ -184,5 +198,32 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Campo de minutos livre: digitar, botões − / + e barra deslizante. */
+function Stepper({ id, value, min, max, step, onChange }: { id: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  const commit = (raw: string) => {
+    const n = Number(raw.replace(",", "."));
+    onChange(Number.isFinite(n) && n > 0 ? clamp(n, min, max) : value);
+  };
+  const btn = "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border/70 bg-card/50 text-foreground transition active:scale-95 disabled:opacity-40";
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <button type="button" className={btn} aria-label={tx("Menos")} disabled={value <= min} onClick={() => onChange(clamp(value - step, min, max))}><Minus className="h-4 w-4" /></button>
+        <div className="relative flex-1">
+          <Input id={id} inputMode="numeric" value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+            onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") commit((e.target as HTMLInputElement).value); }}
+            className="h-11 rounded-xl pr-12 text-center text-lg font-bold tabular-nums" />
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">min</span>
+        </div>
+        <button type="button" className={btn} aria-label={tx("Mais")} disabled={value >= max} onClick={() => onChange(clamp(value + step, min, max))}><Plus className="h-4 w-4" /></button>
+      </div>
+      <input type="range" min={min} max={max} step={1} value={Math.min(max, value)} onChange={(e) => onChange(Number(e.target.value))}
+        aria-label={tx("Ajustar minutos")} className="w-full accent-[hsl(var(--primary))]" />
+    </div>
   );
 }

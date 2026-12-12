@@ -1685,6 +1685,24 @@
     "Faculdade": "大学",
     "Pergunta": "问题",
     "Ver o plano Pro": "查看 Pro 方案",
-    "Ver todos os benefícios": "查看全部权益"
+    "Ver todos os benefícios": "查看全部权益",
+    "Matéria": "科目",
+    "Sessões de até 180 min no Pro": "Pro 可达 180 分钟",
+    "A cada 1 ou 2 min no Pro": "Pro 可每 1 或 2 分钟",
+    "Menos": "减少",
+    "Mais": "增加",
+    "Ajustar minutos": "调整分钟",
+    "Matemática": "数学",
+    "Física": "物理",
+    "Química": "化学",
+    "Biologia": "生物",
+    "História": "历史",
+    "Geografia": "地理",
+    "Português": "葡萄牙语",
+    "Inglês": "英语",
+    "Redação": "写作",
+    "Filosofia": "哲学",
+    "Sociologia": "社会学",
+    "Programação": "编程"
   }
 }

@@ -1679,6 +1679,24 @@
     "Faculdade": "College",
     "Pergunta": "Question",
     "Ver o plano Pro": "See the Pro plan",
-    "Ver todos os benefícios": "See all benefits"
+    "Ver todos os benefícios": "See all benefits",
+    "Matéria": "Subject",
+    "Sessões de até 180 min no Pro": "Sessions up to 180 min with Pro",
+    "A cada 1 ou 2 min no Pro": "Every 1 or 2 min with Pro",
+    "Menos": "Less",
+    "Mais": "More",
+    "Ajustar minutos": "Adjust minutes",
+    "Matemática": "Math",
+    "Física": "Physics",
+    "Química": "Chemistry",
+    "Biologia": "Biology",
+    "História": "History",
+    "Geografia": "Geography",
+    "Português": "Portuguese",
+    "Inglês": "English",
+    "Redação": "Essay writing",
+    "Filosofia": "Philosophy",
+    "Sociologia": "Sociology",
+    "Programação": "Programming"
   }
 }

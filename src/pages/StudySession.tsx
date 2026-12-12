@@ -131,6 +131,7 @@ const StudySession = () => {
   const baseParams = useCallback(
     () => ({
       tema: topic,
+      materia: params.get("tema") ? "" : routine?.subject || "",
       nivel: level,
       idioma: i18n.language,
       anteriores: items.map((q) => q.pergunta).slice(-12),

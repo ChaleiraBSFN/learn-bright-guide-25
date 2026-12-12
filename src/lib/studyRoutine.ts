@@ -5,6 +5,8 @@ export interface StudyRoutine {
   days: number[];
   minutes: number;
   topic: string;
+  /** Matéria escolhida (opcional), ajuda a IA a fazer perguntas certas (ex.: cálculo em exatas). */
+  subject?: string;
   level: "fundamental" | "medio" | "superior";
   /** minutos entre uma pergunta e a próxima */
   questionEvery: number;

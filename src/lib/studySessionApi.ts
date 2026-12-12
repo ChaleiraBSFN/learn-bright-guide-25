@@ -19,6 +19,8 @@ export interface SessionEvaluation {
 
 interface BaseParams {
   tema: string;
+  /** Matéria escolhida na rotina (ex.: "Matemática"). */
+  materia?: string;
   nivel: string;
   idioma: string;
   anteriores: string[];
@@ -135,9 +137,30 @@ const TEMPLATES: Record<string, Array<[string, string]>> = {
   ],
 };
 
+export const isExactSubject = (materia = "", tema = "") =>
+  /matem|f[ií]sic|qu[ií]mic|estat|financ|geometr|[aá]lgebr|c[aá]lcul|equa[cç]|fun[cç][aã]o|porcent|juros|math|physic|chemi/i.test(`${materia} ${tema}`);
+
+// Perguntas reserva de exatas: pedem um exemplo numérico resolvido.
+const CALC_TEMPLATES: Record<string, Array<[string, string]>> = {
+  pt: [
+    ["Invente um exemplo numérico de {t} e resolva passo a passo, mostrando a conta.", "Escolha números simples e escreva cada etapa."],
+    ["Monte e resolva um exercício curto de {t} com números. Qual é o resultado?", "Escreva a fórmula antes de substituir os valores."],
+    ["Mostre com uma conta como {t} funciona, usando valores que você escolher.", "Indique a unidade no resultado, se houver."],
+  ],
+  en: [
+    ["Make up a numeric example of {t} and solve it step by step, showing the math.", "Pick simple numbers and write each step."],
+    ["Create and solve a short {t} problem with numbers. What is the result?", "Write the formula before plugging in values."],
+  ],
+  es: [
+    ["Inventa un ejemplo numérico de {t} y resuélvelo paso a paso, mostrando la cuenta.", "Elige números sencillos y escribe cada paso."],
+    ["Plantea y resuelve un ejercicio corto de {t} con números. ¿Cuál es el resultado?", "Escribe la fórmula antes de sustituir los valores."],
+  ],
+};
+
 function templateQuestion(p: BaseParams): SessionQuestion {
   const lang = p.idioma?.startsWith("en") ? "en" : p.idioma?.startsWith("es") ? "es" : "pt";
-  const list = TEMPLATES[lang];
+  // Em exatas, perguntas pares viram cálculo.
+  const list = isExactSubject(p.materia, p.tema) && p.numero % 2 === 0 ? CALC_TEMPLATES[lang] : TEMPLATES[lang];
   const fill = (s: string) => s.replace("{t}", p.tema.trim());
   const unused = list.filter(([q]) => !p.anteriores.includes(fill(q)));
   const pool = unused.length ? unused : list;
@@ -169,13 +192,16 @@ async function generateQuestion(p: BaseParams): Promise<SessionQuestion> {
 
   const fb = await viaChat(
     `IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown: {"pergunta":"...","dica":"..."}. ` +
-      `Crie a pergunta nº ${p.numero} de uma sessão de estudo sobre "${p.tema}" (nível ${p.nivel}): curta, que teste entendimento, respondível em até 4 frases. A dica tem até 15 palavras e não entrega a resposta.` +
+      `Crie a pergunta nº ${p.numero} de uma sessão de estudo sobre "${p.materia ? `${p.materia} — ` : ""}${p.tema}" (nível ${p.nivel}): curta, que teste entendimento, respondível em até 4 frases. A dica tem até 15 palavras e não entrega a resposta.` +
+      (isExactSubject(p.materia, p.tema) && p.numero % 2 === 0 ? ` Esta pergunta deve ser um CÁLCULO com números concretos no enunciado e resposta numérica (com unidade, se houver).` : "") +
       avoidList(p.anteriores),
     p.idioma,
   );
   if (!fb?.pergunta) throw new Error("Não consegui criar a pergunta. Tente de novo.");
   return { pergunta: String(fb.pergunta), dica: String(fb.dica || "") };
 }
+
+const CORRECT_LANGS = ["pt-BR", "en", "es", "fr", "de", "it", "ja", "zh", "ru"];
 
 export async function evaluateAnswer(
   p: BaseParams & { pergunta: string; resposta: string },
@@ -197,6 +223,24 @@ export async function evaluateAnswer(
     };
   };
   if (data && "nota" in data) return normalize(data);
+
+  // Plano B rápido: corretor dedicado (já publicado) — só corrige, sem criar pergunta.
+  try {
+    const res = await fetch(`${FN_URL}/correct-exercise`, {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({
+        pergunta: p.pergunta.slice(0, 2000),
+        respostaUsuario: (p.resposta || "(em branco)").slice(0, 5000),
+        respostaEsperada: `Avalie pelo conhecimento correto sobre "${p.tema}" para o nível ${p.nivel}. Se envolver cálculo, confira a conta e o resultado.`,
+        idioma: CORRECT_LANGS.includes(p.idioma) ? p.idioma : "pt-BR",
+      }),
+    });
+    const c = res.ok ? await res.json().catch(() => null) : null;
+    if (c && "nota" in c) {
+      return normalize({ nota: c.nota, feedback: c.feedback, respostaModelo: c.correcao || "" });
+    }
+  } catch { /* cai no chat */ }
 
   const fb = await viaChat(
     `IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown, no formato ` +

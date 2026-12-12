@@ -1689,6 +1689,24 @@
     "Faculdade": "Университет",
     "Pergunta": "Вопрос",
     "Ver o plano Pro": "Посмотреть Pro",
-    "Ver todos os benefícios": "Все преимущества"
+    "Ver todos os benefícios": "Все преимущества",
+    "Matéria": "Предмет",
+    "Sessões de até 180 min no Pro": "До 180 мин в Pro",
+    "A cada 1 ou 2 min no Pro": "Каждые 1–2 мин в Pro",
+    "Menos": "Меньше",
+    "Mais": "Больше",
+    "Ajustar minutos": "Настроить минуты",
+    "Matemática": "Математика",
+    "Física": "Физика",
+    "Química": "Химия",
+    "Biologia": "Биология",
+    "História": "История",
+    "Geografia": "География",
+    "Português": "Португальский",
+    "Inglês": "Английский",
+    "Redação": "Сочинение",
+    "Filosofia": "Философия",
+    "Sociologia": "Социология",
+    "Programação": "Программирование"
   }
 }
