@@ -10,6 +10,7 @@ import { useBuddys } from "@/hooks/useBuddys";
 import { useSubscription } from "@/hooks/useSubscription";
 import { FAMILIES, MAX_COPIES, MIN_SESSION, RARITY, RARITY_PERKS, SPECIES, STAGES, TIERS, VERY_RARE_WEIGHT, activePerks, collectionBonus, perkLines, perksOf, setActiveBuddy, setShinyLook, speciesById, stageOf, type Family, type Perks, type Rarity, type Species } from "@/lib/buddys";
 import { tx } from "@/i18n/tx";
+import { toast } from "@/hooks/use-toast";
 
 const FAMILY_ORDER: Family[] = ["cristal", "folha", "pergaminho", "tinta", "constelacao"];
 const FREE_MAX = 45;
@@ -21,6 +22,12 @@ export default function Buddys() {
   const { isBuddy } = useSubscription();
   const { uid, state } = useBuddys();
   const [open, setOpen] = useState<Species | null>(null);
+  const choose = (sp: Species) => {
+    setActiveBuddy(uid, sp.id);
+    setOpen(null);
+    toast({ title: tx("{nome} agora é seu companheiro!").replace("{nome}", sp.name), description: tx("Os benefícios dele já estão valendo.") });
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
 
   const active = speciesById(state.active);
   const activeOwn = active ? state.owned[active.id] : undefined;
@@ -232,7 +239,7 @@ export default function Buddys() {
       </main>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="rounded-3xl text-center sm:max-w-sm">
+        <DialogContent className="max-h-[calc(100svh-1.5rem)] w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl p-5 text-center sm:max-w-sm">
           {open && (() => {
             const own = state.owned[open.id];
             const st = own ? stageOf(own.xp) : null;
@@ -240,11 +247,16 @@ export default function Buddys() {
             const hint = open.rarity === "supremo" ? tx("Só nascem do Ovo Supremo: estude 2 horas ou mais numa sessão.") : tx("Ainda não chocado. Estude {familia} para ter a chance de encontrá-lo.").replace("{familia}", tx(FAMILIES[open.family].hint));
             return (
               <div className="space-y-3">
-                <div className="mx-auto w-fit"><BuddyArt species={open} stage={st?.key ?? "jovem"} shiny={!!own?.useShiny} locked={!own} size={170} /></div>
+                <div className="mx-auto w-fit"><BuddyArt species={open} stage={st?.key ?? "jovem"} shiny={!!own?.useShiny} locked={!own} size={140} /></div>
                 <span className="inline-block rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider" style={{ background: `${r.color}26`, color: r.color }}>
                   {tx(r.label)} · {tx(FAMILIES[open.family].label)}{open.pro ? " · Pro" : ""}
                 </span>
                 <DialogTitle className="font-display text-2xl font-black">{own ? open.name : "???"}</DialogTitle>
+                {own && (state.active === open.id ? (
+                  <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1.5 text-sm font-bold text-primary"><Star className="h-4 w-4" />{tx("É o seu companheiro agora")}</p>
+                ) : (
+                  <Button variant="hero" className="w-full rounded-full" onClick={() => choose(open)}>{tx("Escolher como companheiro")}</Button>
+                ))}
                 <DialogDescription>{own ? tx(open.desc) : hint}</DialogDescription>
                 {(open.weight ?? 1) <= VERY_RARE_WEIGHT && <p className="text-xs font-bold text-accent">💎 {tx("Raríssimo: um dos mais difíceis de encontrar.")}</p>}
                 <div className="space-y-1">
@@ -259,17 +271,20 @@ export default function Buddys() {
                       ))}
                     </div>
                     <p className="text-xs text-muted-foreground">{own.xp} XP · {tx("{n} de {t} cópias").replace("{n}", String(own.count)).replace("{t}", String(MAX_COPIES))}{own.shiny ? ` · ✨ ${own.shiny}` : ""}</p>
-                    {(own.shiny || 0) > 0 && (
-                      <div className="flex justify-center gap-1.5">
-                        <Button size="sm" variant={own.useShiny ? "outline" : "hero"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, false)}>{tx("Normal")}</Button>
-                        <Button size="sm" variant={own.useShiny ? "hero" : "outline"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, true)}>✨ {tx("Brilhante")}</Button>
-                      </div>
-                    )}
-                    {state.active === open.id ? (
-                      <p className="text-sm font-bold text-primary">{tx("É o seu companheiro agora")}</p>
-                    ) : (
-                      <Button variant="hero" className="w-full rounded-full" onClick={() => { setActiveBuddy(uid, open.id); setOpen(null); }}>{tx("Escolher como companheiro")}</Button>
-                    )}
+                    <div className="space-y-1.5 rounded-2xl bg-foreground/5 p-3">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Visual")}</p>
+                      {(own.shiny || 0) > 0 ? (
+                        <>
+                          <div className="flex justify-center gap-1.5">
+                            <Button size="sm" variant={own.useShiny ? "outline" : "hero"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, false)}>{tx("Normal")}</Button>
+                            <Button size="sm" variant={own.useShiny ? "hero" : "outline"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, true)}>✨ {tx("Brilhante")}</Button>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground">{tx("Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +5% de XP.")}</p>
+                        </>
+                      ) : (
+                        <p className="text-[11px] text-muted-foreground">{tx("Ainda sem versão Brilhante. Ela pode nascer de qualquer ovo, com cores raras e faíscas douradas (1 em 15; no Pro, 1 em 8).")}</p>
+                      )}
+                    </div>
                   </>
                 )}
               </div>
