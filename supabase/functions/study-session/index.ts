@@ -3,6 +3,7 @@
 // action "evaluate"  → { nota, correta, feedback, respostaModelo, proximaPergunta, proximaDica }
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { getGeminiKeys, callGeminiPool } from "../_shared/gemini-pool.ts";
 
 const corsHeaders = {
@@ -44,8 +45,39 @@ function parseJson(text: string): any {
   }
 }
 
+// Limite por usuário (ou por IP, sem login) para ninguém esgotar a cota da IA.
+const toAnonUuid = async (input: string): Promise<string> => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+  const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+};
+
+async function allowed(req: Request): Promise<boolean> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL") ?? "";
+    let userId: string | null = null;
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader) {
+      const ac = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
+      const { data } = await ac.auth.getUser();
+      userId = data.user?.id ?? null;
+    }
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const id = userId || await toAnonUuid(`anon_${ip}`);
+    const svc = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+    const { data: ok } = await svc.rpc("check_rate_limit", {
+      _user_id: id, _endpoint: "study-session", _max_requests: userId ? 60 : 20, _window_minutes: 1,
+    });
+    return ok !== false;
+  } catch (e) {
+    console.error("[study-session] rate-limit error", e);
+    return true; // falha do limitador não derruba o estudo
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (!(await allowed(req))) return json({ error: "Muitas perguntas ao mesmo tempo. Tente de novo em instantes." }, 429);
 
   try {
     const parsed = requestSchema.safeParse(await req.json());
@@ -86,7 +118,7 @@ ${regrasPergunta.replace(`nº ${numero}`, `nº ${numero + 1}`)}`}
 Responda em ${lang}, SOMENTE com JSON no formato:
 {
  "nota": número de 0 a 10,
- "correta": true se nota >= 6,
+ "correta": true se nota >= 7,
  "feedback": "2 a 3 frases: o que acertou, o que faltou ou errou",
  "respostaModelo": "resposta ideal em até 3 frases"${semProxima ? "" : `,
  "proximaPergunta": "texto da próxima pergunta",
@@ -123,7 +155,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
     const nota = Math.max(0, Math.min(10, Math.round(Number(data.nota) || 0)));
     return json({
       nota,
-      correta: typeof data.correta === "boolean" ? data.correta : nota >= 6,
+      correta: nota >= 7, // nota 7 ou mais conta como acerto
       feedback: String(data.feedback || ""),
       respostaModelo: String(data.respostaModelo || ""),
       proximaPergunta: String(data.proximaPergunta || ""),

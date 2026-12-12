@@ -140,7 +140,7 @@ const StudySession = () => {
   // Assim que uma pergunta aparece, a seguinte já começa a ser gerada.
   useEffect(() => {
     const last = items[items.length - 1];
-    if (phase !== "running" || !topic || !last || last.avaliacao) return;
+    if (phase !== "running" || !topic || !last || last.resposta) return;
     warmQuestion({ tema: topic, nivel: level, idioma: i18n.language, numero: items.length + 1, anteriores: items.map((q) => q.pergunta).slice(-12) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length, phase]);
@@ -219,19 +219,26 @@ const StudySession = () => {
   };
 
   const submit = async () => {
-    if (!current || current.avaliacao || evaluating) return;
+    if (!current || current.resposta || evaluating) return;
     const resposta = answer.trim();
     if (!resposta) { answerRef.current?.focus(); return; }
-    setEvaluating(true);
-    // A próxima pergunta começa a ser gerada AGORA, junto com a correção (não depende dela).
-    const nextJob = fetchQuestion({
-      ...baseParams(),
-      numero: items.length + 1,
-      anteriores: items.map((q) => q.pergunta).slice(-12),
-    }).catch(() => null);
+    const idx = items.length - 1;
+    // A resposta fica registrada na hora; a correção chega em segundo plano.
+    setItems((list) => list.map((q, i) => (i === idx ? { ...q, resposta } : q)));
+    setAnswer("");
+    const interval = questionEvery * 60;
+    const checkpoint = Math.ceil((elapsed + 1) / interval) * interval;
+    setNextAt(checkpoint < durationSec ? checkpoint : elapsed + 20);
+    // A próxima pergunta (já aquecida quando esta apareceu) fica pronta em paralelo.
+    fetchQuestion({ ...baseParams(), numero: items.length + 1, anteriores: items.map((q) => q.pergunta).slice(-12) })
+      .catch(() => null)
+      .then((q) => {
+        if (q) setPendingNext({ pergunta: q.pergunta, dica: q.dica });
+        else toast({ title: "Ops", description: "Não consegui preparar a próxima pergunta agora. Finalize ou recomece a sessão.", variant: "destructive" });
+      });
     try {
       const ev = await evaluateAnswer(
-        { ...baseParams(), numero: items.length, pergunta: current.pergunta, resposta },
+        { ...baseParams(), numero: idx + 1, pergunta: current.pergunta, resposta },
         { withNext: false },
       );
       const newCombo = ev.correta ? combo + 1 : 0;
@@ -239,25 +246,11 @@ const StudySession = () => {
       setCombo(newCombo);
       setXp((x) => x + Math.max(1, gained));
       setBurst({ id: Date.now(), text: `+${Math.max(1, gained)} XP`, good: ev.correta });
-      setItems((list) => list.map((q, i) => (i === list.length - 1 ? { ...q, resposta, avaliacao: ev } : q)));
-      // próxima pergunta no próximo "checkpoint" do intervalo escolhido
-      // (se passar do fim da sessão, libera a última logo)
-      const interval = questionEvery * 60;
-      const checkpoint = Math.ceil((elapsed + 1) / interval) * interval;
-      setNextAt(checkpoint < durationSec ? checkpoint : elapsed + 20);
-      nextJob.then(async (q) => {
-        // se a geração paralela falhar, tenta mais uma vez em segundo plano
-        const ready = q ?? (await fetchQuestion({ ...baseParams(), numero: items.length + 1 }).catch(() => null));
-        if (ready) setPendingNext({ pergunta: ready.pergunta, dica: ready.dica });
-        else toast({ title: "Ops", description: "Não consegui preparar a próxima pergunta agora. Finalize ou recomece a sessão.", variant: "destructive" });
-      });
+      setItems((list) => list.map((q, i) => (i === idx ? { ...q, avaliacao: ev } : q)));
     } catch (e: any) {
-      toast({ title: "Ops", description: e.message, variant: "destructive" });
-    } finally {
-      setEvaluating(false);
+      toast({ title: "Não consegui corrigir esta resposta", description: e.message, variant: "destructive" });
     }
   };
-
   // "Salvar e começar agora" chega com ?start=1: inicia sozinho
   useEffect(() => {
     if (params.get("start") !== "1" || !topic || phase !== "ready") return;
@@ -401,7 +394,7 @@ const StudySession = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">Pergunta {items.length}</span>
-                    {current.dica && !current.avaliacao && (
+                    {current.dica && !current.resposta && (
                       <button
                         type="button"
                         onClick={() => setShowHint((s) => !s)}
@@ -412,12 +405,16 @@ const StudySession = () => {
                     )}
                   </div>
                   <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl">{current.pergunta}</h2>
-                  {showHint && current.dica && !current.avaliacao && (
+                  {showHint && current.dica && !current.resposta && (
                     <p className="rounded-xl bg-accent/10 px-3 py-2 text-sm text-foreground">💡 {current.dica}</p>
                   )}
 
-                  {evaluating ? (
-                    <ThinkingBuddy />
+                  {current.resposta && !current.avaliacao ? (
+                    <div className="space-y-3">
+                      <p className="rounded-xl bg-background/60 px-3 py-2 text-sm text-muted-foreground ring-1 ring-foreground/10">{current.resposta}</p>
+                      <ThinkingBuddy />
+                      <p className="text-xs text-muted-foreground">Pode seguir: a correção aparece aqui e no histórico assim que ficar pronta.</p>
+                    </div>
                   ) : !current.avaliacao ? (
                     <div className="space-y-3">
                       <Textarea

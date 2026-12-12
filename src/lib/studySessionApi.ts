@@ -184,7 +184,7 @@ export async function evaluateAnswer(
     const nota = Math.max(0, Math.min(10, Math.round(Number(d.nota) || 0)));
     return {
       nota,
-      correta: typeof d.correta === "boolean" ? d.correta : nota >= 6,
+      correta: nota >= 7, // regra do site: nota 7 ou mais conta como acerto
       feedback: String(d.feedback || ""),
       respostaModelo: String(d.respostaModelo || ""),
       proximaPergunta: String(d.proximaPergunta || ""),
