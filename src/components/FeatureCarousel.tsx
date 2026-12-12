@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useMotionValue, animate, useTransform } from "framer-motion";
+import type { CSSProperties } from "react";
 import {
   BookOpen, Brain, Dumbbell, ChevronRight, ChevronLeft, Sparkles, CheckCircle2,
   Cpu, Map, Trophy, Users, Coins, HeartHandshake, MessageSquare,
@@ -33,6 +33,11 @@ const ICON_MAP: Record<string, typeof BookOpen> = {
   star: Star,
   zap: Zap,
   megaphone: Megaphone,
+};
+
+const TINT: Record<string, string> = {
+  primary: "var(--primary)", secondary: "var(--secondary)", accent: "var(--accent)",
+  violet: "262 83% 58%", rose: "347 77% 55%", amber: "38 92% 50%",
 };
 
 const THEME_MAP: Record<string, { color: string; bgGradient: string; borderColor: string }> = {
@@ -83,6 +88,7 @@ interface CarouselItemRow {
 
 interface Feature {
   id: string;
+  tint: string;
   icon: typeof BookOpen;
   color: string;
   bgGradient: string;
@@ -147,17 +153,8 @@ export function FeatureCarousel() {
   const lang = i18n.language || 'pt-BR';
   const [paused, setPaused] = useState(false);
   const [active, setActive] = useState<Feature | null>(null);
+  const [index, setIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef(0);
-  const lastTimeRef = useRef<number | null>(null);
-  const manualAnimatingRef = useRef(false);
-  const x = useMotionValue(0);
-  const thumbX = useMotionValue(0);
-  const scrollbarTrackRef = useRef<HTMLDivElement>(null);
-  const scrollbarThumbRef = useRef<HTMLDivElement>(null);
-  const [scrollbarWidth, setScrollbarWidth] = useState(0);
-  const [totalWidth, setTotalWidth] = useState(0);
-  const isDraggingThumbRef = useRef(false);
 
   const { data: rows = [] } = useQuery({
     queryKey: ["carousel-items-active"],
@@ -246,6 +243,7 @@ export function FeatureCarousel() {
       id: 'buddy-premium',
       icon: Crown,
       ...THEME_MAP.amber,
+      tint: TINT.amber,
       title: t('plans.buddyTitle', 'Plano Buddy'),
       description: t('plans.buddySubtitle', 'Estude mais rápido, com ferramentas premium e sem anúncios.'),
       detail: t('plans.buddySubtitle', 'Estude mais rápido, com ferramentas premium e sem anúncios.'),
@@ -255,7 +253,7 @@ export function FeatureCarousel() {
         t('plans.buddy.item5', 'Flashcards, resumos, quizzes e analytics'),
         t('plans.buddy.item6', 'Experiência sem anúncios'),
       ],
-      route: '/buddy',
+      route: '/pro',
     };
 
     return [
@@ -268,6 +266,7 @@ export function FeatureCarousel() {
           id: r.item_key,
           icon: Icon,
           ...theme,
+          tint: TINT[r.color_theme] || TINT.primary,
           title: tr?.title ?? r.title,
           description: tr?.description ?? r.description,
           detail: tr?.detail ?? r.detail,
@@ -277,241 +276,111 @@ export function FeatureCarousel() {
     ];
   }, [rows, translations, lang, t]);
 
-  const items = useMemo(
-    () => (features.length ? [...features, ...features, ...features] : []),
-    [features],
-  );
-
-  const updateDimensions = useCallback(() => {
-    const track = trackRef.current;
-    const scrollbar = scrollbarTrackRef.current;
-    if (track && scrollbar) {
-      const tw = track.scrollWidth / 3;
-      setTotalWidth(tw);
-      setScrollbarWidth(scrollbar.getBoundingClientRect().width);
-    }
-  }, []);
-
-  useEffect(() => {
-    updateDimensions();
-    const handleResize = () => updateDimensions();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [updateDimensions]);
-
-  useEffect(() => {
-    updateDimensions();
-  }, [items, updateDimensions]);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || items.length === 0) return;
-
-    const normalSpeed = 60;
-    const slowSpeed = normalSpeed * 0.35;
-    const minThumb = 48;
-
-    let raf: number;
-    const step = (timestamp: number) => {
-      if (lastTimeRef.current == null) lastTimeRef.current = timestamp;
-      const delta = (timestamp - lastTimeRef.current) / 1000;
-      lastTimeRef.current = timestamp;
-
-      // Don't advance auto-scroll while a manual nudge/drag is running
-      if (!manualAnimatingRef.current && !isDraggingThumbRef.current) {
-        const speed = paused ? slowSpeed : normalSpeed;
-        progressRef.current -= delta * speed;
-
-        const tw = track.scrollWidth / 3;
-        if (tw > 0) {
-          progressRef.current = ((progressRef.current % tw) + tw) % tw;
-          x.set(-progressRef.current);
-        }
-      }
-
-      // Sync scrollbar thumb only when not being dragged
-      if (!isDraggingThumbRef.current && scrollbarWidth > 0 && totalWidth > 0) {
-        const thumbWidth = Math.max(minThumb, scrollbarWidth * (scrollbarWidth / totalWidth));
-        const thumbTravel = Math.max(0, scrollbarWidth - thumbWidth);
-        const ratio = totalWidth > 0 ? progressRef.current / totalWidth : 0;
-        thumbX.set(ratio * thumbTravel);
-      }
-
-      raf = requestAnimationFrame(step);
-    };
-
-    raf = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(raf);
-      lastTimeRef.current = null;
-    };
-  }, [paused, x, thumbX, items.length, scrollbarWidth, totalWidth]);
-
-  const nudge = async (dir: 1 | -1) => {
-    const track = trackRef.current;
-    if (!track || manualAnimatingRef.current) return;
-
-    const card = track.firstElementChild as HTMLElement | null;
+  // Card atual a partir da rolagem (rolagem nativa com encaixe).
+  const onScroll = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
     if (!card) return;
+    const w = card.getBoundingClientRect().width + 16;
+    setIndex(Math.max(0, Math.min(features.length - 1, Math.round(el.scrollLeft / w))));
+  }, [features.length]);
 
-    const gap = 12; // gap-3 = 0.75rem
-    const cardWidth = card.getBoundingClientRect().width;
-    // Move a bit more than one card so the user feels real progress
-    const step = (cardWidth + gap) * 1.35;
+  const goTo = useCallback((i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const n = features.length;
+    const target = ((i % n) + n) % n;
+    const card = el.children[target] as HTMLElement | undefined;
+    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 4, behavior: "smooth" });
+  }, [features.length]);
 
-    const totalWidth = track.scrollWidth / 3;
-    if (totalWidth <= 0) return;
-
-    manualAnimatingRef.current = true;
-    const target = ((progressRef.current + dir * step) % totalWidth + totalWidth) % totalWidth;
-
-    await animate(x, -target, {
-      type: "spring",
-      stiffness: 110,
-      damping: 16,
-      mass: 0.9,
-    });
-
-    progressRef.current = target;
-    manualAnimatingRef.current = false;
-  };
-
-  const minThumb = 48;
-  const thumbWidth = totalWidth > 0 && scrollbarWidth > 0
-    ? Math.max(minThumb, scrollbarWidth * (scrollbarWidth / totalWidth))
-    : minThumb;
-  const thumbTravel = Math.max(0, scrollbarWidth - thumbWidth);
-
-  const applyScrollFromRatio = useCallback((ratio: number) => {
-    if (totalWidth <= 0) return;
-    const clamped = Math.max(0, Math.min(1, ratio));
-    const target = clamped * totalWidth;
-    progressRef.current = target;
-    x.set(-target);
-  }, [totalWidth, x]);
-
-  const handleScrollbarClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!scrollbarTrackRef.current || thumbTravel <= 0) return;
-    const rect = scrollbarTrackRef.current.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const ratio = clickX / scrollbarWidth;
-    applyScrollFromRatio(ratio);
-  };
-
-  const handleThumbDrag = (_: unknown, info: { point: { x: number } }) => {
-    if (!scrollbarTrackRef.current || scrollbarWidth <= 0) return;
-    const trackRect = scrollbarTrackRef.current.getBoundingClientRect();
-    const relativeX = info.point.x - trackRect.left;
-    const ratio = relativeX / scrollbarWidth;
-    applyScrollFromRatio(ratio);
-  };
+  // Avança sozinho a cada 5 s; pausa com o mouse em cima, aba oculta ou "menos movimento".
+  useEffect(() => {
+    if (paused || features.length < 2) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => { if (!document.hidden) goTo(index + 1); }, 5000);
+    return () => window.clearInterval(id);
+  }, [paused, index, features.length, goTo]);
 
   if (features.length === 0) return null;
 
   return (
     <>
-      <div
-        className="relative w-screen left-1/2 -translate-x-1/2 overflow-hidden"
+      <section
+        aria-roledescription="carousel"
+        aria-label={t("carousel.label", "Novidades do Learn Buddy")}
+        className="relative"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
       >
-        <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-3 bg-gradient-to-r from-background to-transparent" />
-        <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-3 bg-gradient-to-l from-background to-transparent" />
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 className="font-display text-xl font-black sm:text-2xl">
+            {t("carousel.title", "Descubra o")} <span className="lb-grad-text">{t("carousel.highlight", "Learn Buddy")}</span>
+          </h2>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" aria-label={t("carousel.prev", "Anterior")} onClick={() => goTo(index - 1)}
+              className="grid h-10 w-10 place-items-center rounded-full bg-card ring-1 ring-foreground/10 transition hover:-translate-x-0.5 hover:ring-primary/40 active:scale-95">
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button type="button" aria-label={t("carousel.next", "Próximo")} onClick={() => goTo(index + 1)}
+              className="grid h-10 w-10 place-items-center rounded-full bg-card ring-1 ring-foreground/10 transition hover:translate-x-0.5 hover:ring-primary/40 active:scale-95">
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
 
-        <button
-          type="button"
-          aria-label="Anterior"
-          onClick={() => nudge(-1)}
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/80 backdrop-blur shadow-md hover:bg-background hover:scale-105 active:scale-95 transition"
-        >
-          <ChevronLeft className="h-5 w-5 text-foreground" />
-        </button>
-        <button
-          type="button"
-          aria-label="Próximo"
-          onClick={() => nudge(1)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/80 backdrop-blur shadow-md hover:bg-background hover:scale-105 active:scale-95 transition"
-        >
-          <ChevronRight className="h-5 w-5 text-foreground" />
-        </button>
-
-        <motion.div
+        <div
           ref={trackRef}
-          className="flex gap-3 py-2"
-          style={{ x, width: "fit-content" }}
+          onScroll={onScroll}
+          className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {items.map((feat, i) => (
+          {features.map((feat, i) => (
             <FeatureCard
-              key={`${feat.id}-${i}`}
+              key={feat.id}
               feature={feat}
-              index={i}
+              current={i === index}
+              position={`${i + 1} / ${features.length}`}
               ctaLabel={saibaMaisLabels[lang] || saibaMaisLabels['en']}
               onOpen={() => setActive(feat)}
             />
           ))}
-        </motion.div>
-
-        {/* Subtle scrollbar */}
-        <div
-          ref={scrollbarTrackRef}
-          onClick={handleScrollbarClick}
-          className="relative mx-auto mt-2 h-1.5 w-[min(92vw,720px)] cursor-pointer rounded-full bg-foreground/10 hover:bg-foreground/15 transition-colors"
-          aria-label="Barra de rolagem do carrossel"
-          role="scrollbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={totalWidth > 0 ? Math.round((progressRef.current / totalWidth) * 100) : 0}
-        >
-          <motion.div
-            ref={scrollbarThumbRef}
-            drag="x"
-            dragConstraints={scrollbarTrackRef}
-            dragElastic={0}
-            dragMomentum={false}
-            onDrag={handleThumbDrag}
-            onDragStart={() => { isDraggingThumbRef.current = true; setPaused(true); }}
-            onDragEnd={() => { isDraggingThumbRef.current = false; setPaused(false); }}
-            style={{ x: thumbX, width: thumbWidth }}
-            className="absolute top-1/2 -translate-y-1/2 h-2 rounded-full bg-primary/70 hover:bg-primary shadow-sm cursor-grab active:cursor-grabbing"
-          />
         </div>
-      </div>
+
+        <div className="mt-3 flex justify-center gap-1.5" role="tablist" aria-label={t("carousel.dots", "Escolher cartão")}>
+          {features.map((feat, i) => (
+            <button key={feat.id} type="button" role="tab" aria-selected={i === index} aria-label={feat.title}
+              onClick={() => goTo(i)}
+              className={`h-2 rounded-full transition-all ${i === index ? "w-6 bg-primary" : "w-2 bg-foreground/20 hover:bg-foreground/40"}`} />
+          ))}
+        </div>
+      </section>
 
       <Dialog open={!!active} onOpenChange={(open) => !open && setActive(null)}>
-        <DialogContent className="max-w-lg sm:max-w-xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto rounded-3xl sm:max-w-xl">
           {active && (
             <>
               <DialogHeader>
-                <div className="flex items-center gap-3 mb-2">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${active.color} bg-current/10`}
-                  >
-                    <active.icon className={`h-6 w-6 ${active.color}`} />
-                  </div>
-                  <DialogTitle className="font-display text-xl sm:text-2xl">
-                    {active.title}
-                  </DialogTitle>
+                <div className="mb-2 flex items-center gap-3">
+                  <span className="tint-icon" style={{ ["--tint" as string]: active.tint } as CSSProperties}>
+                    <active.icon className="h-6 w-6" />
+                  </span>
+                  <DialogTitle className="font-display text-xl font-black sm:text-2xl">{active.title}</DialogTitle>
                 </div>
-                <DialogDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed">
-                  {active.detail}
-                </DialogDescription>
+                <DialogDescription className="text-sm leading-relaxed text-foreground/80 sm:text-base">{active.detail}</DialogDescription>
               </DialogHeader>
-
               {active.examples.length > 0 && (
                 <div className="mt-4 space-y-3">
-                  <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                     <Sparkles className={`h-4 w-4 ${active.color}`} />
                     {exemplosLabels[lang] || exemplosLabels['en']}
                   </h4>
                   <ul className="space-y-2.5">
                     {active.examples.map((ex, idx) => (
-                      <li
-                        key={idx}
-                        className="flex gap-2.5 text-sm sm:text-base text-foreground leading-relaxed"
-                      >
-                        <CheckCircle2
-                          className={`h-5 w-5 mt-0.5 flex-shrink-0 ${active.color}`}
-                        />
+                      <li key={idx} className="flex gap-2.5 text-sm leading-relaxed text-foreground sm:text-base">
+                        <CheckCircle2 className={`mt-0.5 h-5 w-5 flex-shrink-0 ${active.color}`} />
                         <span>{ex}</span>
                       </li>
                     ))}
@@ -526,81 +395,28 @@ export function FeatureCarousel() {
   );
 }
 
-function FeatureCard({
-  feature,
-  index,
-  ctaLabel,
-  onOpen,
-}: {
-  feature: Feature;
-  index: number;
-  ctaLabel: string;
-  onOpen: () => void;
+function FeatureCard({ feature, current, position, ctaLabel, onOpen }: {
+  feature: Feature; current: boolean; position: string; ctaLabel: string; onOpen: () => void;
 }) {
   const navigate = useNavigate();
-  const handleActivate = () => {
-    if (feature.route) {
-      navigate(feature.route);
-    } else {
-      onOpen();
-    }
-  };
-
+  const activate = () => (feature.route ? navigate(feature.route) : onOpen());
   return (
-    <motion.div
-      onClick={handleActivate}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && handleActivate()}
-      className={`relative flex-shrink-0 w-[180px] sm:w-[200px] md:w-[220px] rounded-2xl border-2 ${feature.borderColor} bg-card overflow-hidden group cursor-pointer shadow-md hover:shadow-2xl transition-shadow duration-300`}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: (index % 3) * 0.1, duration: 0.35 }}
-      whileHover={{ y: -6, scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
-      style={{
-        boxShadow:
-          "0 10px 25px -10px rgba(0,0,0,0.25), 0 4px 10px -4px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.08)",
-      }}
+    <button
+      type="button"
+      onClick={activate}
+      aria-label={`${feature.title} — ${position}`}
+      className={`tint-card group flex w-[78%] shrink-0 snap-start flex-col p-5 text-left transition-transform duration-300 hover:-translate-y-1 sm:w-[46%] sm:p-6 lg:w-[31%] ${current ? "" : "opacity-90"}`}
+      style={{ ["--tint" as string]: feature.tint } as CSSProperties}
     >
-      <div
-        className={`absolute inset-0 bg-gradient-to-br ${feature.bgGradient} opacity-70 group-hover:opacity-100 transition-opacity duration-300`}
-      />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent" />
-
-      <div className="relative p-4 sm:p-5 space-y-3">
-        <div className="flex items-start justify-between">
-          <div
-            className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl ${feature.color} bg-current/10 shadow-inner`}
-            style={{
-              boxShadow:
-                "inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 6px -2px rgba(0,0,0,0.2)",
-            }}
-          >
-            <feature.icon className={`h-5 w-5 sm:h-6 sm:w-6 ${feature.color}`} />
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <h2 className="font-display text-base sm:text-lg font-bold text-foreground leading-tight">
-            {feature.title}
-          </h2>
-          <p className="text-sm sm:text-[0.95rem] text-muted-foreground leading-snug line-clamp-3">
-            {feature.description}
-          </p>
-        </div>
-
-        <div
-          className={`relative inline-flex items-center gap-1 text-xs font-semibold ${feature.color} group-hover:gap-2 transition-all duration-200 uppercase tracking-wider`}
-        >
-          <span>{ctaLabel}</span>
-          <ChevronRight className="h-3.5 w-3.5" />
-        </div>
+      <div className="flex items-start justify-between gap-3">
+        <span className="tint-icon"><feature.icon className="h-6 w-6" /></span>
+        <span className="rounded-full bg-background/60 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted-foreground ring-1 ring-foreground/10">{position}</span>
       </div>
-
-      <div
-        className={`absolute bottom-0 left-0 right-0 h-1 ${feature.color.replace("text-", "bg-")} opacity-60 group-hover:opacity-100 transition-opacity duration-300`}
-      />
-    </motion.div>
+      <h3 className="mt-5 font-display text-lg font-black leading-tight sm:text-xl">{feature.title}</h3>
+      <p className="mt-1.5 line-clamp-3 text-sm leading-snug text-muted-foreground">{feature.description}</p>
+      <span className={`mt-auto inline-flex items-center gap-1 pt-4 text-sm font-bold ${feature.color} transition-all group-hover:gap-2`}>
+        {ctaLabel}<ChevronRight className="h-4 w-4" />
+      </span>
+    </button>
   );
 }
