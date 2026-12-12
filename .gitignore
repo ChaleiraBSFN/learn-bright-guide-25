@@ -30,3 +30,6 @@ dist-ssr
 
 desktop/node_modules
 desktop/release
+
+# vídeos de divulgação (arquivos grandes, ficam só no computador)
+divulgacao/trailers/

@@ -1,84 +1,68 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Check, Crown, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Crown } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
 import { formatPlanPrice } from '@/lib/currency';
+import { tx } from '@/i18n/tx';
+import { COMPARE, CompareTable } from '@/components/pro/CompareTable';
 
+/** Planos no início: cartão 3D do Pro + a mesma comparação da página Pro (só vitrine). */
 export const PlanComparison = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { isBuddy } = useSubscription();
-
-  const freeItems = [
-    t('plans.free.item1', 'Geração de estudos, exercícios e planos'),
-    t('plans.free.item2', 'Créditos diários e semanais básicos'),
-    t('plans.free.item3', 'Trilha de progresso e ranking'),
-    t('plans.free.item4', 'Velocidade de geração padrão'),
-  ];
-
-  const buddyItems = [
-    t('plans.buddy.item1', 'Geração prioritária, bem mais rápida'),
-    t('plans.buddy.item2', '30 créditos extras todo mês'),
-    t('plans.buddy.item3', 'Desafios exclusivos na trilha'),
-    t('plans.buddy.item4', 'Personalização avançada de tema e layout'),
-    t('plans.buddy.item5', 'Flashcards, resumos, quizzes e analytics'),
-    t('plans.buddy.item6', 'Experiência sem anúncios'),
-    ...['benefitMap', 'benefitReview', 'benefitCards', 'benefitQuiz', 'benefitLibrary', 'benefitExport', 'benefitFocus', 'benefitSettings'].map(key => t(`buddy.pro.${key}`)),
-  ];
+  const reduce = useReducedMotion();
+  const price = formatPlanPrice(i18n.language);
+  // No início mostra as diferenças mais fortes; a lista completa fica na página Pro.
+  const rows = COMPARE.filter((r) => r.free !== r.pro).slice(0, 9);
 
   return (
-    <section aria-labelledby="plans-heading" className="grid gap-4 md:grid-cols-2">
-      <h2 id="plans-heading" className="sr-only">
-        {t('plans.title', 'Planos Learn Buddy')}
-      </h2>
-
-      <div className="rounded-xl border-2 border-foreground/15 bg-card p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-primary" />
-          <h3 className="text-base font-bold text-foreground">{t('plans.freeTitle', 'Plano Free')}</h3>
-        </div>
-        <p className="mb-4 text-xs text-muted-foreground">
-          {t('plans.freeSubtitle', 'Tudo o que você precisa para começar a estudar hoje.')}
-        </p>
-        <ul className="space-y-2">
-          {freeItems.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm text-foreground">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
+    <section aria-labelledby="plans-heading" className="space-y-6">
+      <div className="text-center">
+        <h2 id="plans-heading" className="font-display text-3xl font-black sm:text-4xl">{tx('Free ou Pro?')}</h2>
+        <p className="mt-2 text-muted-foreground">{t('plans.buddySubtitle', 'Estude mais rápido, com ferramentas premium e sem anúncios.')}</p>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border-2 border-accent bg-gradient-to-br from-accent/10 via-card to-primary/10 p-5">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Crown className="h-4 w-4 text-accent" />
-            <h3 className="text-base font-bold text-foreground">{t('plans.buddyTitle', 'Plano Buddy')}</h3>
+      <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,320px)_1fr]">
+        <button type="button" onClick={() => navigate('/pro')} className="group relative mx-auto w-full max-w-[300px] text-left" aria-label={tx('Ver o plano Pro')}>
+          <div className="pro-card relative aspect-[4/5] overflow-hidden rounded-[32px] p-6 transition-transform duration-300 group-hover:-translate-y-1">
+            <div className="pro-card__shine" aria-hidden="true" />
+            <div className="relative flex h-full flex-col">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-foreground/70">Learn Buddy</span>
+                <Crown className="h-6 w-6 text-accent" />
+              </div>
+              <div className="my-auto grid place-items-center">
+                <motion.div
+                  animate={reduce ? undefined : { y: [0, -10, 0], rotate: [0, -4, 0] }}
+                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                  className="grid h-28 w-28 place-items-center rounded-[32px] bg-gradient-to-br from-accent via-[hsl(38_92%_65%)] to-[hsl(25_95%_55%)] shadow-[0_30px_60px_-20px_hsl(var(--accent)/0.8)]"
+                >
+                  <Crown className="h-14 w-14 text-accent-foreground drop-shadow" />
+                </motion.div>
+              </div>
+              <div className="space-y-1">
+                <p className="font-display text-3xl font-black">{price}<span className="text-base font-semibold text-muted-foreground">{tx('/mês')}</span></p>
+                <p className="text-sm text-foreground/70">{tx('Plano Buddy · acesso a tudo')}</p>
+              </div>
+            </div>
           </div>
-          <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
-            {t('plans.buddyPrice', '{{price}}/mês', { price: formatPlanPrice(i18n.language) })}
-          </span>
+        </button>
+
+        <div className="space-y-4">
+          <CompareTable rows={rows} />
+          <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <button type="button" onClick={() => navigate('/pro')}
+              className="liquid-btn inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-accent to-[hsl(25_95%_55%)] px-6 font-bold text-accent-foreground transition active:scale-95">
+              <Crown className="h-5 w-5" />
+              {isBuddy ? t('plans.manageBuddy', 'Gerenciar meu plano Buddy') : t('plans.upgradeCta', 'Assinar por apenas {{price}}', { price })}
+            </button>
+            <button type="button" onClick={() => navigate('/pro')} className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+              {tx('Ver todos os benefícios')} <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-        <p className="mb-4 text-xs text-muted-foreground">
-          {t('plans.buddySubtitle', 'Estude mais rápido, com ferramentas premium e sem anúncios.')}
-        </p>
-        <ul className="mb-5 space-y-2">
-          {buddyItems.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm text-foreground">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-        <Button className="w-full" onClick={() => navigate('/buddy')}>
-{isBuddy
-            ? t('plans.manageBuddy', 'Gerenciar meu plano Buddy')
-            : t('plans.upgradeCta', 'Assinar por apenas {{price}}', {
-                price: formatPlanPrice(i18n.language),
-              })}
-        </Button>
       </div>
     </section>
   );
