@@ -105,6 +105,18 @@ export default function Buddys() {
           )}
         </motion.section>
 
+        {/* Aviso: novidades em breve */}
+        <motion.aside {...fade(0.03)} role="note" className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#C026D3]/20 via-[#8B5CF6]/15 to-primary/15 p-4 ring-1 ring-[#E879F9]/35">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#E879F9]/20 text-[#F0ABFC]"><Sparkles className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2 font-display text-base font-black">
+              {tx("Em breve: mais variantes e raridades")}
+              <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-accent">{tx("Em breve")}</span>
+            </p>
+            <p className="text-sm text-muted-foreground">{tx("Novos Buddys, variantes e raridades ainda mais difíceis podem chegar a qualquer momento. Fique ligado e continue estudando para estar pronto!")}</p>
+          </div>
+        </motion.aside>
+
         {/* Ovos por tempo */}
         <motion.section {...fade(0.05)} className="space-y-3">
           <div>
