@@ -3,13 +3,14 @@ import {
   ROUTINE_EVENT,
   loadLog,
   loadRoutine,
-  routineStreak,
+  routineStreakInfo,
   saveRoutine,
   studiedToday,
   isStudyDay,
   type RoutineSessionLog,
   type StudyRoutine,
 } from "@/lib/studyRoutine";
+import { missionXp } from "@/lib/missions";
 
 export function useStudyRoutine() {
   const [routine, setRoutine] = useState<StudyRoutine | null>(() => loadRoutine());
@@ -31,13 +32,15 @@ export function useStudyRoutine() {
   const update = useCallback((r: StudyRoutine | null) => saveRoutine(r), []);
 
   const totalMinutes = log.reduce((s, l) => s + l.minutes, 0);
-  const totalXp = log.reduce((s, l) => s + l.xp, 0);
+  const totalXp = log.reduce((s, l) => s + l.xp, 0) + missionXp();
+  const streakInfo = routineStreakInfo(routine, log);
 
   return {
     routine,
     log,
     update,
-    streak: routineStreak(routine, log),
+    streak: streakInfo.streak,
+    shieldUsedThisWeek: streakInfo.shieldUsedThisWeek,
     doneToday: studiedToday(log),
     todayIsStudyDay: isStudyDay(routine),
     totalMinutes,

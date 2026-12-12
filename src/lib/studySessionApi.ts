@@ -12,6 +12,9 @@ export interface SessionEvaluation {
   respostaModelo: string;
   proximaPergunta: string;
   proximaDica: string;
+  /** Só vem para assinantes Pro (decidido no servidor). */
+  melhorar?: string;
+  conceitos?: string[];
 }
 
 interface BaseParams {
@@ -189,6 +192,8 @@ export async function evaluateAnswer(
       respostaModelo: String(d.respostaModelo || ""),
       proximaPergunta: String(d.proximaPergunta || ""),
       proximaDica: String(d.proximaDica || ""),
+      melhorar: d.melhorar ? String(d.melhorar).slice(0, 600) : undefined,
+      conceitos: Array.isArray(d.conceitos) ? d.conceitos.slice(0, 3).map((c: unknown) => String(c).slice(0, 60)) : undefined,
     };
   };
   if (data && "nota" in data) return normalize(data);

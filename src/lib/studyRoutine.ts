@@ -68,18 +68,38 @@ export function appendLog(entry: RoutineSessionLog) {
  * hoje só conta se já estudou (se ainda não estudou hoje, a sequência continua viva).
  */
 export function routineStreak(routine: StudyRoutine | null, log: RoutineSessionLog[]): number {
+  return routineStreakInfo(routine, log).streak;
+}
+
+/** Semana (domingo como início) para o escudo de sequência. */
+const weekKey = (d: Date) => { const s = new Date(d); s.setHours(0, 0, 0, 0); s.setDate(s.getDate() - s.getDay()); return dayKey(s); };
+
+/**
+ * Igual à sequência acima, com um "escudo" por semana: o primeiro dia de rotina perdido
+ * em cada semana não quebra a sequência (só não soma).
+ */
+export function routineStreakInfo(routine: StudyRoutine | null, log: RoutineSessionLog[]) {
   const done = new Set(log.map((l) => l.date));
   const days = routine?.days.length ? new Set(routine.days) : new Set([0, 1, 2, 3, 4, 5, 6]);
+  // semana -> sequência no momento em que o escudo foi usado
+  const shielded = new Map<string, number>();
+  const thisWeek = weekKey(new Date());
   let streak = 0;
   const cursor = new Date();
   for (let i = 0; i < 400; i++) {
     const key = dayKey(cursor);
     const isRoutineDay = days.has(cursor.getDay());
     if (done.has(key)) streak++;
-    else if (isRoutineDay && i > 0) break;
+    else if (isRoutineDay && i > 0) {
+      const wk = weekKey(cursor);
+      if (shielded.has(wk)) break;
+      shielded.set(wk, streak);
+    }
     cursor.setDate(cursor.getDate() - 1);
   }
-  return streak;
+  // O escudo só conta como usado se depois dele vieram mais dias estudados.
+  const at = shielded.get(thisWeek);
+  return { streak, shieldUsedThisWeek: at !== undefined && streak > at };
 }
 
 export function isStudyDay(routine: StudyRoutine | null, d: Date = new Date()) {

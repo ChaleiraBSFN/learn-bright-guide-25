@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clock, Layers, Dumbbell, MessageCircle, ArrowRight, Loader2 } from "lucide-react";
+import { BookOpen, Clock, Layers, Dumbbell, MessageCircle, ArrowRight, Loader2, Download, Crown, Sparkles } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useSubscription } from "@/hooks/useSubscription";
+import { tx } from "@/i18n/tx";
 import { StudyContent } from "@/types/study";
 import { ObjectiveSection } from "./sections/ObjectiveSection";
 import { SummarySection } from "./sections/SummarySection";
@@ -61,8 +64,25 @@ export function StudyResult(props: StudyResultProps) {
   return <StudyResultView {...props} />;
 }
 
+const SIMPLER_PARTS = new Set(["resumo", "passos", "mapa", "erros", "objetivo"]);
+
 function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGenerateExercise, isGeneratingExercise, compact, boardOnly }: StudyResultProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { isBuddy } = useSubscription();
+  // PDF é benefício Pro: usa a impressão do navegador só com o material (salvar como PDF).
+  const exportPdf = () => {
+    if (!isBuddy) { navigate("/pro"); return; }
+    document.body.classList.add("lb-printing");
+    const done = () => { document.body.classList.remove("lb-printing"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  };
+  const askSimpler = (label: string) => {
+    window.dispatchEvent(new CustomEvent("lb-study-ask", {
+      detail: tx("Explique a parte \"{parte}\" de {tema} de um jeito bem mais simples, com um exemplo do dia a dia.").replace("{parte}", label).replace("{tema}", tema),
+    }));
+  };
   const summaryImage = aiImages?.find(img => img.label === "summary");
   const stepImages = aiImages?.filter(img => img.label?.startsWith("step-"));
   const mindmapImages = aiImages?.filter(img => img.label?.startsWith("mindmap"));
@@ -134,7 +154,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
   const goTo = (id: string) => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <div ref={rootRef} className="lb-gen space-y-6 px-1 md:space-y-8 md:px-0">
+    <div ref={rootRef} className="lb-gen lb-print-area space-y-6 px-1 md:space-y-8 md:px-0">
       {!compact && (
         <>
           <header className="tint-card space-y-4 p-6 sm:p-8" style={{ ["--tint" as string]: "217 91% 60%" }}>
@@ -143,6 +163,10 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
               <span className="lb-grad-text">{tema}</span>
             </h2>
             <div className="flex flex-wrap gap-2 text-sm">
+              <button type="button" onClick={exportPdf}
+                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 font-bold text-accent-foreground transition active:scale-95 print:hidden">
+                <Download className="h-3.5 w-3.5" />{tx("Baixar PDF")}{!isBuddy && <Crown className="h-3.5 w-3.5" aria-label="Pro" />}
+              </button>
               {nivel && <span className="rounded-full bg-background/60 px-3 py-1 font-medium ring-1 ring-foreground/10">{t(`levels.${nivel}`, nivel)}</span>}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1 font-medium ring-1 ring-foreground/10"><Clock className="h-3.5 w-3.5" />~{minutes} min</span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1 font-medium ring-1 ring-foreground/10"><Layers className="h-3.5 w-3.5" />{navParts.length} {t("result.parts", "partes")}</span>
@@ -172,7 +196,15 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
           </section>
         )}
         {parts.map((p) => (
-          <section key={p.id} id={`sec-${p.id}`} className="scroll-mt-40">{p.node}</section>
+          <section key={p.id} id={`sec-${p.id}`} className="group/sec relative scroll-mt-40">
+            {p.node}
+            {!compact && SIMPLER_PARTS.has(p.id) && (
+              <button type="button" onClick={() => askSimpler(p.label)}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/10 transition hover:text-foreground active:scale-95 print:hidden">
+                <Sparkles className="h-3.5 w-3.5 text-secondary" />{tx("Explicar mais simples")}
+              </button>
+            )}
+          </section>
         ))}
       </div>
 

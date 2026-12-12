@@ -39,6 +39,19 @@ export function StudyChat({ tema, contexto }: StudyChatProps) {
     if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, loading]);
 
+  // Botões "Explicar mais simples" do resultado mandam a pergunta para cá.
+  const sendRef = useRef<(text: string) => void>(() => {});
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      const text = (e as CustomEvent<string>).detail;
+      if (typeof text !== "string" || !text.trim()) return;
+      document.getElementById("study-chat")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      sendRef.current(text.slice(0, 500));
+    };
+    window.addEventListener("lb-study-ask", onAsk);
+    return () => window.removeEventListener("lb-study-ask", onAsk);
+  }, []);
+
   const send = async (text: string) => {
     const clean = text.trim();
     if (!clean || loading) return;
@@ -71,6 +84,7 @@ export function StudyChat({ tema, contexto }: StudyChatProps) {
       setLoading(false);
     }
   };
+  sendRef.current = (text: string) => { void send(text); };
 
   return (
     <section className="liquid-glass mt-6 p-4 md:p-6">

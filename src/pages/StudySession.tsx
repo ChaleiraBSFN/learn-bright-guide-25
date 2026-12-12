@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft, CheckCircle2, ChevronDown, Flame, Lightbulb, Loader2, Pause, Play, Plus, RotateCcw,
   Send, Settings2, SkipForward, Sparkles, Trophy, XCircle, Zap,
+  Crown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +17,9 @@ import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { appendLog, dayKey } from "@/lib/studyRoutine";
 import { evaluateAnswer, fetchQuestion, prefetchFirstQuestion, warmQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
 import { tx } from "@/i18n/tx";
+import { trackMission } from "@/lib/missions";
+
+const EXAM_TOTAL = 10;
 
 type Phase = "ready" | "running" | "paused" | "finished";
 
@@ -38,13 +42,15 @@ const fmt = (s: number) => {
 const StudySession = () => {
   const navigate = useNavigate();
   const [params, setSearchParams] = useSearchParams();
+  // Modo prova: 10 perguntas seguidas, sem espera, nota no fim.
+  const [examMode] = useState(() => params.get("prova") === "1");
   const { i18n } = useTranslation();
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
   const { routine, streak } = useStudyRoutine();
 
   const topic = params.get("tema") || routine?.topic || "";
-  const totalMinutes = Number(params.get("min")) || routine?.minutes || 25;
+  const totalMinutes = examMode ? 15 : Number(params.get("min")) || routine?.minutes || 25;
   const level = routine?.level || "medio";
   const questionEvery = routine?.questionEvery || 5;
 
@@ -197,6 +203,7 @@ const StudySession = () => {
     savedRef.current = true;
     const minutes = Math.max(1, Math.round(elapsedBeforeRef.current / 60));
     appendLog({ date: dayKey(), topic, minutes, questions: answeredCount, correct: correctCount, xp: xp + minutes });
+    trackMission("session");
   }, [phase, topic, answeredCount, correctCount, xp]);
 
   const addTime = (min: number) => {
@@ -226,10 +233,12 @@ const StudySession = () => {
     const idx = items.length - 1;
     // A resposta fica registrada na hora; a correção chega em segundo plano.
     setItems((list) => list.map((q, i) => (i === idx ? { ...q, resposta } : q)));
+    trackMission("answer");
     setAnswer("");
     const interval = questionEvery * 60;
     const checkpoint = Math.ceil((elapsed + 1) / interval) * interval;
-    setNextAt(checkpoint < durationSec ? checkpoint : elapsed + 20);
+    setNextAt(examMode ? elapsed : checkpoint < durationSec ? checkpoint : elapsed + 20);
+    if (examMode && idx + 1 >= EXAM_TOTAL) finish();
     // A próxima pergunta (já aquecida quando esta apareceu) fica pronta em paralelo.
     fetchQuestion({ ...baseParams(), numero: items.length + 1, anteriores: items.map((q) => q.pergunta).slice(-12) })
       .catch(() => null)
@@ -265,6 +274,9 @@ const StudySession = () => {
   const progress = durationSec ? elapsed / durationSec : 0;
   const nextIn = nextAt != null ? Math.max(0, nextAt - elapsed) : null;
   const accuracy = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
+  const graded = items.filter((q) => q.avaliacao);
+  const gradedCount = graded.length;
+  const examScore = gradedCount ? graded.reduce((s, q) => s + (q.avaliacao?.nota ?? 0), 0) / gradedCount : 0;
 
   const sublabel = useMemo(() => {
     if (phase === "paused") return "pausado";
@@ -394,7 +406,7 @@ const StudySession = () => {
                   className="liquid-glass relative space-y-4 p-5 sm:p-7"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">Pergunta {items.length}</span>
+                    <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">{tx("Pergunta")} {items.length}{examMode ? `/${EXAM_TOTAL}` : ""}</span>
                     {current.dica && !current.resposta && (
                       <button
                         type="button"
@@ -469,7 +481,16 @@ const StudySession = () => {
               className="liquid-glass space-y-5 p-6 text-center sm:p-8"
             >
               <Trophy className="mx-auto h-12 w-12 text-accent" />
-              <h2 className="font-display text-3xl font-bold">{tx("Sessão concluída! 🎉")}</h2>
+              <h2 className="font-display text-3xl font-bold">{tx(examMode ? "Prova concluída! 📝" : "Sessão concluída! 🎉")}</h2>
+              {examMode && (
+                <div className="tint-card mx-auto max-w-xs p-5" style={{ ["--tint" as string]: examScore >= 7 ? "var(--secondary)" : "38 92% 50%" }}>
+                  <p className="text-sm font-semibold text-muted-foreground">{tx("Sua nota")}</p>
+                  <p className="font-display text-5xl font-black tabular-nums">{examScore.toFixed(1)}<span className="text-2xl text-muted-foreground">/10</span></p>
+                  {gradedCount < items.filter((q) => q.resposta).length && (
+                    <p className="mt-1 text-xs text-muted-foreground">{tx("Ainda corrigindo algumas respostas…")}</p>
+                  )}
+                </div>
+              )}
               <div className="grid grid-cols-3 gap-3">
                 <Stat icon={<Zap className="h-4 w-4 text-accent" />} value={xp} label="XP ganho" />
                 <Stat icon={<CheckCircle2 className="h-4 w-4 text-secondary" />} value={`${accuracy}%`} label="acertos" />
@@ -568,6 +589,17 @@ const Feedback = ({ qa }: { qa: QA }) => {
           </summary>
           <p className="border-t border-secondary/20 px-4 pb-4 pt-3 text-[15px] leading-relaxed text-foreground/90">{ev.respostaModelo}</p>
         </details>
+      )}
+      {(ev.melhorar || (ev.conceitos && ev.conceitos.length > 0)) && (
+        <div className="tint-card space-y-2 p-4 text-sm" style={{ ["--tint" as string]: "38 92% 50%" }}>
+          <p className="inline-flex items-center gap-1.5 font-bold"><Crown className="h-4 w-4 text-accent" />{tx("Correção detalhada Pro")}</p>
+          {ev.melhorar && <p className="leading-relaxed"><strong>{tx("Para chegar no 10:")}</strong> {ev.melhorar}</p>}
+          {ev.conceitos && ev.conceitos.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {ev.conceitos.map((c) => <span key={c} className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">{c}</span>)}
+            </div>
+          )}
+        </div>
       )}
       <div className="flex gap-2 rounded-xl border border-primary/20 bg-primary/10 px-4 py-2.5 text-sm">
         <span className="shrink-0 font-bold text-primary">{tx("Sua resposta:")}</span>

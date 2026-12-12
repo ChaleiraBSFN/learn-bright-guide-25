@@ -832,3 +832,13 @@ html[data-expanded="true"] .lb-expand-container {
 .lb-gen .section-card::before { display: none; }
 .lb-expand-container .chalkboard,
 .lb-gen .chalkboard { border-radius: 1.5rem; }
+
+/* Exportar estudo em PDF (Pro): imprime só o material, com as cores do site. */
+@media print {
+  body.lb-printing * { visibility: hidden; }
+  body.lb-printing .lb-print-area, body.lb-printing .lb-print-area * { visibility: visible; }
+  body.lb-printing .lb-print-area { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  body.lb-printing .lb-print-area nav, body.lb-printing .lb-print-area .print\:hidden { display: none !important; }
+  body.lb-printing { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: hsl(var(--background)); }
+  body.lb-printing .lb-print-area section { break-inside: avoid-page; }
+}

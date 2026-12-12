@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft, ArrowUpRight, BadgeCheck, CalendarDays, Check, Crown, Download, Gauge, Gift, Layers,
-  Library, ListChecks, Minus, Network, Palette, ShieldOff, Sparkles, Timer, Trophy, Zap, type LucideIcon,
+  Library, ListChecks, Minus, Network, Palette, ShieldOff, Sparkles, Timer, Trophy, Zap, Swords, Brain, FileDown, type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
@@ -33,6 +33,11 @@ const FEATURES: Feature[] = [
   { icon: Download, title: "Download dos materiais", desc: "Baixe com as respostas para estudar offline.", tint: "from-accent/30 to-transparent" },
   { icon: Gift, title: "30 créditos extras por mês", desc: "Mais gerações todo mês, além dos créditos diários.", tint: "from-accent/30 to-transparent" },
   { icon: Trophy, title: "Desafios exclusivos", desc: "Etapas extras na trilha de progresso só para Pro.", span: "lg:col-span-2", tint: "from-[hsl(262_83%_58%/0.32)] to-transparent" },
+  { icon: Sparkles, title: "Correção detalhada", desc: "Na rotina, cada resposta vem com o passo a passo para chegar no 10 e os conceitos-chave.", span: "sm:col-span-2", tint: "from-accent/30 to-transparent" },
+  { icon: Timer, title: "Rotina sem limite", desc: "Sessões de 60 e 90 minutos e perguntas a cada 1 ou 2 minutos.", tint: "from-primary/30 to-transparent" },
+  { icon: Swords, title: "Seu desafio", desc: "Desafio relâmpago extra com o tema que você escolher.", tint: "from-[hsl(347_77%_55%/0.3)] to-transparent" },
+  { icon: Brain, title: "Revisão inteligente", desc: "Todos os temas que estão na hora de revisar, e revisão de todos de uma vez.", tint: "from-[hsl(262_83%_58%/0.32)] to-transparent" },
+  { icon: FileDown, title: "Estudo em PDF", desc: "Salve qualquer estudo gerado como PDF bonito para imprimir.", tint: "from-secondary/30 to-transparent" },
   { icon: Palette, title: "Personalização", desc: "Tema e layout do seu jeito.", span: "lg:col-span-2", tint: "from-secondary/30 to-transparent" },
 ];
 
@@ -46,6 +51,12 @@ const COMPARE: Array<{ label: string; free: boolean | string; pro: boolean | str
   { label: "Revisão de 7 dias e biblioteca", free: false, pro: true },
   { label: "Download dos materiais", free: false, pro: true },
   { label: "Desafios exclusivos na trilha", free: false, pro: true },
+  { label: "Correção detalhada na rotina", free: false, pro: true },
+  { label: "Sessões de 60/90 min e pergunta a cada 1–2 min", free: false, pro: true },
+  { label: "Desafio relâmpago com tema livre", free: false, pro: true },
+  { label: "Temas na revisão inteligente", free: "Até 2", pro: "Todos" },
+  { label: "Estudo em PDF", free: false, pro: true },
+  { label: "Missões diárias, modo prova e escudo de sequência", free: true, pro: true },
 ];
 
 const FAQ = [

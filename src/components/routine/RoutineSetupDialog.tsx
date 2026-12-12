@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarCheck, Clock, Rocket, Target } from "lucide-react";
+import { CalendarCheck, Clock, Crown, Rocket, Target } from "lucide-react";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,8 +10,11 @@ import { WEEKDAY_SHORT, weekdayShort, saveRoutine, type StudyRoutine } from "@/l
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { tx } from "@/i18n/tx";
 
+// 60/90 min e perguntas a cada 1–2 min são benefícios Pro.
 const DURATIONS = [15, 25, 45, 60, 90];
-const INTERVALS = [3, 5, 10];
+const PRO_DURATIONS = [60, 90];
+const INTERVALS = [1, 2, 3, 5, 10];
+const PRO_INTERVALS = [1, 2];
 const LEVELS: Array<{ value: StudyRoutine["level"]; label: string }> = [
   { value: "fundamental", label: "Fundamental" },
   { value: "medio", label: "Médio" },
@@ -25,6 +29,7 @@ interface Props {
 
 export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
   const navigate = useNavigate();
+  const { isBuddy } = useSubscription();
   const { routine } = useStudyRoutine();
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [minutes, setMinutes] = useState(25);
@@ -36,13 +41,16 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
     if (!open) return;
     if (routine) {
       setDays(routine.days);
-      setMinutes(routine.minutes);
+      setMinutes(!isBuddy && PRO_DURATIONS.includes(routine.minutes) ? 45 : routine.minutes);
       setTopic(routine.topic);
       setLevel(routine.level);
-      setQuestionEvery(routine.questionEvery);
+      setQuestionEvery(!isBuddy && PRO_INTERVALS.includes(routine.questionEvery) ? 3 : routine.questionEvery);
     }
     if (presetTopic) setTopic(presetTopic);
-  }, [open, routine, presetTopic]);
+  }, [open, routine, presetTopic, isBuddy]);
+
+  const proChip = (locked: boolean, active: boolean) => (locked ? `${chip(false)} opacity-70` : chip(active));
+  const goPro = () => { onOpenChange(false); navigate("/pro"); };
 
   const toggleDay = (d: number) =>
     setDays((curr) => (curr.includes(d) ? curr.filter((x) => x !== d) : [...curr, d].sort()));
@@ -120,8 +128,10 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
             </legend>
             <div className="flex flex-wrap gap-2">
               {DURATIONS.map((m) => (
-                <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={chip(minutes === m)}>
-                  {m} min
+                <button key={m} type="button" aria-pressed={minutes === m}
+                  onClick={() => (!isBuddy && PRO_DURATIONS.includes(m) ? goPro() : setMinutes(m))}
+                  className={`${proChip(!isBuddy && PRO_DURATIONS.includes(m), minutes === m)} inline-flex items-center gap-1`}>
+                  {m} min{PRO_DURATIONS.includes(m) && <Crown className="h-3.5 w-3.5 text-accent" aria-label="Pro" />}
                 </button>
               ))}
             </div>
@@ -133,7 +143,7 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
               <div className="flex flex-wrap gap-2">
                 {LEVELS.map((l) => (
                   <button key={l.value} type="button" aria-pressed={level === l.value} onClick={() => setLevel(l.value)} className={chip(level === l.value)}>
-                    {l.label}
+                    {tx(l.label)}
                   </button>
                 ))}
               </div>
@@ -142,8 +152,10 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
               <legend className="mb-2 text-sm font-medium">{tx("Pergunta a cada")}</legend>
               <div className="flex flex-wrap gap-2">
                 {INTERVALS.map((m) => (
-                  <button key={m} type="button" aria-pressed={questionEvery === m} onClick={() => setQuestionEvery(m)} className={chip(questionEvery === m)}>
-                    {m} min
+                  <button key={m} type="button" aria-pressed={questionEvery === m}
+                    onClick={() => (!isBuddy && PRO_INTERVALS.includes(m) ? goPro() : setQuestionEvery(m))}
+                    className={`${proChip(!isBuddy && PRO_INTERVALS.includes(m), questionEvery === m)} inline-flex items-center gap-1`}>
+                    {m} min{PRO_INTERVALS.includes(m) && <Crown className="h-3.5 w-3.5 text-accent" aria-label="Pro" />}
                   </button>
                 ))}
               </div>
@@ -151,8 +163,7 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
           </div>
 
           <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-foreground">
-            {tx("Cerca de")} <strong>{totalQuestions} perguntas</strong> por sessão, em{" "}
-            <strong>{days.length} {days.length === 1 ? "dia" : "dias"}</strong> {tx("por semana.")}
+            {tx("Cerca de {n} perguntas por sessão, em {d} dias por semana.").replace("{n}", String(totalQuestions)).replace("{d}", String(days.length))}
           </p>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

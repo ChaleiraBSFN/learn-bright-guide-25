@@ -1,3 +1,4 @@
+import { trackMission } from "@/lib/missions";
 import { memo, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -309,6 +310,7 @@ const ChatBuddy = () => {
   const send = (override?: string) => {
     const text = (override ?? input).trim();
     if ((!text && pendingImages.length === 0) || loading) return;
+    trackMission("chat");
     const userMsg: ChatMessage = {
       role: "user",
       text,

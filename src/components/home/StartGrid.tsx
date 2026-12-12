@@ -1,7 +1,13 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSubscription } from "@/hooks/useSubscription";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Crown, Dumbbell, MessagesSquare, Timer, Zap, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, Crown, Dumbbell, MessagesSquare, Share2, Swords, Timer, Zap, type LucideIcon } from "lucide-react";
+import { shareSite } from "@/lib/share";
 import { tx } from "@/i18n/tx";
 
 const CHALLENGES = [
@@ -27,6 +33,7 @@ interface Tile {
   onClick: () => void;
   featured?: boolean;
   badge?: string;
+  wide?: boolean;
 }
 
 interface Props {
@@ -38,6 +45,16 @@ export function StartGrid({ onPractice }: Props) {
   const reduce = useReducedMotion();
   const { settings } = useSiteSettings();
   const challenge = dailyChallengeTopic(settings.home.challengeTopics);
+  const { isBuddy } = useSubscription();
+  const [ask, setAsk] = useState<null | "exam" | "custom">(null);
+  const [topic, setTopic] = useState("");
+  const startAsked = () => {
+    const t = topic.trim();
+    if (t.length < 2) return;
+    const q = encodeURIComponent(t);
+    setAsk(null);
+    navigate(ask === "exam" ? `/rotina?tema=${q}&prova=1&start=1` : `/rotina?tema=${q}&min=5&start=1`);
+  };
 
   const tiles: Tile[] = [
     {
@@ -83,13 +100,42 @@ export function StartGrid({ onPractice }: Props) {
       gradient: "from-buddy/30 to-buddy/5",
       onClick: () => navigate("/pro"),
     },
+    {
+      key: "exam",
+      title: "Modo prova",
+      desc: "10 perguntas seguidas, sem espera, e nota no fim.",
+      icon: ClipboardCheck,
+      gradient: "from-[hsl(199_89%_48%/0.35)] to-[hsl(199_89%_48%/0.05)]",
+      onClick: () => { setTopic(""); setAsk("exam"); },
+      badge: "Novo",
+      wide: true,
+    },
+    {
+      key: "custom",
+      title: "Seu desafio",
+      desc: isBuddy ? "Escolha o tema de um desafio extra de 5 minutos." : "Desafio extra com o tema que você quiser. Exclusivo Pro.",
+      icon: Swords,
+      gradient: "from-accent/35 via-buddy/15 to-transparent",
+      onClick: () => (isBuddy ? (setTopic(""), setAsk("custom")) : navigate("/pro")),
+      badge: "Pro",
+      wide: true,
+    },
+    {
+      key: "invite",
+      title: "Convide seus amigos",
+      desc: "Estudar junto rende mais. Mande o Learn Buddy no WhatsApp.",
+      icon: Share2,
+      gradient: "from-[hsl(142_71%_45%/0.32)] to-[hsl(142_71%_45%/0.04)]",
+      onClick: () => { void shareSite(); },
+      wide: true,
+    },
   ];
 
   return (
     <section aria-label={tx("Comece por aqui")} className="grid grid-cols-2 gap-3 text-left sm:grid-cols-4">
       {tiles.filter((tile) => {
           const f = settings.features;
-          if (tile.key === "routine" || tile.key === "challenge") return f.routineEnabled;
+          if (tile.key === "routine" || tile.key === "challenge" || tile.key === "exam" || tile.key === "custom") return f.routineEnabled;
           if (tile.key === "chat") return f.chatEnabled;
           if (tile.key === "practice") return f.exercisesEnabled;
           return true;
@@ -104,7 +150,7 @@ export function StartGrid({ onPractice }: Props) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.5 + i * 0.06, ease: [0.16, 1, 0.3, 1] }}
             className={`depth-card group relative isolate flex min-h-[132px] flex-col items-start overflow-hidden p-4 text-left ${
-              tile.featured ? "col-span-2 sm:row-span-2 sm:min-h-[276px] sm:p-6" : ""
+              tile.featured ? "col-span-2 sm:row-span-2 sm:min-h-[276px] sm:p-6" : tile.wide ? "col-span-2" : ""
             }`}
           >
             <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-gradient-to-br ${tile.gradient} opacity-80 transition-opacity duration-300 group-hover:opacity-100`} />
@@ -128,6 +174,21 @@ export function StartGrid({ onPractice }: Props) {
           </motion.button>
         );
       })}
+      <Dialog open={ask !== null} onOpenChange={(o) => !o && setAsk(null)}>
+        <DialogContent className="rounded-3xl sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl font-black">{tx(ask === "exam" ? "Modo prova" : "Seu desafio")}</DialogTitle>
+            <DialogDescription>{tx(ask === "exam" ? "Sobre qual tema vai ser a prova?" : "Sobre qual tema vai ser o seu desafio?")}</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(e) => { e.preventDefault(); startAsked(); }} className="space-y-3">
+            <Input autoFocus value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120}
+              placeholder={tx("Ex.: Revolução Francesa, funções do 1º grau…")} className="h-12 rounded-xl text-base" />
+            <Button type="submit" variant="hero" disabled={topic.trim().length < 2} className="h-12 w-full rounded-full text-base">
+              {tx(ask === "exam" ? "Começar prova" : "Começar desafio")}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

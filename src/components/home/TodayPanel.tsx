@@ -1,8 +1,9 @@
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { CalendarCheck, Flame, Play, Settings2, Star, Zap } from "lucide-react";
+import { CalendarCheck, Check, Flame, Gift, Play, Settings2, Shield, Star, Target, Zap } from "lucide-react";
+import { MISSIONS_EVENT, claimMission, todaysMissions, type MissionState } from "@/lib/missions";
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { useStudyStats } from "@/hooks/useStudyStats";
 import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
@@ -29,7 +30,7 @@ export function levelFromXp(xp: number) {
 export function TodayPanel({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const { routine, log, streak, doneToday, todayIsStudyDay, totalXp } = useStudyRoutine();
+  const { routine, log, streak, doneToday, todayIsStudyDay, totalXp, shieldUsedThisWeek } = useStudyRoutine();
   const { stats, isSignedIn } = useStudyStats();
   const [setupOpen, setSetupOpen] = useState(false);
 
@@ -77,9 +78,8 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
   return (
     <section
       aria-label={tx("Seu progresso de hoje")}
-      className="liquid-glass relative overflow-hidden p-4 text-left sm:p-5"
+      className="tint-card relative p-4 text-left sm:p-5"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
 
       <div className={`relative grid gap-4 ${compact ? "" : "md:grid-cols-[auto_1fr]"}`}>
         {/* Meta do dia */}
@@ -103,7 +103,13 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
             <div className="mt-1 flex items-center gap-3 text-sm">
               <span className="inline-flex items-center gap-1 font-bold text-accent" title={tx("Dias seguidos")}>
                 <Flame className={`h-4 w-4 ${bestStreak > 0 ? "animate-[pulse-glow_2.4s_ease-in-out_infinite]" : "opacity-50"}`} />
-                {bestStreak} {bestStreak === 1 ? "dia" : "dias"}
+                {tx(bestStreak === 1 ? "{n} dia" : "{n} dias").replace("{n}", String(bestStreak))}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${shieldUsedThisWeek ? "bg-foreground/10 text-muted-foreground" : "bg-secondary/15 text-secondary"}`}
+                title={tx("Escudo de sequência: uma vez por semana, um dia perdido não quebra sua sequência.")}
+              >
+                <Shield className="h-3.5 w-3.5" />{tx(shieldUsedThisWeek ? "Escudo usado" : "Escudo pronto")}
               </span>
               <span className="inline-flex items-center gap-1 font-bold text-primary" title={tx("Nível")}>
                 <Star className="h-4 w-4" /> Nv {level}
@@ -178,7 +184,52 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
+      {!compact && <MissionsStrip />}
+
       <RoutineSetupDialog open={setupOpen} onOpenChange={setSetupOpen} />
     </section>
+  );
+}
+
+/** Missões do dia: progresso de cada uma e resgate de XP. */
+function MissionsStrip() {
+  const [missions, setMissions] = useState<MissionState[]>(() => todaysMissions());
+  const [justClaimed, setJustClaimed] = useState<string | null>(null);
+  useEffect(() => {
+    const sync = () => setMissions(todaysMissions());
+    window.addEventListener(MISSIONS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener(MISSIONS_EVENT, sync); window.removeEventListener("storage", sync); };
+  }, []);
+  const doneCount = missions.filter((m) => m.claimed).length;
+  return (
+    <div className="relative mt-4 border-t border-foreground/10 pt-4">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <p className="inline-flex items-center gap-1.5 text-sm font-bold"><Target className="h-4 w-4 text-primary" />{tx("Missões de hoje")}</p>
+        <span className="text-xs font-semibold tabular-nums text-muted-foreground">{doneCount}/{missions.length}</span>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-3">
+        {missions.map((m) => (
+          <li key={m.id} className={`rounded-2xl p-3 ring-1 transition-colors ${m.claimed ? "bg-secondary/10 ring-secondary/30" : "bg-background/50 ring-foreground/10"}`}>
+            <p className="text-sm font-semibold leading-snug">{tx(m.title)}</p>
+            <div className="mt-2 flex items-center gap-2">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/10">
+                <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-[width] duration-500" style={{ width: `${(m.progress / m.goal) * 100}%` }} />
+              </div>
+              <span className="text-[11px] font-bold tabular-nums text-muted-foreground">{m.progress}/{m.goal}</span>
+            </div>
+            {m.claimed ? (
+              <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-secondary"><Check className="h-3.5 w-3.5" />{justClaimed === m.id ? `+${m.xp} XP!` : tx("Concluída")}</p>
+            ) : (
+              <button type="button" disabled={!m.done}
+                onClick={() => { if (claimMission(m.id)) setJustClaimed(m.id); }}
+                className="mt-2 inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground transition active:scale-95 disabled:bg-foreground/10 disabled:text-muted-foreground">
+                <Gift className="h-3.5 w-3.5" />{m.done ? tx("Resgatar +{xp} XP").replace("{xp}", String(m.xp)) : `+${m.xp} XP`}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

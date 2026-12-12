@@ -52,7 +52,8 @@ const toAnonUuid = async (input: string): Promise<string> => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 };
 
-async function allowed(req: Request): Promise<boolean> {
+/** Limite de uso + plano: Pro é decidido aqui, no servidor, pela função is_buddy do banco. */
+async function allowed(req: Request): Promise<{ ok: boolean; pro: boolean }> {
   try {
     const url = Deno.env.get("SUPABASE_URL") ?? "";
     let userId: string | null = null;
@@ -68,16 +69,22 @@ async function allowed(req: Request): Promise<boolean> {
     const { data: ok } = await svc.rpc("check_rate_limit", {
       _user_id: id, _endpoint: "study-session", _max_requests: userId ? 60 : 20, _window_minutes: 1,
     });
-    return ok !== false;
+    let pro = false;
+    if (userId) {
+      const { data: isBuddy } = await svc.rpc("is_buddy", { _user_id: userId });
+      pro = isBuddy === true;
+    }
+    return { ok: ok !== false, pro };
   } catch (e) {
     console.error("[study-session] rate-limit error", e);
-    return true; // falha do limitador não derruba o estudo
+    return { ok: true, pro: false }; // falha do limitador não derruba o estudo
   }
 }
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  if (!(await allowed(req))) return json({ error: "Muitas perguntas ao mesmo tempo. Tente de novo em instantes." }, 429);
+  const gate = await allowed(req);
+  if (!gate.ok) return json({ error: "Muitas perguntas ao mesmo tempo. Tente de novo em instantes." }, 429);
 
   try {
     const parsed = requestSchema.safeParse(await req.json());
@@ -120,7 +127,9 @@ Responda em ${lang}, SOMENTE com JSON no formato:
  "nota": número de 0 a 10,
  "correta": true se nota >= 7,
  "feedback": "2 a 3 frases: o que acertou, o que faltou ou errou",
- "respostaModelo": "resposta ideal em até 3 frases"${semProxima ? "" : `,
+ "respostaModelo": "resposta ideal em até 3 frases"${gate.pro ? `,
+ "melhorar": "2 passos práticos e específicos para a resposta chegar a nota 10",
+ "conceitos": ["até 3 conceitos-chave que a resposta ideal usa"]` : ""}${semProxima ? "" : `,
  "proximaPergunta": "texto da próxima pergunta",
  "proximaDica": "dica curta para a próxima pergunta"`}
 }`;
@@ -130,7 +139,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
       models: ["gemini-2.5-flash-lite", "gemini-2.5-flash"],
       keys,
       prompt,
-      maxTokens: action === "question" ? 300 : semProxima ? 450 : 800,
+      maxTokens: action === "question" ? 300 : (semProxima ? 450 : 800) + (gate.pro ? 250 : 0),
       temperature: action === "question" ? 0.9 : 0.4,
       jsonMode: true,
       timeoutMs: 14_000,
@@ -160,6 +169,10 @@ Responda em ${lang}, SOMENTE com JSON no formato:
       respostaModelo: String(data.respostaModelo || ""),
       proximaPergunta: String(data.proximaPergunta || ""),
       proximaDica: String(data.proximaDica || ""),
+      ...(gate.pro ? {
+        melhorar: String(data.melhorar || "").slice(0, 600),
+        conceitos: Array.isArray(data.conceitos) ? data.conceitos.slice(0, 3).map((c: unknown) => String(c).slice(0, 60)) : [],
+      } : {}),
     });
   } catch (error) {
     console.error("[study-session] error:", error);

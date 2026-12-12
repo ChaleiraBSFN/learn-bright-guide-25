@@ -1,3 +1,4 @@
+import { trackMission } from "@/lib/missions";
 import { lazy, Suspense, useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -405,6 +406,7 @@ const Index = () => {
         title: t('generate.success'),
         description: t('generate.successDesc'),
       });
+      trackMission("study");
       // Trigger achievement
       checkAndUnlock('generate_study');
 
@@ -532,6 +534,7 @@ const Index = () => {
         title: t('generate.exercisesSuccess'),
         description: t('generate.exercisesSuccessDesc'),
       });
+      trackMission("exercise");
       // Trigger achievement
       checkAndUnlock('generate_quiz');
       
