@@ -14,7 +14,7 @@ import { TimerRing } from "@/components/routine/TimerRing";
 import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { appendLog, dayKey } from "@/lib/studyRoutine";
-import { evaluateAnswer, fetchQuestion, prefetchFirstQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
+import { evaluateAnswer, fetchQuestion, prefetchFirstQuestion, warmQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
 
 type Phase = "ready" | "running" | "paused" | "finished";
 
@@ -137,6 +137,14 @@ const StudySession = () => {
     if (phase === "ready" && topic) prefetchFirstQuestion({ tema: topic, nivel: level, idioma: i18n.language, anteriores: [], numero: 1 });
   }, [phase, topic, level, i18n.language]);
 
+  // Assim que uma pergunta aparece, a seguinte já começa a ser gerada.
+  useEffect(() => {
+    const last = items[items.length - 1];
+    if (phase !== "running" || !topic || !last || last.avaliacao) return;
+    warmQuestion({ tema: topic, nivel: level, idioma: i18n.language, numero: items.length + 1, anteriores: items.map((q) => q.pergunta).slice(-12) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length, phase]);
+
   const loadFirstQuestion = async () => {
     setLoadingQ(true);
     try {
@@ -219,7 +227,7 @@ const StudySession = () => {
     const nextJob = fetchQuestion({
       ...baseParams(),
       numero: items.length + 1,
-      anteriores: [...items.map((q) => q.pergunta)].slice(-12),
+      anteriores: items.map((q) => q.pergunta).slice(-12),
     }).catch(() => null);
     try {
       const ev = await evaluateAnswer(

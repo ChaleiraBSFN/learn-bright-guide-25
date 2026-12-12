@@ -80,27 +80,86 @@ async function callSession(body: Record<string, unknown>): Promise<any | null> {
 const avoidList = (anteriores: string[]) =>
   anteriores.length ? ` Não repita estas perguntas: ${anteriores.join(" | ")}.` : "";
 
-// Primeira pergunta pré-carregada enquanto o aluno ainda está na tela "Pronto para focar?".
-const prefetched = new Map<string, Promise<SessionQuestion>>();
-const firstKey = (p: Pick<BaseParams, "tema" | "nivel" | "idioma">) => `||`;
+// ===== Perguntas em até ~2,5 s =====
+// 1) A pergunta seguinte já começa a ser gerada assim que a atual aparece (warmQuestion).
+// 2) Se a IA não responder dentro do orçamento, sai na hora uma pergunta aberta sobre o tema
+//    (a correção continua sendo feita pela IA), e a resposta da IA que chegar depois
+//    fica guardada para ser a próxima pergunta.
+const QUESTION_BUDGET_MS = 2500;
+const firstKey = (p: Pick<BaseParams, "tema" | "nivel" | "idioma">) => `${p.tema.trim().toLowerCase()}|${p.nivel}|${p.idioma}`;
+const pending = new Map<string, Promise<SessionQuestion>>();
+const spares = new Map<string, SessionQuestion[]>();
+
+export function warmQuestion(p: BaseParams) {
+  if (!p.tema) return;
+  const k = `${firstKey(p)}#${p.numero}`;
+  if (pending.has(k)) return;
+  const job = generateQuestion(p);
+  job.catch(() => pending.delete(k));
+  pending.set(k, job);
+}
 
 export function prefetchFirstQuestion(p: BaseParams) {
+  warmQuestion({ ...p, numero: 1, anteriores: [] });
+}
+
+const TEMPLATES: Record<string, Array<[string, string]>> = {
+  pt: [
+    ["Explique com suas palavras o que é {t}, como se fosse para um colega.", "Comece pela ideia principal, depois dê um detalhe."],
+    ["Dê um exemplo do dia a dia em que {t} aparece e explique por quê.", "Pense em algo que você já viu ou viveu."],
+    ["Qual é a ideia mais importante de {t}? Justifique em poucas frases.", "Se tivesse que resumir em uma frase, qual seria?"],
+    ["Que erro alguém iniciante costuma cometer sobre {t}? Como evitá-lo?", "Pense no que confunde mais nesse assunto."],
+    ["Como {t} se relaciona com outro assunto que você já estudou?", "Procure uma causa, consequência ou semelhança."],
+    ["Por que {t} é importante? Dê pelo menos um motivo concreto.", "Pense em onde isso é usado na prática."],
+    ["Descreva as etapas ou partes principais de {t}.", "Liste na ordem em que acontecem."],
+    ["Se você tivesse que ensinar {t} em 1 minuto, o que diria?", "Use uma comparação simples."],
+  ],
+  en: [
+    ["Explain in your own words what {t} is, as if to a classmate.", "Start with the main idea, then add one detail."],
+    ["Give an everyday example where {t} shows up and explain why.", "Think of something you have seen or done."],
+    ["What is the most important idea about {t}? Justify briefly.", "If you had one sentence, what would it be?"],
+    ["What mistake do beginners make about {t}? How to avoid it?", "Think about what is most confusing."],
+    ["Why does {t} matter? Give at least one concrete reason.", "Think about where it is used in practice."],
+    ["Describe the main steps or parts of {t}.", "List them in order."],
+  ],
+  es: [
+    ["Explica con tus palabras qué es {t}, como si fuera para un compañero.", "Empieza por la idea principal y añade un detalle."],
+    ["Da un ejemplo cotidiano donde aparezca {t} y explica por qué.", "Piensa en algo que hayas visto o vivido."],
+    ["¿Cuál es la idea más importante de {t}? Justifica brevemente.", "Si tuvieras una sola frase, ¿cuál sería?"],
+    ["¿Qué error suelen cometer los principiantes sobre {t}?", "Piensa en lo que más confunde."],
+    ["¿Por qué es importante {t}? Da al menos una razón concreta.", "Piensa dónde se usa en la práctica."],
+    ["Describe las etapas o partes principales de {t}.", "Enuméralas en orden."],
+  ],
+};
+
+function templateQuestion(p: BaseParams): SessionQuestion {
+  const lang = p.idioma?.startsWith("en") ? "en" : p.idioma?.startsWith("es") ? "es" : "pt";
+  const list = TEMPLATES[lang];
+  const fill = (s: string) => s.replace("{t}", p.tema.trim());
+  const unused = list.filter(([q]) => !p.anteriores.includes(fill(q)));
+  const pool = unused.length ? unused : list;
+  const [q, d] = pool[(p.numero - 1 + pool.length) % pool.length];
+  return { pergunta: fill(q), dica: d };
+}
+
+export async function fetchQuestion(p: BaseParams, budgetMs = QUESTION_BUDGET_MS): Promise<SessionQuestion> {
   const key = firstKey(p);
-  if (!p.tema || prefetched.has(key)) return;
-  const job = generateQuestion({ ...p, numero: 1, anteriores: [] });
-  job.catch(() => prefetched.delete(key));
-  prefetched.set(key, job);
-}
-
-export async function fetchQuestion(p: BaseParams): Promise<SessionQuestion> {
-  if (p.numero === 1) {
-    const key = firstKey(p);
-    const ready = prefetched.get(key);
-    if (ready) { prefetched.delete(key); try { return await ready; } catch { /* gera de novo */ } }
+  const spare = spares.get(key);
+  while (spare?.length) {
+    const q = spare.shift()!;
+    if (!p.anteriores.includes(q.pergunta)) return q;
   }
-  return generateQuestion(p);
+  const k = `${key}#${p.numero}`;
+  const job = pending.get(k) ?? generateQuestion(p);
+  pending.delete(k);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((r) => { timer = setTimeout(() => r(null), budgetMs); });
+  const won = await Promise.race([job.catch(() => null), timeout]);
+  clearTimeout(timer);
+  if (won) return won;
+  job.then((q) => spares.set(key, [...(spares.get(key) ?? []), q].slice(-3))).catch(() => { /* fica com o modelo */ });
+  return templateQuestion(p);
 }
-
 async function generateQuestion(p: BaseParams): Promise<SessionQuestion> {
   const data = await callSession({ action: "question", ...p });
   if (data?.pergunta) return { pergunta: data.pergunta, dica: data.dica || "" };
