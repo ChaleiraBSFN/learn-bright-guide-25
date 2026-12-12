@@ -21,6 +21,7 @@ import { UserMenu } from "@/components/UserMenu";
 import { SEO } from "@/components/SEO";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { CreditsDisplay } from "@/components/CreditsDisplay";
+import { HeaderBuddy } from "@/components/buddys/HeaderBuddy";
 import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { supabase } from "@/integrations/supabase/client";
@@ -718,8 +719,8 @@ const Index = () => {
             >
               <img src={learnBuddyLogo} alt="Learn Buddy" width="40" height="40" className="h-10 w-10 rounded-xl object-cover" loading="eager" />
               <div className="hidden sm:block">
-                <span className="font-display text-xl font-bold text-foreground block">Learn Buddy</span>
-                <p className="text-xs text-muted-foreground">{t('header.subtitle')}</p>
+                <span className="block font-display text-xl font-bold leading-tight text-foreground">Learn Buddy</span>
+                <p className="text-xs font-medium text-muted-foreground"><span className="text-primary">{t('header.subtitle')}</span></p>
               </div>
             </a>
             <div className="flex items-center gap-2">
@@ -738,6 +739,7 @@ const Index = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
+              {!showingResult && <HeaderBuddy />}
               <CreditsDisplay />
               <LanguageSelector />
               {deferredReady && (

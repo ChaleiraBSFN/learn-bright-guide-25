@@ -13,7 +13,7 @@
   },
   "header": {
     "title": "Learn Buddy",
-    "subtitle": "Ihr Lernassistent",
+    "subtitle": "Lerne mit KI. Wachse mit deinem Buddy.",
     "newStudy": "Neue Studie",
     "premiumPlan": "Premium-Plan",
     "back": "Zurück",
@@ -24,7 +24,7 @@
     "badge": "Intelligentes Lernen",
     "title": "Jedes Fach wird",
     "titleHighlight": "leicht verständlich",
-    "description": "Gib ein Thema ein und erhalte sofort eine Tafel-Erklärung, Zusammenfassung, Übungen und eine visuelle Karte, alles auf deinem Niveau. Lerne mit dem Timer, halte deine Serie und brüte unterwegs Buddys aus — allein oder mit deiner Klasse."
+    "description": "Gib ein Thema ein und bekomm alles lernfertig, auf deinem Niveau und in deinem Tempo."
   },
   "comparison": {
     "freeVersion": "Kostenlose Version",
@@ -1906,6 +1906,15 @@
     "Estude com o cronômetro da rotina, choque ovos e monte sua coleção.": "Lerne mit dem Routine-Timer, brüte Eier aus und baue deine Sammlung auf.",
     "Ovos": "Eier",
     "Benefícios": "Vorteile",
-    "Regras": "Regeln"
+    "Regras": "Regeln",
+    "Seu companheiro: {nome}": "Dein Begleiter: {nome}",
+    "Explicação na lousa": "Erklärung an der Tafel",
+    "Exercícios com correção": "Übungen mit Korrektur",
+    "Mapa visual": "Visuelle Karte",
+    "Buddys para chocar": "Buddys zum Ausbrüten",
+    "Grátis para começar · feito para estudantes": "Kostenlos starten · gemacht für Schüler",
+    "{n} dia seguido": "{n} Tag in Folge",
+    "{n} dias seguidos": "{n} Tage in Folge",
+    "Experimente:": "Probier mal:"
   }
 }

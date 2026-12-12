@@ -13,7 +13,7 @@
   },
   "header": {
     "title": "Learn Buddy",
-    "subtitle": "Ваш помощник в обучении",
+    "subtitle": "Учись с ИИ. Расти вместе со своим Buddy.",
     "newStudy": "Новое обучение",
     "premiumPlan": "Премиум план",
     "back": "Назад",
@@ -24,7 +24,7 @@
     "badge": "Умное обучение",
     "title": "Любой предмет становится",
     "titleHighlight": "понятным",
-    "description": "Введи тему и сразу получи объяснение на доске, конспект, упражнения и наглядную карту — всё под твой уровень. Учись с таймером, держи серию и выводи Buddy по пути — сам или со своим классом."
+    "description": "Введи тему и получи всё готовое для учёбы — под твой уровень и темп."
   },
   "comparison": {
     "freeVersion": "Бесплатная версия",
@@ -1910,6 +1910,15 @@
     "Estude com o cronômetro da rotina, choque ovos e monte sua coleção.": "Учись с таймером рутины, выводи яйца и собирай коллекцию.",
     "Ovos": "Яйца",
     "Benefícios": "Бонусы",
-    "Regras": "Правила"
+    "Regras": "Правила",
+    "Seu companheiro: {nome}": "Твой спутник: {nome}",
+    "Explicação na lousa": "Объяснение на доске",
+    "Exercícios com correção": "Упражнения с проверкой",
+    "Mapa visual": "Наглядная карта",
+    "Buddys para chocar": "Buddy, которых можно вывести",
+    "Grátis para começar · feito para estudantes": "Начать бесплатно · создано для учеников",
+    "{n} dia seguido": "{n} день подряд",
+    "{n} dias seguidos": "{n} дн. подряд",
+    "Experimente:": "Попробуй:"
   }
 }

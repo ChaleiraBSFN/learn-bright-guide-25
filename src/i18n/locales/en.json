@@ -13,7 +13,7 @@
   },
   "header": {
     "title": "Learn Buddy",
-    "subtitle": "Your learning assistant",
+    "subtitle": "Study with AI. Level up with your Buddy.",
     "newStudy": "New Study",
     "premiumPlan": "Premium Plan",
     "back": "Back",
@@ -24,7 +24,7 @@
     "badge": "Smart Learning",
     "title": "Any subject becomes",
     "titleHighlight": "easy to understand",
-    "description": "Type a topic and instantly get a chalkboard explanation, summary, exercises and a visual map, all at your level. Study with the timer, keep your streak and hatch Buddys along the way — on your own or with your class."
+    "description": "Type a topic and get everything ready to study, at your level and your pace."
   },
   "comparison": {
     "freeVersion": "Free Version",
@@ -1900,6 +1900,15 @@
     "Estude com o cronômetro da rotina, choque ovos e monte sua coleção.": "Study with the routine timer, hatch eggs and build your collection.",
     "Ovos": "Eggs",
     "Benefícios": "Perks",
-    "Regras": "Rules"
+    "Regras": "Rules",
+    "Seu companheiro: {nome}": "Your companion: {nome}",
+    "Explicação na lousa": "Chalkboard explanation",
+    "Exercícios com correção": "Exercises with feedback",
+    "Mapa visual": "Visual map",
+    "Buddys para chocar": "Buddys to hatch",
+    "Grátis para começar · feito para estudantes": "Free to start · made for students",
+    "{n} dia seguido": "{n} day in a row",
+    "{n} dias seguidos": "{n} days in a row",
+    "Experimente:": "Try:"
   }
 }

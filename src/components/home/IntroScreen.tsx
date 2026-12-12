@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, ArrowRight, BookOpen, PenTool, CalendarDays, History } from "lucide-react";
+import { Sparkles, ArrowRight, BookOpen, PenTool, CalendarDays, History, Presentation, Network, Egg, Flame } from "lucide-react";
+import { useStudyRoutine } from "@/hooks/useStudyRoutine";
+import { tx } from "@/i18n/tx";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { motion, AnimatePresence } from "framer-motion";
@@ -50,6 +52,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
   const { user } = useAuth();
   const { profile } = useProfile();
   const { settings: site } = useSiteSettings();
+  const { streak } = useStudyRoutine();
   const firstName = (profile?.display_name || user?.email?.split("@")[0] || "").split(" ")[0];
   const [value, setValue] = useState("");
   const [mode, setMode] = useState<IntroMode>("study");
@@ -78,6 +81,13 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
     t("home.chip3", "Equação do 2º grau"),
     t("home.chip4", "Tabela periódica"),
     t("home.chip5", "Present Perfect"),
+  ];
+  const CHIP_EMOJI = ["🌱", "⚔️", "📐", "⚗️", "🇬🇧"];
+  const perks = [
+    { icon: Presentation, label: tx("Explicação na lousa") },
+    { icon: PenTool, label: tx("Exercícios com correção") },
+    { icon: Network, label: tx("Mapa visual") },
+    { icon: Egg, label: tx("Buddys para chocar") },
   ];
 
   // Textos do painel admin só substituem a tradução quando o admin os mudou.
@@ -197,14 +207,24 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.3, ease: "easeOut" }}
       >
-        <span className="liquid-glass-soft inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium text-primary md:text-sm">
+        <span className="liquid-glass-soft inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-1.5 text-xs font-medium text-primary md:text-sm">
           <Sparkles className="h-4 w-4" />
-          {user ? `${greeting()}${firstName ? `, ${firstName}` : ""}! 👋` : t("hero.badge")}
+          {user ? `${greeting()}${firstName ? `, ${firstName}` : ""}! 👋` : tx("Grátis para começar · feito para estudantes")}
+          {user && streak > 0 && (
+            <span className="inline-flex items-center gap-1 font-bold text-orange-400">
+              <Flame className="h-3.5 w-3.5" />{tx(streak === 1 ? "{n} dia seguido" : "{n} dias seguidos").replace("{n}", String(streak))}
+            </span>
+          )}
         </span>
         <h1 className="text-balance font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl md:text-6xl">
           {pick("heroTitle", t("hero.title"))} <span className="gradient-text inline-block">{pick("heroHighlight", t("hero.titleHighlight"))}</span>
         </h1>
-        <p className="mx-auto max-w-xl text-sm text-muted-foreground md:text-lg">{pick("heroSubtitle", t("hero.description"))}</p>
+        <p className="mx-auto max-w-xl text-balance text-sm text-muted-foreground md:text-lg">{pick("heroSubtitle", t("hero.description"))}</p>
+        <ul className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-semibold text-foreground/85 md:text-sm">
+          {perks.map(({ icon: Icon, label }) => (
+            <li key={label} className="inline-flex items-center gap-1.5"><Icon className="h-4 w-4 text-primary" />{label}</li>
+          ))}
+        </ul>
       </motion.div>
 
       <motion.div
@@ -213,14 +233,15 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.45, ease: "easeOut" }}
       >
-        {(siteChips ?? chips).map((chip) => (
+        <span className="w-full text-xs font-semibold text-muted-foreground sm:w-auto">{tx("Experimente:")}</span>
+        {(siteChips ?? chips).map((chip, i) => (
           <button
             key={chip}
             type="button"
             onClick={() => onSubmitTopic(chip, mode === "history" ? "study" : mode)}
             className="liquid-glass-soft px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:text-primary"
           >
-            {chip}
+            {!siteChips && <span aria-hidden="true" className="mr-1">{CHIP_EMOJI[i]}</span>}{chip}
           </button>
         ))}
       </motion.div>

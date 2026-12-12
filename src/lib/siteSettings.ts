@@ -39,7 +39,7 @@ export interface SiteSettings {
 export const LEGACY_HOME_DEFAULTS: Record<"heroTitle" | "heroHighlight" | "heroSubtitle" | "inputPlaceholder", string[]> = {
   heroTitle: ["Aprenda qualquer assunto de forma"],
   heroHighlight: ["clara e visual"],
-  heroSubtitle: ["Receba um material de estudo completo e personalizado, com resumos, exercícios, mapas visuais e plano de estudos adaptado ao seu ritmo — e ainda um modo de salas de aula para professores e alunos."],
+  heroSubtitle: ["Digite um tema e receba na hora uma explicação na lousa, resumo, exercícios e mapa visual, tudo no seu nível. Estude com o cronômetro, mantenha sua sequência e choque Buddys pelo caminho — sozinho ou com a sua turma.", "Receba um material de estudo completo e personalizado, com resumos, exercícios, mapas visuais e plano de estudos adaptado ao seu ritmo — e ainda um modo de salas de aula para professores e alunos."],
   inputPlaceholder: ["O que você quer aprender hoje?"],
 };
 
@@ -49,7 +49,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     heroTitle: "Qualquer matéria fica",
     heroHighlight: "fácil de entender",
     heroSubtitle:
-      "Digite um tema e receba na hora uma explicação na lousa, resumo, exercícios e mapa visual, tudo no seu nível. Estude com o cronômetro, mantenha sua sequência e choque Buddys pelo caminho — sozinho ou com a sua turma.",
+      "Digite um tema e receba tudo pronto para estudar, no seu nível e no seu ritmo.",
     inputPlaceholder: "Qual assunto vamos dominar hoje?",
     suggestions: ["Fotossíntese", "Revolução Francesa", "Equação do 2º grau", "Tabela periódica", "Present Perfect"],
     challengeTopics: [],

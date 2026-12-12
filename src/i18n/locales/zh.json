@@ -13,7 +13,7 @@
   },
   "header": {
     "title": "Learn Buddy",
-    "subtitle": "您的学习助手",
+    "subtitle": "用AI学习，和你的Buddy一起成长。",
     "newStudy": "新学习",
     "premiumPlan": "高级计划",
     "back": "返回",
@@ -24,7 +24,7 @@
     "badge": "智能学习",
     "title": "任何科目都能",
     "titleHighlight": "轻松看懂",
-    "description": "输入一个主题，立刻获得黑板讲解、总结、练习和可视化导图，全部贴合你的水平。用计时器学习，保持连续记录，一路孵化Buddy——自己学，或和同学一起学。"
+    "description": "输入一个主题，即可获得为你的水平和节奏准备好的全部学习内容。"
   },
   "comparison": {
     "freeVersion": "免费版",
@@ -1906,6 +1906,15 @@
     "Estude com o cronômetro da rotina, choque ovos e monte sua coleção.": "用计划计时器学习，孵化蛋，打造你的收藏。",
     "Ovos": "蛋",
     "Benefícios": "加成",
-    "Regras": "规则"
+    "Regras": "规则",
+    "Seu companheiro: {nome}": "你的伙伴：{nome}",
+    "Explicação na lousa": "黑板讲解",
+    "Exercícios com correção": "带批改的练习",
+    "Mapa visual": "可视化导图",
+    "Buddys para chocar": "可孵化的Buddy",
+    "Grátis para começar · feito para estudantes": "免费开始 · 为学生打造",
+    "{n} dia seguido": "连续{n}天",
+    "{n} dias seguidos": "连续{n}天",
+    "Experimente:": "试试："
   }
 }

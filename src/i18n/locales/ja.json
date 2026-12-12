@@ -13,7 +13,7 @@
   },
   "header": {
     "title": "Learn Buddy",
-    "subtitle": "あなたの学習アシスタント",
+    "subtitle": "AIで勉強して、Buddyと一緒に成長しよう。",
     "newStudy": "新しい学習",
     "premiumPlan": "プレミアムプラン",
     "back": "戻る",
@@ -24,7 +24,7 @@
     "badge": "スマート学習",
     "title": "どんな教科も",
     "titleHighlight": "わかりやすく",
-    "description": "テーマを入力するだけで、黒板での解説、まとめ、練習問題、ビジュアルマップがあなたのレベルに合わせてすぐに届きます。タイマーで勉強して連続記録を伸ばし、途中でBuddyをかえそう。ひとりでも、クラスのみんなとでも。"
+    "description": "テーマを入力するだけで、あなたのレベルとペースに合わせた勉強セットがすぐに完成。"
   },
   "comparison": {
     "freeVersion": "無料版",
@@ -1906,6 +1906,15 @@
     "Estude com o cronômetro da rotina, choque ovos e monte sua coleção.": "ルーティンのタイマーで勉強して、卵をかえしてコレクションを集めよう。",
     "Ovos": "卵",
     "Benefícios": "特典",
-    "Regras": "ルール"
+    "Regras": "ルール",
+    "Seu companheiro: {nome}": "あなたの相棒：{nome}",
+    "Explicação na lousa": "黒板で解説",
+    "Exercícios com correção": "添削つき練習問題",
+    "Mapa visual": "ビジュアルマップ",
+    "Buddys para chocar": "かえせるBuddy",
+    "Grátis para começar · feito para estudantes": "無料で始められる・学生のために",
+    "{n} dia seguido": "{n}日連続",
+    "{n} dias seguidos": "{n}日連続",
+    "Experimente:": "試してみよう："
   }
 }

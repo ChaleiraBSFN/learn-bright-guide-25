@@ -13,7 +13,7 @@
   },
   "header": {
     "title": "Learn Buddy",
-    "subtitle": "Tu asistente de aprendizaje",
+    "subtitle": "Estudia con IA. Evoluciona con tu Buddy.",
     "newStudy": "Nuevo Estudio",
     "premiumPlan": "Plan Premium",
     "back": "Volver",
@@ -24,7 +24,7 @@
     "badge": "Aprendizaje Inteligente",
     "title": "Cualquier materia se vuelve",
     "titleHighlight": "fácil de entender",
-    "description": "Escribe un tema y recibe al instante una explicación en la pizarra, resumen, ejercicios y mapa visual, todo a tu nivel. Estudia con el cronómetro, mantén tu racha y eclosiona Buddys por el camino — solo o con tu clase."
+    "description": "Escribe un tema y recibe todo listo para estudiar, a tu nivel y a tu ritmo."
   },
   "comparison": {
     "freeVersion": "Versión Gratuita",
@@ -1900,6 +1900,15 @@
     "Estude com o cronômetro da rotina, choque ovos e monte sua coleção.": "Estudia con el cronómetro de la rutina, eclosiona huevos y arma tu colección.",
     "Ovos": "Huevos",
     "Benefícios": "Beneficios",
-    "Regras": "Reglas"
+    "Regras": "Reglas",
+    "Seu companheiro: {nome}": "Tu compañero: {nome}",
+    "Explicação na lousa": "Explicación en la pizarra",
+    "Exercícios com correção": "Ejercicios con corrección",
+    "Mapa visual": "Mapa visual",
+    "Buddys para chocar": "Buddys para eclosionar",
+    "Grátis para começar · feito para estudantes": "Gratis para empezar · hecho para estudiantes",
+    "{n} dia seguido": "{n} día seguido",
+    "{n} dias seguidos": "{n} días seguidos",
+    "Experimente:": "Prueba:"
   }
 }
