@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { openAppDownload } from '@/lib/appDownload';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -14,6 +16,7 @@ export const InstallButton = () => {
   const [isInstalled, setIsInstalled] = useState(false);
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { settings: siteSettings } = useSiteSettings();
 
   useEffect(() => {
     if (window.matchMedia('(display-mode: standalone)').matches) {
@@ -31,6 +34,7 @@ export const InstallButton = () => {
   }, []);
 
   const handleClick = async () => {
+    if (/Windows NT/i.test(navigator.userAgent)) { openAppDownload(navigate, siteSettings); return; }
     if (deferredPrompt) {
       const confirmed = window.confirm(t('install.confirmInstall'));
       if (!confirmed) return;
@@ -39,7 +43,7 @@ export const InstallButton = () => {
       if (outcome === 'accepted') setIsInstalled(true);
       setDeferredPrompt(null);
     } else {
-      navigate('/install');
+      openAppDownload(navigate, siteSettings);
     }
   };
 

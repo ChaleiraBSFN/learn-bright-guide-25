@@ -1,0 +1,32 @@
+{
+  "name": "learn-buddy-desktop",
+  "productName": "Learn Buddy",
+  "version": "1.0.0",
+  "description": "Learn Buddy para PC — estude com IA",
+  "main": "main.js",
+  "author": "Learn Buddy",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "br.com.studdybuddy.desktop",
+    "productName": "Learn Buddy",
+    "files": ["main.js", "preload.js", "offline.html", "build/icon.png"],
+    "directories": { "output": "release", "buildResources": "build" },
+    "win": { "icon": "build/icon.png", "signAndEditExecutable": false, "target": ["nsis"], "artifactName": "LearnBuddy-Setup.exe" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Learn Buddy"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

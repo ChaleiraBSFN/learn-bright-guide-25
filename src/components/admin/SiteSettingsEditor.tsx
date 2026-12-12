@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { refreshSiteSettings } from "@/hooks/useSiteSettings";
-import { DEFAULT_SITE_SETTINGS, isValidAdUnitPath, mergeSiteSettings, type SiteSettings } from "@/lib/siteSettings";
+import { DEFAULT_SITE_SETTINGS, isSafeDownloadUrl, isValidAdUnitPath, mergeSiteSettings, type SiteSettings } from "@/lib/siteSettings";
 
 export type SettingsSection = "site" | "features" | "ads" | "chat" | "pro";
 
@@ -226,6 +226,16 @@ export function SiteSettingsEditor({ section }: { section: SettingsSection }) {
           </div>
           <Field label="Subtítulo" hint="Vazio usa o texto padrão."><Textarea value={s.pro.subheadline} maxLength={300} rows={2} onChange={(e) => set("pro", { subheadline: e.target.value })} /></Field>
           <Field label="Texto do botão" hint="Vazio usa 'Assinar por (preço)'."><Input value={s.pro.ctaLabel} maxLength={40} onChange={(e) => set("pro", { ctaLabel: e.target.value })} /></Field>
+        </Card>
+      )}
+
+      {section === "pro" && (
+        <Card title="App para PC (Windows)" desc="No Windows, o botão App baixa este instalador .exe. Nos outros aparelhos abre a página de instalação.">
+          <Field label="Link do instalador .exe" hint="Precisa começar com https://. Ex.: link de uma versão no GitHub Releases.">
+            <Input value={s.app.windowsUrl} maxLength={500} onChange={(e) => set("app", { windowsUrl: e.target.value })} />
+          </Field>
+          {s.app.windowsUrl && !isSafeDownloadUrl(s.app.windowsUrl) && <p className="text-xs text-destructive">O link precisa ser https.</p>}
+          <Field label="Versão mostrada" hint="Opcional, ex.: 1.0.0"><Input value={s.app.windowsVersion} maxLength={20} onChange={(e) => set("app", { windowsVersion: e.target.value })} /></Field>
         </Card>
       )}
 

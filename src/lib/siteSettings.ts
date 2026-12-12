@@ -31,6 +31,8 @@ export interface SiteSettings {
   rewardedAds: { enabled: boolean; adUnitPath: string; creditsPerAd: number; dailyLimit: number };
   chat: { title: string; subtitle: string; welcome: string; suggestions: string[] };
   pro: { headline: string; highlight: string; subheadline: string; ctaLabel: string };
+  /** Instalador do app para PC (Windows). */
+  app: { windowsUrl: string; windowsVersion: string };
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -67,6 +69,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     suggestions: [],
   },
   pro: { headline: "Estude no modo", highlight: "lenda.", subheadline: "", ctaLabel: "" },
+  app: {
+    windowsUrl: "https://github.com/ChaleiraBSFN/learn-bright-guide-25/releases/latest/download/LearnBuddy-Setup.exe",
+    windowsVersion: "",
+  },
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -93,3 +99,12 @@ export function mergeSiteSettings(raw: unknown): SiteSettings {
 export const isValidAdUnitPath = (p: string) => /^\/\d{3,20}(\/[\w.\-]+)+$/.test(p.trim());
 
 export const SITE_SETTINGS_EVENT = "lb_site_settings_changed";
+
+
+/** Só aceita https para o link do instalador. */
+export const isSafeDownloadUrl = (u: string) => {
+  try { return new URL(u.trim()).protocol === "https:"; } catch { return false; }
+};
+
+export const isWindowsDesktop = () =>
+  typeof navigator !== "undefined" && /Windows NT/i.test(navigator.userAgent) && !/Mobile|Android/i.test(navigator.userAgent);

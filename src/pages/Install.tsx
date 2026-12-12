@@ -5,6 +5,8 @@ import { Download, Smartphone, CheckCircle, Monitor, Apple, Chrome } from 'lucid
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEO } from '@/components/SEO';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { isSafeDownloadUrl } from '@/lib/siteSettings';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -17,6 +19,7 @@ const Install = () => {
   const [platform, setPlatform] = useState<'ios' | 'android' | 'desktop'>('desktop');
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { settings: siteSettings } = useSiteSettings();
 
   useEffect(() => {
     const ua = navigator.userAgent;
@@ -88,6 +91,20 @@ const Install = () => {
               </Button>
             ))}
           </div>
+
+          {platform === 'desktop' && (
+            <a
+              href={isSafeDownloadUrl(siteSettings.app.windowsUrl) ? siteSettings.app.windowsUrl : '#'}
+              rel="noopener"
+              className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-primary/25 to-secondary/10 p-4 ring-1 ring-primary/40 transition-transform hover:-translate-y-0.5"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-lg"><Download className="h-6 w-6" /></span>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block font-display text-base font-bold text-foreground">Baixar para Windows (.exe)</span>
+                <span className="block text-xs text-muted-foreground">App de PC do Learn Buddy{siteSettings.app.windowsVersion ? ` · versão ${siteSettings.app.windowsVersion}` : ''} · Windows 10 ou 11</span>
+              </span>
+            </a>
+          )}
 
           {platform === 'desktop' && (
             <div className="space-y-4 rounded-lg border border-border p-4 bg-muted/30">
