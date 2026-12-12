@@ -1,8 +1,9 @@
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Heart, MessageCircle, Plus, Coins, Image as ImageIcon, BookOpen, Lightbulb, HelpCircle, Loader2, Trash2, Send, ShieldCheck, X, ArrowUpDown } from 'lucide-react';
+import { ArrowLeft, Heart, MessageCircle, Plus, Coins, Image as ImageIcon, BookOpen, Lightbulb, HelpCircle, Loader2, Trash2, Send, ShieldCheck, X, ArrowUpDown, Users, Sparkles } from 'lucide-react';
+import { PageHero } from '@/components/ui-lb/PageHero';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
@@ -63,11 +63,11 @@ export default function Community() {
   const locale = LOCALES[i18n.language] || enUS;
   const timeAgo = (iso: string) => { try { return formatDistanceToNow(new Date(iso), { addSuffix: true, locale }); } catch { return ''; } };
 
-  const TYPE_META: Record<PostType, { label: string; icon: any; color: string }> = useMemo(() => ({
-    exercise: { label: t('community.typeExercise'), icon: BookOpen, color: 'text-primary' },
-    solution: { label: t('community.typeSolution'), icon: Lightbulb, color: 'text-emerald-500' },
-    doubt: { label: t('community.typeDoubt'), icon: HelpCircle, color: 'text-amber-500' },
-    photo: { label: t('community.typePhoto'), icon: ImageIcon, color: 'text-violet-500' },
+  const TYPE_META: Record<PostType, { label: string; icon: any; color: string; tint: string }> = useMemo(() => ({
+    exercise: { label: t('community.typeExercise'), icon: BookOpen, color: 'text-primary', tint: '217 91% 60%' },
+    solution: { label: t('community.typeSolution'), icon: Lightbulb, color: 'text-emerald-500', tint: '160 70% 42%' },
+    doubt: { label: t('community.typeDoubt'), icon: HelpCircle, color: 'text-amber-500', tint: '38 92% 55%' },
+    photo: { label: t('community.typePhoto'), icon: ImageIcon, color: 'text-violet-500', tint: '262 83% 64%' },
   }), [t]);
 
   const loadPosts = useCallback(async () => {
@@ -154,83 +154,89 @@ export default function Community() {
     setPosts(prev => prev.filter(p => p.id !== post.id));
   };
 
+  const FILTERS = [
+    { k: 'all', label: t('community.filterAll'), tint: '217 91% 60%', icon: Sparkles },
+    { k: 'exercise', label: t('community.filterExercise'), tint: '217 91% 60%', icon: BookOpen },
+    { k: 'solution', label: t('community.filterSolution'), tint: '160 70% 42%', icon: Lightbulb },
+    { k: 'doubt', label: t('community.filterDoubt'), tint: '38 92% 55%', icon: HelpCircle },
+    { k: 'photo', label: t('community.filterPhoto'), tint: '262 83% 64%', icon: ImageIcon },
+  ] as const;
+
   return (
     <div className="min-h-screen bg-background">
       <SEO title={`${t('community.title')} — Studdy Buddy`} description={t('community.bannerDesc')} path="/community" />
 
-      <header className="sticky top-0 z-30 border-b-2 border-foreground/10 bg-background/80 backdrop-blur-lg">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/')} aria-label={t('header.back', 'Voltar')}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="font-display text-xl md:text-2xl font-bold flex-1">{t('community.title')}</h1>
-          {user && (
-            <Button onClick={() => setCreateOpen(true)} className="gap-2">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 pb-24 pt-4">
+        <PageHero
+          onBack={() => navigate('/')}
+          right={user && (
+            <Button onClick={() => setCreateOpen(true)} className="gap-2 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 font-bold text-white shadow-lg hover:opacity-95">
               <Plus className="h-4 w-4" /> {t('community.postButton')}
             </Button>
           )}
-        </div>
-        <div className="max-w-3xl mx-auto px-4 pb-3 space-y-2">
-          <Tabs value={filter} onValueChange={v => setFilter(v as any)}>
-            <TabsList className="w-full grid grid-cols-5">
-              <TabsTrigger value="all">{t('community.filterAll')}</TabsTrigger>
-              <TabsTrigger value="exercise">{t('community.filterExercise')}</TabsTrigger>
-              <TabsTrigger value="solution">{t('community.filterSolution')}</TabsTrigger>
-              <TabsTrigger value="doubt">{t('community.filterDoubt')}</TabsTrigger>
-              <TabsTrigger value="photo">{t('community.filterPhoto')}</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <div className="flex items-center gap-2 justify-end">
-            <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">{t('community.sortLabel')}:</span>
-            <Select value={sort} onValueChange={v => setSort(v as SortMode)}>
-              <SelectTrigger className="h-8 w-auto min-w-[160px] text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="recent">🕒 {t('community.sortRecent')}</SelectItem>
-                <SelectItem value="likes">❤️ {t('community.sortLikes')}</SelectItem>
-                <SelectItem value="comments">💬 {t('community.sortComments')}</SelectItem>
-                <SelectItem value="buddies">🪙 {t('community.sortBuddies')}</SelectItem>
-              </SelectContent>
-            </Select>
+          tone="violet"
+          badge={t('community.title')}
+          icon={Users}
+          title={t('community.heroTitle', 'Aprenda junto')}
+          highlight={t('community.heroHighlight', 'com a galera.')}
+          subtitle={t('community.bannerDesc')}
+        />
+
+        <div className="sticky top-0 z-20 -mx-4 space-y-2 border-b border-foreground/10 bg-background/95 px-4 py-3">
+          <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+            {FILTERS.map(({ k, label, tint, icon: Icon }) => {
+              const on = filter === k;
+              return (
+                <button key={k} type="button" onClick={() => setFilter(k as any)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-all ${on ? 'text-white shadow-md' : 'bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground'}`}
+                  style={on ? { background: `linear-gradient(135deg, hsl(${tint}), hsl(${tint} / 0.7))` } : undefined}>
+                  <Icon className="h-4 w-4" />{label}
+                </button>
+              );
+            })}
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+              <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+              <Select value={sort} onValueChange={v => setSort(v as SortMode)}>
+                <SelectTrigger className="h-9 w-auto min-w-[150px] rounded-full text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="recent">🕒 {t('community.sortRecent')}</SelectItem>
+                  <SelectItem value="likes">❤️ {t('community.sortLikes')}</SelectItem>
+                  <SelectItem value="comments">💬 {t('community.sortComments')}</SelectItem>
+                  <SelectItem value="buddies">🪙 {t('community.sortBuddies')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
-      </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
         {!user && (
-          <Card className="p-4 border-2 border-dashed text-center">
-            <p className="text-sm text-muted-foreground mb-3">{t('community.loginPrompt')}</p>
-            <Button onClick={() => navigate('/auth')}>{t('community.login')}</Button>
-          </Card>
+          <div className="tint-card p-6 text-center" style={{ '--tint': '262 83% 64%' } as CSSProperties}>
+            <p className="mb-3 text-muted-foreground">{t('community.loginPrompt')}</p>
+            <Button className="rounded-full" onClick={() => navigate('/auth')}>{t('community.login')}</Button>
+          </div>
         )}
 
         {loading ? (
-          <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-muted-foreground" /></div>
+          <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-40 animate-pulse rounded-3xl bg-muted" />)}</div>
         ) : !user ? null : posts.length === 0 ? (
-          <Card className="p-8 text-center text-muted-foreground">
-            {t('community.empty')}
-          </Card>
+          <div className="solid-card p-10 text-center text-muted-foreground">{t('community.empty')}</div>
         ) : (
-
-          <div>
+          <div className="space-y-4">
             {posts.map(post => (
-              <div key={post.id} className="mb-4">
-                <PostCard
-                  post={post}
-                  meta={TYPE_META[post.type]}
-                  currentUserId={user?.id}
-                  timeAgo={timeAgo}
-                  onLike={() => toggleLike(post)}
-                  onDonate={() => setDonateFor(post)}
-                  onDelete={() => deletePost(post)}
-                  onToggleComments={() => setOpenCommentsFor(openCommentsFor === post.id ? null : post.id)}
-                  commentsOpen={openCommentsFor === post.id}
-                  onCommentAdded={() => setPosts(prev => prev.map(p => p.id === post.id ? { ...p, comment_count: p.comment_count + 1 } : p))}
-                  onCommentRemoved={() => setPosts(prev => prev.map(p => p.id === post.id ? { ...p, comment_count: Math.max(0, p.comment_count - 1) } : p))}
-                />
-              </div>
+              <PostCard
+                key={post.id}
+                post={post}
+                meta={TYPE_META[post.type]}
+                currentUserId={user?.id}
+                timeAgo={timeAgo}
+                onLike={() => toggleLike(post)}
+                onDonate={() => setDonateFor(post)}
+                onDelete={() => deletePost(post)}
+                onToggleComments={() => setOpenCommentsFor(openCommentsFor === post.id ? null : post.id)}
+                commentsOpen={openCommentsFor === post.id}
+                onCommentAdded={() => setPosts(prev => prev.map(p => p.id === post.id ? { ...p, comment_count: p.comment_count + 1 } : p))}
+                onCommentRemoved={() => setPosts(prev => prev.map(p => p.id === post.id ? { ...p, comment_count: Math.max(0, p.comment_count - 1) } : p))}
+              />
             ))}
           </div>
         )}
@@ -295,7 +301,7 @@ function DonateDialog({ post, onClose, onConfirm }: { post: CommunityPost | null
 // ============ Post card ============
 function PostCard({ post, meta, currentUserId, timeAgo, onLike, onDonate, onDelete, onToggleComments, commentsOpen, onCommentAdded, onCommentRemoved }: {
   post: CommunityPost;
-  meta: { label: string; icon: any; color: string };
+  meta: { label: string; icon: any; color: string; tint: string };
   currentUserId?: string;
   timeAgo: (iso: string) => string;
   onLike: () => void;
@@ -312,16 +318,16 @@ function PostCard({ post, meta, currentUserId, timeAgo, onLike, onDonate, onDele
   const initial = (post.author?.display_name || 'U').charAt(0).toUpperCase();
 
   return (
-    <Card className="border-2 border-foreground/10 rounded-2xl overflow-hidden">
+    <article className="tint-card" style={{ '--tint': meta.tint } as CSSProperties}>
       <div className="p-4 flex items-center gap-3">
-        <Avatar className="h-10 w-10 border-2 border-foreground/10">
+        <Avatar className="h-11 w-11 ring-2 ring-background">
           {post.author?.avatar_url && <AvatarImage src={post.author.avatar_url} />}
           <AvatarFallback>{initial}</AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm truncate">{post.author?.display_name || t('community.student')}</span>
-            <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-muted ${meta.color}`}>
+            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ background: `hsl(${meta.tint})` }}>
               <Icon className="h-3 w-3" /> {meta.label}
             </span>
           </div>
@@ -333,16 +339,16 @@ function PostCard({ post, meta, currentUserId, timeAgo, onLike, onDonate, onDele
       </div>
 
       <div className="px-4 pb-3">
-        <h2 className="font-bold text-base md:text-lg mb-1">{post.title}</h2>
+        <h2 className="mb-1 font-display text-lg font-bold md:text-xl">{post.title}</h2>
         {post.content && <p className="text-sm whitespace-pre-wrap text-foreground/90">{post.content}</p>}
       </div>
 
       {post.image_url && (
-        <img src={post.image_url} alt={post.title} loading="lazy" className="w-full max-h-[500px] object-contain bg-muted/40" />
+        <img src={post.image_url} alt={post.title} loading="lazy" className="mx-4 mb-1 max-h-[500px] w-[calc(100%-2rem)] rounded-2xl bg-background/40 object-contain" />
       )}
 
-      <div className="px-4 py-3 flex items-center gap-2 border-t border-foreground/5">
-        <Button variant="ghost" size="sm" onClick={onLike} className={`gap-1.5 ${post.has_liked ? 'text-rose-500' : ''}`}>
+      <div className="flex items-center gap-1.5 px-3 py-2.5">
+        <Button variant="ghost" size="sm" onClick={onLike} className={`gap-1.5 rounded-full ${post.has_liked ? 'bg-rose-500/15 text-rose-500' : ''}`}>
           <Heart className={`h-4 w-4 ${post.has_liked ? 'fill-current' : ''}`} />
           {post.like_count}
         </Button>
@@ -352,7 +358,7 @@ function PostCard({ post, meta, currentUserId, timeAgo, onLike, onDonate, onDele
           {post.comment_count}
         </Button>
         <div className="flex-1" />
-        <Button variant="outline" size="sm" onClick={onDonate} disabled={isOwn} className="gap-1.5 border-amber-500/40 text-amber-600 hover:bg-amber-500/10">
+        <Button variant="outline" size="sm" onClick={onDonate} disabled={isOwn} className="gap-1.5 rounded-full border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20">
           <Coins className="h-4 w-4" /> {t('community.donate')} · {post.buddy_count}
         </Button>
       </div>
@@ -360,7 +366,7 @@ function PostCard({ post, meta, currentUserId, timeAgo, onLike, onDonate, onDele
       {commentsOpen && (
         <CommentsThread postId={post.id} currentUserId={currentUserId} onAdded={onCommentAdded} onRemoved={onCommentRemoved} onClose={onToggleComments} timeAgo={timeAgo} />
       )}
-    </Card>
+    </article>
   );
 }
 
@@ -403,7 +409,7 @@ function CommentsThread({ postId, currentUserId, onAdded, onRemoved, onClose, ti
   };
 
   return (
-    <div className="border-t border-foreground/5 bg-muted/30 px-4 py-3 space-y-3">
+    <div className="space-y-3 border-t border-foreground/10 bg-background/40 px-4 py-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground">{comments.length} 💬</span>
         <Button variant="ghost" size="sm" onClick={onClose} className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground">
