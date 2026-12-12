@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft, ArrowUpRight, BadgeCheck, CalendarDays, Check, Crown, Download, Gauge, Gift, Layers,
-  Library, ListChecks, Minus, Network, Palette, ShieldOff, Sparkles, Timer, Trophy, Zap, Swords, Brain, FileDown, type LucideIcon,
+  Library, ListChecks, Minus, Network, Palette, ShieldOff, Sparkles, Timer, Trophy, Zap, Swords, Brain, FileDown, Egg, type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
@@ -39,6 +39,7 @@ const FEATURES: Feature[] = [
   { icon: Swords, title: "Seu desafio", desc: "Desafio relâmpago extra com o tema que você escolher.", tint: "from-[hsl(347_77%_55%/0.3)] to-transparent" },
   { icon: Brain, title: "Revisão inteligente", desc: "Todos os temas que estão na hora de revisar, e revisão de todos de uma vez.", tint: "from-[hsl(262_83%_58%/0.32)] to-transparent" },
   { icon: FileDown, title: "Estudo em PDF", desc: "Salve qualquer estudo gerado como PDF bonito para imprimir.", tint: "from-secondary/30 to-transparent" },
+  { icon: Egg, title: "Buddys da Constelação", desc: "7 Buddys exclusivos para chocar estudando, e mais chance de raros e lendários.", tint: "from-[hsl(262_83%_58%/0.32)] to-transparent" },
   { icon: Palette, title: "Personalização", desc: "Tema e layout do seu jeito.", span: "lg:col-span-2", tint: "from-secondary/30 to-transparent" },
 ];
 

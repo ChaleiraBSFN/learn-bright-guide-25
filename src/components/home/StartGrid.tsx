@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ClipboardCheck, Crown, Dumbbell, MessagesSquare, Share2, Swords, Timer, Zap, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, Crown, Dumbbell, Egg, MessagesSquare, Share2, Swords, Timer, Zap, type LucideIcon } from "lucide-react";
 import { shareSite } from "@/lib/share";
 import { tx } from "@/i18n/tx";
 
@@ -101,6 +101,16 @@ export function StartGrid({ onPractice }: Props) {
       onClick: () => navigate("/pro"),
     },
     {
+      key: "buddys",
+      title: "Meus Buddys",
+      desc: "Choque ovos estudando e colecione Buddys que evoluem com você.",
+      icon: Egg,
+      gradient: "from-[hsl(262_83%_58%/0.35)] via-[hsl(199_89%_48%/0.12)] to-transparent",
+      onClick: () => navigate("/buddys"),
+      badge: "Novo",
+      wide: true,
+    },
+    {
       key: "exam",
       title: "Modo prova",
       desc: "10 perguntas seguidas, sem espera, e nota no fim.",
@@ -135,7 +145,7 @@ export function StartGrid({ onPractice }: Props) {
     <section aria-label={tx("Comece por aqui")} className="grid grid-cols-2 gap-3 text-left sm:grid-cols-4">
       {tiles.filter((tile) => {
           const f = settings.features;
-          if (tile.key === "routine" || tile.key === "challenge" || tile.key === "exam" || tile.key === "custom") return f.routineEnabled;
+          if (tile.key === "routine" || tile.key === "challenge" || tile.key === "exam" || tile.key === "custom" || tile.key === "buddys") return f.routineEnabled;
           if (tile.key === "chat") return f.chatEnabled;
           if (tile.key === "practice") return f.exercisesEnabled;
           return true;

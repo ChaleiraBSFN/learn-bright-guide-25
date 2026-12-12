@@ -842,3 +842,16 @@ html[data-expanded="true"] .lb-expand-container {
   body.lb-printing { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: hsl(var(--background)); }
   body.lb-printing .lb-print-area section { break-inside: avoid-page; }
 }
+
+/* Buddys: flutuar, piscar, aura e ovo balançando (desligados para quem prefere menos movimento) */
+@keyframes buddy-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes buddy-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes buddy-aura { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes egg-wobble { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-6deg); } 82% { transform: rotate(6deg); } 88% { transform: rotate(-4deg); } 94% { transform: rotate(3deg); } }
+.buddy-float { animation: buddy-float 3.2s ease-in-out infinite; }
+.buddy-blink { animation: buddy-blink 4.5s ease-in-out infinite; }
+.buddy-aura { animation: buddy-aura 2.8s ease-in-out infinite; }
+.egg-wobble { animation: egg-wobble 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) {
+  .buddy-float, .buddy-blink, .buddy-aura, .egg-wobble { animation: none; }
+}

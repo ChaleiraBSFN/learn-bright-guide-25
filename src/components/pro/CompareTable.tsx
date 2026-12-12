@@ -17,6 +17,7 @@ export const COMPARE: Array<{ label: string; free: boolean | string; pro: boolea
   { label: "Desafio relâmpago com tema livre", free: false, pro: true },
   { label: "Temas na revisão inteligente", free: "Até 2", pro: "Todos" },
   { label: "Estudo em PDF", free: false, pro: true },
+  { label: "Buddys para colecionar", free: "25", pro: "32 + mais raros" },
   { label: "Missões diárias, modo prova e escudo de sequência", free: true, pro: true },
 ];
 

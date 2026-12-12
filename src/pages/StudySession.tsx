@@ -18,6 +18,11 @@ import { appendLog, dayKey } from "@/lib/studyRoutine";
 import { evaluateAnswer, fetchQuestion, prefetchFirstQuestion, warmQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
 import { tx } from "@/i18n/tx";
 import { trackMission } from "@/lib/missions";
+import { useSubscription } from "@/hooks/useSubscription";
+import { useBuddys } from "@/hooks/useBuddys";
+import { addStudyMinutes, eggFamily, EGG_GOAL, MIN_SESSION, speciesById, stageOf, type StudyResult } from "@/lib/buddys";
+import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
+import { HatchDialog } from "@/components/buddys/HatchDialog";
 
 const EXAM_TOTAL = 10;
 
@@ -48,6 +53,11 @@ const StudySession = () => {
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
   const { routine, streak } = useStudyRoutine();
+  const { isBuddy } = useSubscription();
+  const { uid: buddyUid, state: buddys } = useBuddys();
+  const [buddyResult, setBuddyResult] = useState<StudyResult | null>(null);
+  const [eggGain, setEggGain] = useState(0);
+  const creditedRef = useRef(0); // minutos desta sessão já entregues ao ninho (evita contar 2x ao estender)
 
   const topic = params.get("tema") || routine?.topic || "";
   const totalMinutes = examMode ? 15 : Number(params.get("min")) || routine?.minutes || 25;
@@ -170,6 +180,7 @@ const StudySession = () => {
     if (!topic) { setSetupOpen(true); return; }
     savedRef.current = false;
     elapsedBeforeRef.current = 0;
+    creditedRef.current = 0;
     runStartRef.current = Date.now();
     setElapsed(0);
     setItems([]);
@@ -205,7 +216,15 @@ const StudySession = () => {
     const minutes = Math.max(1, Math.round(elapsedBeforeRef.current / 60));
     appendLog({ date: dayKey(), topic, minutes, questions: answeredCount, correct: correctCount, xp: xp + minutes });
     trackMission("session");
-  }, [phase, topic, answeredCount, correctCount, xp]);
+    // Ninho de Buddys: só os minutos ainda não contados desta sessão
+    const fresh = Math.floor(elapsedBeforeRef.current / 60) - creditedRef.current;
+    if (fresh >= MIN_SESSION) {
+      const res = addStudyMinutes(buddyUid, fresh, `${routine?.subject || ""} ${topic}`, isBuddy);
+      creditedRef.current += res.counted;
+      setEggGain(res.counted);
+      if (res.hatched || res.evolved) setBuddyResult(res);
+    } else setEggGain(0);
+  }, [phase, topic, answeredCount, correctCount, xp, buddyUid, isBuddy, routine?.subject]);
 
   const addTime = (min: number) => {
     setDurationSec((d) => d + min * 60);
@@ -317,6 +336,8 @@ const StudySession = () => {
             running={phase === "running"}
             size={250}
           />
+
+          {phase !== "finished" && <NestChip buddys={buddys} liveMinutes={Math.floor(elapsed / 60) - creditedRef.current} />}
 
           <div className="flex items-center gap-2">
             {phase === "ready" && (
@@ -497,6 +518,7 @@ const StudySession = () => {
                 <Stat icon={<CheckCircle2 className="h-4 w-4 text-secondary" />} value={`${accuracy}%`} label="acertos" />
                 <Stat icon={<Flame className="h-4 w-4 text-accent" />} value={streak} label="dias seguidos" />
               </div>
+              <NestResult buddys={buddys} gain={eggGain} onOpen={() => navigate("/buddys")} />
               <p className="text-muted-foreground">
                 {accuracy >= 70 ? "Mandou muito bem! Continue assim e o tema vira seu ponto forte." : "Cada pergunta errada é algo que você aprendeu hoje. Amanhã tem mais!"}
               </p>
@@ -504,7 +526,7 @@ const StudySession = () => {
                 <Button variant="hero" onClick={() => addTime(10)} className="gap-2 rounded-full">
                   <Plus className="h-4 w-4" /> {tx("Mais 10 minutos")}
                 </Button>
-                <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); }} className="gap-2 rounded-full">
+                <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); creditedRef.current = 0; setEggGain(0); }} className="gap-2 rounded-full">
                   <RotateCcw className="h-4 w-4" /> {tx("Nova sessão")}
                 </Button>
                 <Button variant="ghost" onClick={() => navigate("/")} className="rounded-full">{tx("Voltar ao início")}</Button>
@@ -514,10 +536,43 @@ const StudySession = () => {
         </section>
       </main>
 
+      <HatchDialog result={buddyResult} onClose={() => setBuddyResult(null)} />
       <RoutineSetupDialog open={setupOpen} onOpenChange={setSetupOpen} presetTopic={params.get("tema") || undefined} />
     </div>
   );
 };
+
+type Nest = ReturnType<typeof useBuddys>["state"];
+
+/** Durante a sessão: o ovo (ou o companheiro) esquentando com os minutos do cronômetro. */
+const NestChip = ({ buddys, liveMinutes }: { buddys: Nest; liveMinutes: number }) => {
+  const live = Math.max(0, liveMinutes);
+  const egg = Math.min(EGG_GOAL, buddys.egg.minutes + (live >= MIN_SESSION ? live : 0));
+  const companion = speciesById(buddys.active);
+  return (
+    <div className="flex items-center gap-3 rounded-full bg-card/60 py-1.5 pl-1.5 pr-4 text-left ring-1 ring-foreground/10" role="status">
+      <EggArt family={eggFamily(buddys)} progress={egg / EGG_GOAL} size={44} still />
+      <div className="min-w-0">
+        <p className="text-xs font-bold">{egg >= EGG_GOAL ? tx("Pronto para chocar ao terminar!") : tx("Ovo esquentando: {m}/{g} min").replace("{m}", String(egg)).replace("{g}", String(EGG_GOAL))}</p>
+        <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-foreground/10">
+          <div className="h-full rounded-full bg-gradient-to-r from-accent to-secondary transition-[width] duration-700" style={{ width: `${(egg / EGG_GOAL) * 100}%` }} />
+        </div>
+      </div>
+      {companion && <BuddyArt species={companion} stage={stageOf(buddys.owned[companion.id]?.xp ?? 0).key} size={44} still />}
+    </div>
+  );
+};
+
+/** No fim: quanto o ovo esquentou e quanto falta. */
+const NestResult = ({ buddys, gain, onOpen }: { buddys: Nest; gain: number; onOpen: () => void }) => (
+  <button type="button" onClick={onOpen} className="mx-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/60 p-3 text-left ring-1 ring-foreground/10 transition hover:bg-card">
+    <EggArt family={eggFamily(buddys)} progress={buddys.egg.minutes / EGG_GOAL} size={56} />
+    <span className="min-w-0 flex-1 text-sm">
+      <strong className="block">{gain > 0 ? tx("+{n} min no seu ovo").replace("{n}", String(gain)) : tx("Sessões a partir de {n} min esquentam o ovo").replace("{n}", String(MIN_SESSION))}</strong>
+      <span className="text-muted-foreground">{tx("Faltam {n} min para chocar um Buddy").replace("{n}", String(Math.max(0, EGG_GOAL - buddys.egg.minutes)))}</span>
+    </span>
+  </button>
+);
 
 const TIPS = [
   "Explicar com suas palavras fixa o conteúdo 2x mais que reler.",
