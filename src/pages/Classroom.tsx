@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { PageHero } from '@/components/ui-lb/PageHero';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -196,24 +197,29 @@ export default function ClassroomPage() {
       />
 
       <div className="max-w-5xl mx-auto px-4 py-6">
-        <div className="flex items-center gap-2 mb-6">
-          <Button variant="ghost" size="icon" onClick={() => (selected ? setSelected(null) : navigate('/'))} aria-label={t('common.back', 'Voltar')}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <GraduationCap className="h-5 w-5 text-primary" />
-          <h1 className="text-xl font-bold text-foreground">
-            {selected ? selected.name : t('classroom.title', 'Salas de Aula')}
-          </h1>
+        <div className="mb-8">
+          <PageHero
+            onBack={() => (selected ? setSelected(null) : navigate('/'))}
+            tone="blue"
+            badge={selected ? (selected.subject || t('classroom.title', 'Salas de Aula')) : t('classroom.forTeachers', 'Para professores')}
+            icon={GraduationCap}
+            title={selected ? selected.name : t('classroom.heroTitle', 'Sua turma,')}
+            highlight={selected ? undefined : t('classroom.heroHighlight', 'ao vivo.')}
+            subtitle={selected ? undefined : t('classroom.heroDesc', 'Crie salas, gere materiais com IA e apresente a aula na tela dos alunos em tempo real.')}
+          />
         </div>
 
         {!selected ? (
           <div className="space-y-6">
-            <div className="liquid-glass rounded-2xl p-4 space-y-3">
-              <h2 className="font-semibold text-foreground">{t('classroom.createTitle', 'Criar nova sala')}</h2>
+            <div className="tint-card space-y-3 p-5" style={{ '--tint': '217 91% 60%' } as CSSProperties}>
+              <div className="flex items-center gap-3">
+                <span className="tint-icon"><Plus className="h-5 w-5" /></span>
+                <h2 className="font-display text-lg font-bold">{t('classroom.createTitle', 'Criar nova sala')}</h2>
+              </div>
               <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('classroom.namePlaceholder', 'Nome da turma (ex.: 7º ano B)')} />
               <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t('classroom.subjectPlaceholder', 'Matéria (opcional)')} />
               <Input value={key} onChange={(e) => setKey(normalizeKey(e.target.value))} placeholder={t('classroom.keyPlaceholder', 'Chave de acesso (ex.: BIO7A)')} />
-              <Button onClick={handleCreate} disabled={creating || !name.trim() || key.length < 4} className="w-full gap-2">
+              <Button onClick={handleCreate} disabled={creating || !name.trim() || key.length < 4} className="h-11 w-full gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary font-bold text-white">
                 {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 {t('classroom.create', 'Criar sala')}
               </Button>
@@ -222,13 +228,14 @@ export default function ClassroomPage() {
             {loading ? (
               <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
             ) : classrooms.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">{t('classroom.empty', 'Você ainda não tem salas de aula.')}</p>
+              <p className="solid-card py-10 text-center text-muted-foreground">{t('classroom.empty', 'Você ainda não tem salas de aula.')}</p>
             ) : (
-              <div className="space-y-3">
-                {classrooms.map((c) => (
-                  <div key={c.id} className="liquid-glass rounded-2xl p-4 flex items-center gap-3">
-                    <button className="flex-1 text-left" onClick={() => setSelected(c)}>
-                      <p className="font-semibold text-foreground">{c.name}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {classrooms.map((c, i) => (
+                  <div key={c.id} className="tint-card flex items-center gap-3 p-4" style={{ '--tint': ['217 91% 60%', '174 72% 45%', '262 83% 64%', '38 92% 55%', '330 80% 60%'][i % 5] } as CSSProperties}>
+                    <span className="tint-icon"><GraduationCap className="h-5 w-5" /></span>
+                    <button className="min-w-0 flex-1 text-left" onClick={() => setSelected(c)}>
+                      <p className="truncate font-display font-bold text-foreground">{c.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {c.subject ? `${c.subject} · ` : ''}{t('classroom.key', 'Chave')}: {c.join_key}
                       </p>
@@ -246,7 +253,7 @@ export default function ClassroomPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="liquid-glass rounded-2xl p-4 space-y-3">
+            <div className="solid-card p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="text-sm">
                   <p className="text-muted-foreground">{t('classroom.key', 'Chave')}: <span className="font-mono font-semibold text-foreground">{selected.join_key}</span></p>
@@ -265,16 +272,16 @@ export default function ClassroomPage() {
             </div>
 
             <Tabs defaultValue="materials">
-              <TabsList className="w-full grid grid-cols-4">
-                <TabsTrigger value="materials" className="gap-1"><ClipboardList className="h-3.5 w-3.5" /><span className="hidden sm:inline">{t('classroom.tabMaterials', 'Materiais')}</span></TabsTrigger>
-                <TabsTrigger value="live" className="gap-1"><MonitorPlay className="h-3.5 w-3.5" /><span className="hidden sm:inline">{t('classroom.tabLive', 'Ao vivo')}</span></TabsTrigger>
-                <TabsTrigger value="students" className="gap-1"><Users className="h-3.5 w-3.5" /><span className="hidden sm:inline">{t('classroom.tabStudents', 'Alunos')}</span></TabsTrigger>
-                <TabsTrigger value="chat" className="gap-1"><MessageSquare className="h-3.5 w-3.5" /><span className="hidden sm:inline">{t('classroom.tabChat', 'Chat')}</span></TabsTrigger>
+              <TabsList className="workspace-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl p-1.5">
+                <TabsTrigger value="materials" className="workspace-tab"><ClipboardList className="h-3.5 w-3.5" /><span>{t('classroom.tabMaterials', 'Materiais')}</span></TabsTrigger>
+                <TabsTrigger value="live" className="workspace-tab"><MonitorPlay className="h-3.5 w-3.5" /><span>{t('classroom.tabLive', 'Ao vivo')}</span></TabsTrigger>
+                <TabsTrigger value="students" className="workspace-tab"><Users className="h-3.5 w-3.5" /><span>{t('classroom.tabStudents', 'Alunos')}</span></TabsTrigger>
+                <TabsTrigger value="chat" className="workspace-tab"><MessageSquare className="h-3.5 w-3.5" /><span>{t('classroom.tabChat', 'Chat')}</span></TabsTrigger>
               </TabsList>
 
               {/* MATERIALS */}
               <TabsContent value="materials" className="space-y-4 mt-4">
-                <div className="liquid-glass rounded-2xl p-4 space-y-3">
+                <div className="solid-card p-4 space-y-3">
                   <h3 className="font-semibold text-foreground">{t('classroom.newMaterial', 'Gerar material para a turma')}</h3>
                   <p className="text-xs text-muted-foreground">{t('classroom.creditsNote', 'A geração usa os seus créditos. Os alunos apenas visualizam e respondem.')}</p>
                   <Input value={tema} onChange={(e) => setTema(e.target.value)} placeholder={t('classroom.temaPlaceholder', 'Tema da aula')} />
@@ -292,7 +299,7 @@ export default function ClassroomPage() {
                 </div>
 
                 {room.materials.map((m) => (
-                  <div key={m.id} className="liquid-glass rounded-2xl p-4 space-y-3">
+                  <div key={m.id} className="solid-card p-4 space-y-3">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge variant="outline" className="text-xs">
                         {m.type === 'study' ? t('classroom.typeStudy', 'Conteúdo de estudo') : t('classroom.typeExercises', 'Exercícios')}
@@ -335,7 +342,7 @@ export default function ClassroomPage() {
 
               {/* LIVE */}
               <TabsContent value="live" className="space-y-4 mt-4">
-                <div className="liquid-glass rounded-2xl p-4 space-y-2">
+                <div className="solid-card p-4 space-y-2">
                   <h3 className="font-semibold text-foreground flex items-center gap-2">
                     <MonitorPlay className="h-4 w-4 text-primary" />
                     {t('classroom.liveHowTitle', 'Como funciona o Ao vivo')}
@@ -345,7 +352,7 @@ export default function ClassroomPage() {
                   </p>
                 </div>
 
-                <div className="liquid-glass rounded-2xl p-4 space-y-3">
+                <div className="solid-card p-4 space-y-3">
                   {room.live?.is_live && room.live.material_id ? (
                     (() => {
                       const liveMat = room.materials.find((m) => m.id === room.live?.material_id);
@@ -443,7 +450,7 @@ export default function ClassroomPage() {
 
               {/* CHAT */}
               <TabsContent value="chat" className="mt-4">
-                <div className="liquid-glass rounded-2xl flex flex-col h-[60vh]">
+                <div className="solid-card flex flex-col h-[60vh]">
                   <ScrollArea className="flex-1 p-4" ref={chatRef as any}>
                     <div className="space-y-3">
                       {room.messages.map((msg) => (
@@ -484,7 +491,7 @@ function StudentsPanel({ room, onRemove }: { room: ReturnType<typeof useClassroo
   const isOnline = (iso: string) => new Date(iso).getTime() > Date.now() - 5 * 60_000;
 
   return (
-    <div className="liquid-glass rounded-2xl p-4 space-y-3">
+    <div className="solid-card p-4 space-y-3">
       <h3 className="font-semibold text-foreground flex items-center gap-2">
         <Users className="h-4 w-4 text-primary" />
         {t('classroom.membersTitle', 'Alunos na sala')}
@@ -540,4 +547,3 @@ function StudentsPanel({ room, onRemove }: { room: ReturnType<typeof useClassroo
     </div>
   );
 }
-
