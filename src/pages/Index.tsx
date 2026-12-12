@@ -11,7 +11,7 @@ import { triggerRateLimit } from "@/components/RateLimitBar";
 import { StudyContent, StudyFormData, StudyPlanContent, StudyPlanFormData } from "@/types/study";
 import { ExerciseContent, ExerciseFormData } from "@/types/exercises";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { BookOpen, Brain, Sparkles, ArrowLeft, Dumbbell, PenTool, History, Loader2, Languages, CalendarDays, BarChart3, Crown } from "lucide-react";
+import { BookOpen, Brain, Sparkles, ArrowLeft, Dumbbell, PenTool, History, Loader2, Languages, CalendarDays, BarChart3, Crown, MessageCircle } from "lucide-react";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -43,10 +43,8 @@ const ProHomePanel = lazy(() => import("@/components/buddy/ProHomePanel").then((
 const ProBenefitsTab = lazy(() => import("@/components/buddy/ProBenefitsTab").then((m) => ({ default: m.ProBenefitsTab })));
 const PlanComparison = lazy(() => import("@/components/PlanComparison").then((m) => ({ default: m.PlanComparison })));
 const SocialProof = lazy(() => import("@/components/home/SocialProof").then((m) => ({ default: m.SocialProof })));
-const HowItWorks = lazy(() => import("@/components/home/HowItWorks").then((m) => ({ default: m.HowItWorks })));
 const ExamModeCard = lazy(() => import("@/components/ExamModeCard"));
 const DailyReviewCard = lazy(() => import("@/components/DailyReviewCard"));
-const StudyQuickActions = lazy(() => import("@/components/StudyQuickActions"));
 const StudyChat = lazy(() => import("@/components/StudyChat").then((m) => ({ default: m.StudyChat })));
 const AccountPanel = lazy(() => import("@/components/AccountPanel"));
 
@@ -814,18 +812,6 @@ const Index = () => {
                 />
               </Suspense>
 
-              {/* Outras formas de estudar */}
-              <Suspense fallback={null}>
-                <StudyQuickActions
-                  studyEnabled={settings.studyGenEnabled}
-                  exercisesEnabled={settings.exercisesEnabled}
-                  onSummary={handleQuickSummary}
-                  onPractice={handleQuickPractice}
-                  onPlan={handleQuickPlan}
-                  onChat={handleQuickChat}
-                />
-              </Suspense>
-
               {/* Modo Prova */}
               <Suspense fallback={null}>
                 <ExamModeCard
@@ -838,35 +824,30 @@ const Index = () => {
 
               {/* Tabs */}
               <Tabs id="study-workspace" value={activeTab} onValueChange={(v) => (v === "pro" ? navigate("/pro") : setActiveTab(v))} className="w-full scroll-mt-24">
-                <TabsList className="w-full grid grid-cols-3 h-auto gap-2 bg-transparent p-0">
-
+                <div className="mb-3 flex items-end justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-xl font-bold sm:text-2xl">{t("workspace.title", "Seu espaço de estudo")}</h2>
+                    <p className="text-sm text-muted-foreground">{t("workspace.subtitle", "Escolha o que fazer e digite o tema.")}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/chat-buddy")}
+                    className="hidden shrink-0 items-center gap-1.5 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1.5 text-xs font-semibold text-secondary transition-colors hover:bg-secondary/20 sm:inline-flex"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" /> {t("workspace.chat", "Prefere conversar?")}
+                  </button>
+                </div>
+                <TabsList className="workspace-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl p-1.5">
                   {settings.studyGenEnabled && (
-                    <TabsTrigger value="study" className="flex items-center justify-center gap-2 rounded-xl text-sm md:text-base py-3.5 px-4 border-2 border-border/60 bg-card text-muted-foreground font-semibold transition-all hover:border-primary/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-lg">
-                      <BookOpen className="h-4 w-4" />
-                      <span className="hidden sm:inline">{t('tabs.study')}</span>
-                    </TabsTrigger>
+                    <TabsTrigger value="study" className="workspace-tab"><BookOpen className="h-4 w-4" /><span>{t('tabs.study')}</span></TabsTrigger>
                   )}
                   {settings.exercisesEnabled && (
-                    <TabsTrigger value="exercises" className="flex items-center justify-center gap-2 rounded-xl text-sm md:text-base py-3.5 px-4 border-2 border-border/60 bg-card text-muted-foreground font-semibold transition-all hover:border-primary/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-lg">
-                      <PenTool className="h-4 w-4" />
-                      <span className="hidden sm:inline">{t('tabs.exercises')}</span>
-                    </TabsTrigger>
+                    <TabsTrigger value="exercises" className="workspace-tab"><PenTool className="h-4 w-4" /><span>{t('tabs.exercises')}</span></TabsTrigger>
                   )}
-                  <TabsTrigger value="plan" className="flex items-center justify-center gap-2 rounded-xl text-sm md:text-base py-3.5 px-4 border-2 border-border/60 bg-card text-muted-foreground font-semibold transition-all hover:border-primary/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-lg">
-                    <CalendarDays className="h-4 w-4" />
-                    <span className="hidden sm:inline">{t('tabs.plan')}</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="account" className="flex items-center justify-center gap-2 rounded-xl text-sm md:text-base py-3.5 px-4 border-2 border-border/60 bg-card text-muted-foreground font-semibold transition-all hover:border-primary/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-lg">
-                    <BarChart3 className="h-4 w-4" />
-                    <span className="hidden sm:inline">{t('tabs.account', 'Conta')}</span>
-                  </TabsTrigger>
-
-                  <TabsTrigger value="history" className="flex items-center justify-center gap-2 rounded-xl text-sm md:text-base py-3.5 px-4 border-2 border-border/60 bg-card text-muted-foreground font-semibold transition-all hover:border-primary/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-lg">
-                    <History className="h-4 w-4" />
-                    <span className="hidden sm:inline">{t('tabs.history')}</span>
-                  </TabsTrigger>
-
-                  <TabsTrigger value="pro" aria-label={t("proHub.tab")} className="flex items-center justify-center gap-2 rounded-xl text-sm py-3.5 px-2 border-2 border-buddy/40 bg-card text-buddy font-semibold data-[state=active]:bg-buddy data-[state=active]:text-buddy-foreground"><Crown className="h-4 w-4 shrink-0" /><span>Pro</span></TabsTrigger>
+                  <TabsTrigger value="plan" className="workspace-tab"><CalendarDays className="h-4 w-4" /><span>{t('tabs.plan')}</span></TabsTrigger>
+                  <TabsTrigger value="history" className="workspace-tab"><History className="h-4 w-4" /><span>{t('tabs.history')}</span></TabsTrigger>
+                  <TabsTrigger value="account" className="workspace-tab"><BarChart3 className="h-4 w-4" /><span>{t('tabs.account', 'Conta')}</span></TabsTrigger>
+                  <TabsTrigger value="pro" aria-label={t("proHub.tab")} className="workspace-tab workspace-tab--pro"><Crown className="h-4 w-4" /><span>Pro</span></TabsTrigger>
                 </TabsList>
 
                 <AnimatePresence mode="wait">
@@ -879,17 +860,17 @@ const Index = () => {
                     className="mt-6"
                   >
                     {activeTab === "study" ? (
-                      <div className="liquid-glass p-6 md:p-8">
+                      <div className="workspace-panel">
                         <StudyForm onSubmit={handleSubmit} isLoading={isLoading} presetTema={presetTema} presetModoResumo={presetModoResumo} />
                       </div>
                     ) : activeTab === "exercises" ? (
-                      <div className="liquid-glass p-6 md:p-8">
+                      <div className="workspace-panel">
                         <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
                           <ExerciseForm key={exercisePresetTema ?? 'blank'} onSubmit={handleExerciseSubmit} isLoading={isExerciseLoading} presetTema={exercisePresetTema} />
                         </Suspense>
                       </div>
                     ) : activeTab === "plan" ? (
-                      <div className="liquid-glass p-6 md:p-8">
+                      <div className="workspace-panel">
                         <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
                           <StudyPlanForm
                             key={planPreset?.id ?? "blank"}
@@ -924,13 +905,6 @@ const Index = () => {
                   </motion.div>
                 </AnimatePresence>
               </Tabs>
-
-              {/* Veja funcionando */}
-              {deferredReady && (
-                <Suspense fallback={null}>
-                  <HowItWorks onOpenTab={setActiveTab} />
-                </Suspense>
-              )}
 
               {/* Feature Banner Carousel */}
               {deferredReady ? (
