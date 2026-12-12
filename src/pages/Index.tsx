@@ -955,6 +955,7 @@ const Index = () => {
                 />
               </Suspense>
               {/* Chat de continuação sobre o estudo gerado */}
+              <div id="study-chat" className="scroll-mt-28" />
               <Suspense fallback={null}>
                 <StudyChat
                   tema={currentTema}
