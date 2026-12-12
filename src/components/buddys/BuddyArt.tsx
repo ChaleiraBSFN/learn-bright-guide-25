@@ -47,12 +47,60 @@ function hueShift(hex: string, deg: number) {
 const SPARK = (x: number, y: number, r = 4) => `M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z`;
 const RAINBOW = ["#F43F5E", "#F59E0B", "#FDE047", "#22C55E", "#38BDF8", "#8B5CF6", "#EC4899"];
 
-/** Corpo "mochi": redondinho e um pouco mais largo embaixo. */
-const BODY = "M60 34 C86 34 98 52 98 73 C98 94 83 105 60 105 C37 105 22 94 22 73 C22 52 34 34 60 34 Z";
-/** Acessórios que não ocupam o topo da cabeça (aí aparece o topetinho). */
+/* ---------------- Personalidade de cada Buddy ---------------- */
+
+/** Formatos de corpo: contorno, topo da cabeça, distância das orelhas e dos braços ao centro. */
+const SHAPES = {
+  redondo: { d: "M60 34 C86 34 98 52 98 73 C98 94 83 105 60 105 C37 105 22 94 22 73 C22 52 34 34 60 34 Z", top: 34, ear: 20, arm: 36 },
+  gota: { d: "M60 24 C68 38 98 50 98 74 C98 95 83 105 60 105 C37 105 22 95 22 74 C22 50 52 38 60 24 Z", top: 26, ear: 0, arm: 36 },
+  quadrado: { d: "M36 38 H84 Q97 38 97 51 V92 Q97 105 84 105 H36 Q23 105 23 92 V51 Q23 38 36 38 Z", top: 38, ear: 22, arm: 37 },
+  pera: { d: "M60 36 C76 36 85 47 87 59 C90 69 101 79 100 91 C99 102 85 106 60 106 C35 106 21 102 20 91 C19 79 30 69 33 59 C35 47 44 36 60 36 Z", top: 36, ear: 15, arm: 39 },
+  alto: { d: "M60 28 C81 28 91 48 91 70 C91 94 80 106 60 106 C40 106 29 94 29 70 C29 48 39 28 60 28 Z", top: 28, ear: 17, arm: 31 },
+  feijao: { d: "M60 43 C90 41 104 58 102 76 C100 96 84 105 60 105 C36 105 18 96 18 76 C16 58 30 45 60 43 Z", top: 43, ear: 26, arm: 42 },
+} as const;
+type Shape = keyof typeof SHAPES;
+
+/** Expressões (nenhuma chorando). */
+type Face = "feliz" | "radiante" | "furioso" | "serio" | "confiante" | "travesso" | "calmo" | "surpreso" | "fofo" | "bravinho";
+type Ears = "nenhuma" | "gato" | "coelho" | "urso" | "chifres";
+type Pattern = "lisa" | "pintas" | "listras";
+
+const FACES: Face[] = ["feliz", "radiante", "furioso", "serio", "confiante", "travesso", "calmo", "surpreso", "fofo", "bravinho"];
+const SHAPE_KEYS = Object.keys(SHAPES) as Shape[];
+const EARS: Ears[] = ["nenhuma", "gato", "coelho", "urso", "chifres"];
+const PATTERNS: Pattern[] = ["lisa", "pintas", "listras"];
+
+/** Algumas expressões combinam com o acessório. */
+const FACE_BY_FEATURE: Partial<Record<Feature, Face>> = {
+  flame: "furioso", lava: "furioso", helmet: "bravinho", crown: "confiante", halo: "calmo",
+  glasses: "serio", hourglass: "serio", headphones: "radiante", bow: "fofo", star: "radiante",
+};
+
+function hash(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/** Rosto, corpo, orelhas e padrão de um Buddy (fixos para cada espécie). */
+export function personalityOf(sp: Species) {
+  const pick = <T,>(list: T[], seed: string) => list[hash(sp.id + seed) % list.length];
+  return {
+    face: FACE_BY_FEATURE[sp.feature] ?? pick(FACES, "rosto"),
+    shape: pick(SHAPE_KEYS, "corpo"),
+    ears: pick(EARS, "orelha"),
+    pattern: pick(PATTERNS, "padrao"),
+  };
+}
+
+/** Acessórios que não ocupam o topo da cabeça. */
 const NON_TOP: Feature[] = ["glasses", "compass", "scroll", "letter", "sun", "galaxy", "stars", "scarf", "wings", "book", "ring", "bubble", "quill"];
 /** Acessórios que ficam na barriga (aí a barriga fica lisa). */
 const ON_BELLY: Feature[] = ["compass", "scroll", "letter", "sun", "galaxy", "stars", "scarf"];
+/** Acessórios que cobrem a cabeça (aí não há orelhas). */
+/** Acessórios do topo da cabeça: acompanham a altura do corpo. */
+const ON_TOP: Feature[] = ["orbit", "antenna", "crystal", "apple", "halo", "sprout", "mushroom", "drop", "lava", "flowers", "nemes", "laurel", "helmet", "hourglass", "crown", "flame", "cap", "star", "bow", "comet", "moon", "beret"];
+const HEADWEAR: Feature[] = ["helmet", "nemes", "mushroom", "cap", "headphones", "beret", "owl", "crystal", "laurel", "flowers"];
 
 /** Desenho da família na barriga. */
 function bellyMark(f: Family, color: string): ReactNode {
@@ -67,34 +115,173 @@ function bellyMark(f: Family, color: string): ReactNode {
   }
 }
 
-/** Desenho de um Buddy. Filhote é menor e de olhos enormes; Jovem ganha o acessório; Mestre ganha aura. */
+/** Orelhas (atrás do corpo). */
+function earsArt(kind: Ears, top: number, dx: number, fill: string, line: string, inner: string): ReactNode {
+  if (kind === "nenhuma" || dx === 0) return null;
+  const L = 60 - dx, R = 60 + dx;
+  const st = { stroke: line, strokeWidth: 2, strokeLinejoin: "round" as const };
+  switch (kind) {
+    case "gato": return (
+      <g>
+        <path d={`M${L - 8} ${top + 10} L${L - 6} ${top - 10} L${L + 10} ${top + 2} Z`} fill={fill} {...st} />
+        <path d={`M${R + 8} ${top + 10} L${R + 6} ${top - 10} L${R - 10} ${top + 2} Z`} fill={fill} {...st} />
+        <path d={`M${L - 4} ${top + 5} L${L - 4} ${top - 4} L${L + 4} ${top + 2} Z`} fill={inner} />
+        <path d={`M${R + 4} ${top + 5} L${R + 4} ${top - 4} L${R - 4} ${top + 2} Z`} fill={inner} />
+      </g>
+    );
+    case "coelho": return (
+      <g>
+        <ellipse cx={L + 2} cy={top - 8} rx="6.5" ry="15" fill={fill} transform={`rotate(-14 ${L + 2} ${top - 8})`} {...st} />
+        <ellipse cx={R - 2} cy={top - 8} rx="6.5" ry="15" fill={fill} transform={`rotate(14 ${R - 2} ${top - 8})`} {...st} />
+        <ellipse cx={L + 2} cy={top - 7} rx="3" ry="10" fill={inner} transform={`rotate(-14 ${L + 2} ${top - 7})`} />
+        <ellipse cx={R - 2} cy={top - 7} rx="3" ry="10" fill={inner} transform={`rotate(14 ${R - 2} ${top - 7})`} />
+      </g>
+    );
+    case "urso": return (
+      <g>
+        <circle cx={L - 2} cy={top + 3} r="8.5" fill={fill} {...st} />
+        <circle cx={R + 2} cy={top + 3} r="8.5" fill={fill} {...st} />
+        <circle cx={L - 2} cy={top + 3} r="4.2" fill={inner} />
+        <circle cx={R + 2} cy={top + 3} r="4.2" fill={inner} />
+      </g>
+    );
+    case "chifres": return (
+      <g fill="#FEF3C7" {...st}>
+        <path d={`M${L - 2} ${top + 6} C${L - 6} ${top - 4} ${L - 4} ${top - 10} ${L + 2} ${top - 12} C${L} ${top - 6} ${L + 4} ${top} ${L + 6} ${top + 4} Z`} />
+        <path d={`M${R + 2} ${top + 6} C${R + 6} ${top - 4} ${R + 4} ${top - 10} ${R - 2} ${top - 12} C${R} ${top - 6} ${R - 4} ${top} ${R - 6} ${top + 4} Z`} />
+      </g>
+    );
+    default: return null;
+  }
+}
+
+/** Padrão no corpo (dentro do contorno). */
+function patternArt(kind: Pattern, top: number, color: string): ReactNode {
+  if (kind === "pintas") return <g fill={color} opacity="0.32">{[[34, 60, 4.5], [88, 58, 3.5], [30, 74, 3], [92, 76, 4], [70, top + 9, 3], [48, top + 7, 2.4]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}</g>;
+  if (kind === "listras") return <g stroke={color} strokeWidth="3.5" strokeLinecap="round" opacity="0.3" fill="none"><path d={`M46 ${top + 3} Q60 ${top + 9} 74 ${top + 3}`} /><path d={`M40 ${top + 10} Q60 ${top + 17} 80 ${top + 10}`} /><path d={`M24 66 Q30 70 26 78 M96 66 Q90 70 94 78`} /></g>;
+  return null;
+}
+
+/** Olhos e boca de cada expressão. lid = cor do corpo para as pálpebras. */
+function faceArt(face: Face, stage: StageKey, iris: string, lid: string, blinkClass: string): ReactNode {
+  const big = stage === "filhote" ? 1.12 : stage === "jovem" ? 1 : 0.95;
+  const rx = 8 * big, ry = 9.4 * big;
+  const open = (cx: number, k = 1) => (
+    <g key={`o${cx}`}>
+      <ellipse cx={cx} cy="66" rx={rx * k} ry={ry * k} fill={INK} />
+      <ellipse cx={cx} cy={66 + ry * k * 0.42} rx={rx * k * 0.72} ry={ry * k * 0.42} fill={iris} opacity="0.9" />
+      <ellipse cx={cx - rx * k * 0.32} cy={66 - ry * k * 0.36} rx={rx * k * 0.42} ry={ry * k * 0.36} fill="#FFFFFF" />
+      <circle cx={cx + rx * k * 0.38} cy={66 + ry * k * 0.34} r={rx * k * 0.18} fill="#FFFFFF" opacity="0.9" />
+    </g>
+  );
+  const arcUp = (cx: number) => <path key={`u${cx}`} d={`M${cx - 7} 68 Q${cx} 58 ${cx + 7} 68`} stroke={INK} strokeWidth="3.2" strokeLinecap="round" fill="none" />;
+  const arcDown = (cx: number) => <path key={`d${cx}`} d={`M${cx - 7} 64 Q${cx} 71 ${cx + 7} 64`} stroke={INK} strokeWidth="3.2" strokeLinecap="round" fill="none" />;
+  /** Pálpebra de cima cortando o olho: inner/outer = altura da borda no lado de dentro/fora. */
+  const lidCut = (cx: number, outer: number, inner: number, brow = true) => {
+    const toCenter = cx < 60 ? 1 : -1;
+    const xo = cx - toCenter * 12, xi = cx + toCenter * 12;
+    return (
+      <g key={`l${cx}`}>
+        <path d={`M${xo} 50 L${xi} 50 L${xi} ${inner} L${xo} ${outer} Z`} fill={lid} />
+        {brow && <path d={`M${xo + toCenter * 2} ${outer - 2.5} L${xi - toCenter * 2} ${inner - 2.5}`} stroke={INK} strokeWidth="3.2" strokeLinecap="round" />}
+      </g>
+    );
+  };
+  const brows = (y1: number, y2: number) => (
+    <g stroke={INK} strokeWidth="2.6" strokeLinecap="round" fill="none">
+      <path d={`M40 ${y1} Q47 ${y1 - 3} 54 ${y1 + 1}`} />
+      <path d={`M66 ${y2 + 1} Q73 ${y2 - 3} 80 ${y2}`} />
+    </g>
+  );
+  const mouthOpen = (w = 5.5) => (
+    <g>
+      <path d={`M${60 - w} 77.5 Q60 ${80 + w * 1.2} ${60 + w} 77.5 Z`} fill="#7F1D1D" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+      <ellipse cx="60" cy={78.6 + w * 0.6} rx={w * 0.58} ry="1.9" fill="#FB7185" />
+    </g>
+  );
+  const blink = (eyes: ReactNode) => <g className={blinkClass} style={{ transformOrigin: "60px 66px" }}>{eyes}</g>;
+
+  switch (face) {
+    case "feliz": return <g>{blink([open(47), open(73)])}{mouthOpen()}</g>;
+    case "radiante": return (
+      <g>{arcUp(47)}{arcUp(73)}
+        <path d="M50 76 Q60 91 70 76 Z" fill="#7F1D1D" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M51.5 77 L68.5 77 L67.5 79.5 L52.5 79.5 Z" fill="#FFFFFF" />
+        <ellipse cx="60" cy="85" rx="4" ry="2" fill="#FB7185" />
+      </g>
+    );
+    case "furioso": return (
+      <g>{open(47, 0.92)}{open(73, 0.92)}{lidCut(47, 55, 63)}{lidCut(73, 55, 63)}
+        <rect x="51" y="77" width="18" height="7" rx="3" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
+        <path d="M55.5 77 V84 M60 77 V84 M64.5 77 V84 M51 80.5 H69" stroke={INK} strokeWidth="1" />
+      </g>
+    );
+    case "serio": return (
+      <g>{open(47, 0.9)}{open(73, 0.9)}{lidCut(47, 62, 62, false)}{lidCut(73, 62, 62, false)}
+        <path d="M40 57 L54 57 M66 57 L80 57" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M55 80 L65 80" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+    );
+    case "confiante": return (
+      <g>{blink([open(47), open(73)])}{lidCut(47, 60, 60, false)}{brows(55, 51)}
+        <path d="M53 79 Q61 84 67 76" stroke={INK} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      </g>
+    );
+    case "travesso": return (
+      <g>{open(47)}
+        <path d="M66 63 L74 66.5 L66 70" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M54 78 Q60 83 66 78" stroke={INK} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M57 80.5 Q57 87 60.5 87 Q64 87 64 80.5 Z" fill="#FB7185" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M60.5 81.5 V85" stroke="#BE123C" strokeWidth="1" />
+      </g>
+    );
+    case "calmo": return (
+      <g>{arcDown(47)}{arcDown(73)}
+        <path d="M55.5 78.5 Q60 82.5 64.5 78.5" stroke={INK} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      </g>
+    );
+    case "surpreso": return (
+      <g>{blink([open(47, 1.06), open(73, 1.06)])}{brows(53, 53)}
+        <ellipse cx="60" cy="81" rx="3.4" ry="4" fill="#7F1D1D" stroke={INK} strokeWidth="1.8" />
+      </g>
+    );
+    case "fofo": return (
+      <g>{blink([open(47, 1.08), open(73, 1.08)])}
+        <path d="M55 78 Q57.5 81.5 60 78 Q62.5 81.5 65 78" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </g>
+    );
+    case "bravinho": return (
+      <g>{open(47)}{open(73)}{lidCut(47, 57, 61)}{lidCut(73, 57, 61)}
+        <path d="M55 81 Q60 77.5 65 81" stroke={INK} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      </g>
+    );
+    default: return null;
+  }
+}
+
+/** Desenho de um Buddy: cada espécie tem rosto, corpo, orelhas e padrão próprios. */
 export function BuddyArt({ species, stage = "jovem", locked = false, size = 120, className = "", still = false, shiny = false }: Props) {
   const uid = useId().replace(/:/g, "");
   const supremo = species.rarity === "supremo";
   const [c1, c2] = locked ? ["#334155", "#1E293B"] : shiny ? [hueShift(species.colors[0], 150), hueShift(species.colors[1], 150)] : species.colors;
   const line = locked ? "#0F172A" : darken(c2, 0.38);
   const scale = stage === "filhote" ? 0.8 : stage === "jovem" ? 0.92 : 1;
-  const eye = stage === "filhote" ? { rx: 9, ry: 10.5 } : stage === "jovem" ? { rx: 8, ry: 9.4 } : { rx: 7.6, ry: 9 };
   const showFeature = !locked && (stage !== "filhote" || species.feature === "glasses" || supremo);
   const aura = !locked && (stage === "mestre" || supremo);
   const famColor = FAMILIES[species.family].color;
-  const tuft = !locked && (!showFeature || NON_TOP.includes(species.feature));
+  const pers = personalityOf(species);
+  const shape = SHAPES[pers.shape];
+  const ears: Ears = showFeature && HEADWEAR.includes(species.feature) ? "nenhuma" : pers.ears;
+  const tuft = !locked && ears === "nenhuma" && pers.shape !== "gota" && (!showFeature || NON_TOP.includes(species.feature));
   const plainBelly = showFeature && ON_BELLY.includes(species.feature);
   const iris = darken(mix(c2, famColor, 0.35), 0.15);
-
-  const eyeAt = (cx: number) => (
-    <g key={cx}>
-      <ellipse cx={cx} cy="66" rx={eye.rx} ry={eye.ry} fill={INK} />
-      <ellipse cx={cx} cy={66 + eye.ry * 0.42} rx={eye.rx * 0.72} ry={eye.ry * 0.42} fill={iris} opacity="0.9" />
-      <ellipse cx={cx - eye.rx * 0.32} cy={66 - eye.ry * 0.36} rx={eye.rx * 0.42} ry={eye.ry * 0.36} fill="#FFFFFF" />
-      <circle cx={cx + eye.rx * 0.38} cy={66 + eye.ry * 0.34} r={eye.rx * 0.18} fill="#FFFFFF" opacity="0.9" />
-    </g>
-  );
+  const topShift = shape.top - 34;
+  const lid = `url(#b${uid})`;
 
   return (
     <svg viewBox="0 0 120 120" width={size} height={size} className={`${still ? "" : "buddy-float"} ${className}`} role="img" aria-label={locked ? "???" : species.name}>
       <defs>
-        <radialGradient id={`b${uid}`} cx="0.36" cy="0.3" r="0.85">
+        <radialGradient id={`b${uid}`} gradientUnits="userSpaceOnUse" cx="49" cy="55" r="66">
           <stop offset="0" stopColor={locked ? c1 : lighten(c1, 0.3)} />
           <stop offset="0.5" stopColor={c1} />
           <stop offset="1" stopColor={c2} />
@@ -115,7 +302,7 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
           <stop offset="0" stopColor="#000" stopOpacity="0.28" />
           <stop offset="1" stopColor="#000" stopOpacity="0" />
         </radialGradient>
-        <clipPath id={`c${uid}`}><path d={BODY} /></clipPath>
+        <clipPath id={`c${uid}`}><path d={shape.d} /></clipPath>
       </defs>
 
       {aura && (
@@ -153,63 +340,52 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
         {/* sombra */}
         <ellipse cx="60" cy="108" rx="32" ry="5.5" fill={`url(#h${uid})`} />
         {showFeature && behind(species.feature, c2)}
-        {/* braços (atrás do corpo) */}
+        {/* orelhas e braços (atrás do corpo) */}
+        {earsArt(ears, shape.top, shape.ear, c1, line, locked ? "#1E293B" : lighten("#FB7185", 0.35))}
         <g fill={`url(#l${uid})`} stroke={line} strokeWidth="2">
-          <ellipse cx="24" cy="78" rx="6.5" ry="9.5" transform="rotate(24 24 78)" />
-          <ellipse cx="96" cy="78" rx="6.5" ry="9.5" transform="rotate(-24 96 78)" />
+          <ellipse cx={60 - shape.arm} cy="80" rx="6.5" ry="9.5" transform={`rotate(24 ${60 - shape.arm} 80)`} />
+          <ellipse cx={60 + shape.arm} cy="80" rx="6.5" ry="9.5" transform={`rotate(-24 ${60 + shape.arm} 80)`} />
         </g>
-        {/* topetinho */}
-        {tuft && <path d="M58 36 C54 26 62 20 66 25 C62 24 60 28 62 35" fill={c1} stroke={line} strokeWidth="2" strokeLinejoin="round" />}
+        {tuft && <path d={`M58 ${shape.top + 2} C54 ${shape.top - 8} 62 ${shape.top - 14} 66 ${shape.top - 9} C62 ${shape.top - 10} 60 ${shape.top - 6} 62 ${shape.top + 1}`} fill={c1} stroke={line} strokeWidth="2" strokeLinejoin="round" />}
         {/* corpo */}
-        <path d={BODY} fill={`url(#b${uid})`} />
+        <path d={shape.d} fill={`url(#b${uid})`} />
         <g clipPath={`url(#c${uid})`}>
-          <path d={BODY} fill={`url(#s${uid})`} />
-          {!locked && <ellipse cx="60" cy="90" rx="21" ry="15" fill={lighten(c1, 0.55)} opacity="0.75" />}
+          {!locked && patternArt(pers.pattern, shape.top, darken(c2, 0.15))}
+          <path d={shape.d} fill={`url(#s${uid})`} />
+          {!locked && <ellipse cx="60" cy="91" rx="21" ry="15" fill={lighten(c1, 0.55)} opacity="0.75" />}
           {!locked && !plainBelly && bellyMark(species.family, darken(c2, 0.1))}
         </g>
-        <path d={BODY} fill="none" stroke={line} strokeWidth="2.2" />
+        <path d={shape.d} fill="none" stroke={line} strokeWidth="2.2" />
         {/* brilho */}
-        {!locked && <ellipse cx="43" cy="47" rx="9" ry="4.5" fill="#FFFFFF" opacity="0.55" transform="rotate(-28 43 47)" />}
-        {!locked && <circle cx="55" cy="41" r="2" fill="#FFFFFF" opacity="0.7" />}
+        {!locked && <ellipse cx="42" cy={Math.max(46, shape.top + 12)} rx="8.5" ry="4.2" fill="#FFFFFF" opacity="0.55" transform={`rotate(-28 42 ${Math.max(46, shape.top + 12)})`} />}
         {/* pés com almofadinhas */}
         {[46, 74].map((x) => (
           <g key={x}>
-            <ellipse cx={x} cy="103" rx="9.5" ry="5.5" fill={`url(#l${uid})`} stroke={line} strokeWidth="2" />
-            {!locked && [-4, 0, 4].map((d) => <circle key={d} cx={x + d} cy={d === 0 ? 101.4 : 102.4} r="1.3" fill={lighten(c1, 0.6)} />)}
+            <ellipse cx={x} cy="104" rx="9.5" ry="5.5" fill={`url(#l${uid})`} stroke={line} strokeWidth="2" />
+            {!locked && [-4, 0, 4].map((d) => <circle key={d} cx={x + d} cy={d === 0 ? 102.4 : 103.4} r="1.3" fill={lighten(c1, 0.6)} />)}
           </g>
         ))}
 
         {!locked && (
           <g>
-            <g className={still ? "" : "buddy-blink"} style={{ transformOrigin: "60px 66px" }}>
-              {eyeAt(47)}
-              {eyeAt(73)}
-            </g>
             {/* bochechas */}
             {[34, 86].map((x) => (
               <g key={x}>
                 <ellipse cx={x} cy="79" rx="6.5" ry="3.8" fill="#FB7185" opacity="0.5" />
-                <path d={`M${x - 3} ${80} L${x - 1.5} ${77.5} M${x} ${80} L${x + 1.5} ${77.5} M${x + 3} ${80} L${x + 4.5} ${77.5}`} stroke="#FFFFFF" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
+                <path d={`M${x - 3} 80 L${x - 1.5} 77.5 M${x} 80 L${x + 1.5} 77.5 M${x + 3} 80 L${x + 4.5} 77.5`} stroke="#FFFFFF" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
               </g>
             ))}
-            {/* boca */}
-            {stage === "filhote" ? (
-              <path d="M55 78 Q57.5 81.5 60 78 Q62.5 81.5 65 78" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            ) : (
-              <g>
-                <path d={stage === "mestre" ? "M52.5 77 Q60 88 67.5 77 Z" : "M54.5 77.5 Q60 86 65.5 77.5 Z"} fill="#7F1D1D" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-                <ellipse cx="60" cy={stage === "mestre" ? 82.6 : 81.6} rx={stage === "mestre" ? 3.8 : 3} ry="1.9" fill="#FB7185" />
-              </g>
-            )}
+            {faceArt(pers.face, stage, iris, lid, still ? "" : "buddy-blink")}
           </g>
         )}
-        {locked && <text x="60" y="80" textAnchor="middle" fontSize="26" fontWeight="900" fill="#64748B">?</text>}
-        {showFeature && front(species.feature, c1, c2)}
+        {locked && <text x="60" y="82" textAnchor="middle" fontSize="26" fontWeight="900" fill="#64748B">?</text>}
+        {showFeature && (
+          <g transform={ON_TOP.includes(species.feature) ? `translate(0 ${topShift})` : undefined}>{front(species.feature, c1, c2)}</g>
+        )}
       </g>
     </svg>
   );
 }
-
 
 /** Partes desenhadas atrás do corpo (asas, anéis, chamas…). */
 function behind(f: Feature, c2: string): ReactNode {
@@ -243,7 +419,7 @@ function front(f: Feature, c1: string, c2: string): ReactNode {
     case "flowers": return <g>{[[42, 36], [60, 30], [78, 36]].map(([x, y], i) => <g key={i}>{[0, 72, 144, 216, 288].map((a) => <circle key={a} cx={x + Math.cos((a * Math.PI) / 180) * 4.5} cy={y + Math.sin((a * Math.PI) / 180) * 4.5} r="3.6" fill={i === 1 ? "#F9A8D4" : "#FDE68A"} />)}<circle cx={x} cy={y} r="2.6" fill="#F59E0B" /></g>)}</g>;
     case "scroll": return <g><rect x="46" y="80" width="28" height="14" rx="3" fill="#FEF9C3" stroke="#A16207" strokeWidth="1.8" /><path d="M51 85 L69 85 M51 89 L64 89" stroke="#A16207" strokeWidth="1.5" /></g>;
     case "owl": return <g><path d="M34 46 L30 28 L46 40 Z" fill={c2} /><path d="M86 46 L90 28 L74 40 Z" fill={c2} /><path d="M56 72 L60 77 L64 72 Z" fill="#F59E0B" /></g>;
-    case "nemes": return <g><path d="M30 60 C30 34 90 34 90 60 L94 82 L82 70 L82 52 C74 44 46 44 38 52 L38 70 L26 82 Z" fill="#FBBF24" /><path d="M36 52 L84 52 M33 60 L87 60 M31 68 L89 68" stroke="#1D4ED8" strokeWidth="2.5" /></g>;
+    case "nemes": return <g><path d="M30 60 C30 34 90 34 90 60 L94 82 L82 70 L82 52 C74 44 46 44 38 52 L38 70 L26 82 Z" fill="#FBBF24" /><path d="M40 45 Q60 38 80 45 M37 51 Q60 43 83 51 M31 60 L38 60 M82 60 L89 60 M30 68 L38 68 M82 68 L90 68" stroke="#1D4ED8" strokeWidth="2.5" fill="none" /></g>;
     case "laurel": return <g fill="#65A30D">{[0, 1, 2, 3].map((i) => <ellipse key={`l${i}`} cx={38 + i * 5} cy={44 - i * 3} rx="4" ry="2.2" transform={`rotate(-35 ${38 + i * 5} ${44 - i * 3})`} />)}{[0, 1, 2, 3].map((i) => <ellipse key={`r${i}`} cx={82 - i * 5} cy={44 - i * 3} rx="4" ry="2.2" transform={`rotate(35 ${82 - i * 5} ${44 - i * 3})`} />)}</g>;
     case "helmet": return <g><path d="M28 58 C28 26 92 26 92 58 Z" fill="#94A3B8" stroke="#334155" strokeWidth="2" /><path d="M60 26 C60 18 70 12 74 14 C70 18 66 22 64 28" fill="#EF4444" /><rect x="40" y="52" width="40" height="6" rx="2" fill="#334155" /></g>;
     case "hourglass": return <g><rect x="50" y="18" width="20" height="3" rx="1.5" fill="#92400E" /><rect x="50" y="39" width="20" height="3" rx="1.5" fill="#92400E" /><path d="M52 21 L68 21 L60 30 L68 39 L52 39 L60 30 Z" fill="#FEF3C7" stroke="#92400E" strokeWidth="1.5" /><path d="M55 37 L65 37 L60 32 Z" fill="#F59E0B" /></g>;

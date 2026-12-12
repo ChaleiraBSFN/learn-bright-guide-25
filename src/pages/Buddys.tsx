@@ -90,6 +90,7 @@ export default function Buddys() {
                 <p className="pt-1 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Gift className="mr-1 inline h-3.5 w-3.5" />{tx("Benefícios ativos")}</p>
                 {perkChips(activePerks(state))}
                 {collectionBonus(state) > 0 && <p className="text-[11px] text-muted-foreground">{tx("Inclui +{n}% de XP pelo tamanho da coleção.").replace("{n}", String(collectionBonus(state)))}</p>}
+                <p className="text-[11px] font-semibold text-primary">{tx("Troque quando quiser: toque em qualquer Buddy da coleção e escolha “Escolher como companheiro”.")}</p>
               </div>
               <Button variant="hero" className="shrink-0 gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
             </>
