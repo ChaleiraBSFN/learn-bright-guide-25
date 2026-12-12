@@ -94,7 +94,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
   }, [content]);
 
   const [active, setActive] = useState(navParts[0]?.id);
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -113,7 +113,8 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
         const el = rootRef.current; if (!el) return;
         const r = el.getBoundingClientRect();
         const total = r.height - window.innerHeight;
-        setProgress(total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1);
+        const v = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+        if (barRef.current) barRef.current.style.transform = `scaleX(${v})`;
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -124,7 +125,10 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
 
   // Mantém a pílula ativa visível na barra.
   useEffect(() => {
-    navRef.current?.querySelector<HTMLElement>(`[data-nav="${active}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    // Só rola a barra na horizontal: scrollIntoView também movia a página inteira.
+    const nav = navRef.current;
+    const pill = nav?.querySelector<HTMLElement>(`[data-nav="${active}"]`);
+    if (nav && pill) nav.scrollTo({ left: pill.offsetLeft - nav.clientWidth / 2 + pill.clientWidth / 2, behavior: "smooth" });
   }, [active]);
 
   const goTo = (id: string) => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -146,7 +150,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
           </header>
 
           <nav aria-label={t("result.sections", "Partes do material")} className="sticky top-[57px] z-30 -mx-4 bg-background/95 px-4 py-2 sm:top-[73px] md:mx-0 md:rounded-2xl md:px-2">
-            <div ref={navRef} className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={navRef} className="relative flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {navParts.map((p) => (
                 <button key={p.id} type="button" data-nav={p.id} onClick={() => goTo(p.id)}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${active === p.id ? "bg-primary text-primary-foreground shadow" : "bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground"}`}>
@@ -155,7 +159,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
               ))}
             </div>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${progress * 100}%` }} />
+              <div ref={barRef} className="h-full origin-left rounded-full bg-gradient-to-r from-primary to-secondary" style={{ transform: "scaleX(0)" }} />
             </div>
           </nav>
         </>
