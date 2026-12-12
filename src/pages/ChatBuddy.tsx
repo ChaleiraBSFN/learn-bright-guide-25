@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettings";
-import { ArrowLeft, Send, Sparkles, Trash2, ImagePlus, X, Copy, Check, Square, RefreshCw } from "lucide-react";
+import { ArrowLeft, Send, Sparkles, Plus, ImagePlus, X, Copy, Check, Square, RefreshCw, Lightbulb, CalendarDays, Code2, PenLine } from "lucide-react";
+import { PageHero } from "@/components/ui-lb/PageHero";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { SEO } from "@/components/SEO";
@@ -149,6 +150,67 @@ const MessageActions = ({ text, canRegenerate, onRegenerate }: { text: string; c
     </div>
   );
 };
+
+const ChatBubble = memo(function ChatBubble({ m, isLast, streaming, onRegenerate }: { m: ChatMessage; isLast: boolean; streaming: boolean; onRegenerate: () => void }) {
+  if (m.role === "model" && !m.text && (!m.images || m.images.length === 0)) return null;
+  const isUser = m.role === "user";
+  return (
+    <div className={`flex gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
+      {!isUser && <img src={learnBuddyLogo} alt="" className="mt-0.5 h-8 w-8 shrink-0 self-start rounded-xl" />}
+      <div className={`min-w-0 max-w-[88%] overflow-hidden text-sm leading-relaxed sm:max-w-[80%] ${isUser
+        ? "rounded-3xl rounded-br-lg bg-gradient-to-br from-primary to-secondary/90 px-4 py-2.5 text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary))]"
+        : "rounded-3xl rounded-bl-lg bg-card px-4 py-3 ring-1 ring-foreground/10"}`}>
+        {m.images && m.images.length > 0 && (
+          <div className={`flex flex-wrap gap-1.5 ${m.text ? "mb-2" : ""}`}>
+            {m.images.map((img, idx) => (
+              <img key={idx} src={img.preview} alt="" className="max-h-48 rounded-xl object-cover" />
+            ))}
+          </div>
+        )}
+        {!isUser ? (
+                  <div className="prose prose-sm dark:prose-invert max-w-none break-words
+                    prose-headings:font-display prose-headings:font-bold
+                    prose-h1:text-base prose-h1:mt-4 prose-h1:mb-2 prose-h1:pb-1 prose-h1:border-b-2 prose-h1:border-primary/20
+                    prose-h2:text-sm prose-h2:mt-4 prose-h2:mb-2 prose-h2:flex prose-h2:items-center prose-h2:gap-1.5 prose-h2:text-primary
+                    prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-h3:text-foreground/90
+                    prose-p:my-2 prose-p:leading-relaxed prose-p:break-words
+                    prose-ul:my-2 prose-ul:space-y-1.5 prose-ol:my-2 prose-ol:space-y-1.5
+                    prose-li:my-0 prose-li:leading-relaxed prose-li:marker:text-primary prose-li:break-words
+                    prose-strong:text-foreground prose-strong:font-bold
+                    prose-code:text-xs prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none prose-code:break-words
+                    prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:bg-primary/5 prose-blockquote:py-1 prose-blockquote:px-3 prose-blockquote:my-2 prose-blockquote:not-italic prose-blockquote:rounded-r
+                    prose-hr:my-4 prose-hr:border-foreground/10
+                    prose-a:text-primary prose-a:break-all">
+                    <ReactMarkdown
+                      components={{
+                        pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+                        table: ({ children }) => (
+                          <CopyableBlock text={extractText(children)}>
+                            <table className="text-xs w-full border-collapse">{children}</table>
+                          </CopyableBlock>
+                        ),
+                        th: ({ children }) => (
+                          <th className="bg-muted px-2 py-1.5 border border-foreground/15 text-left">{children}</th>
+                        ),
+                        td: ({ children }) => (
+                          <td className="px-2 py-1.5 border border-foreground/10 align-top">{children}</td>
+                        ),
+                        a: ({ children, href }) => (
+                          <a href={href} target="_blank" rel="noreferrer" className="text-primary underline break-all">{children}</a>
+                        ),
+                      }}
+                    >{m.text}</ReactMarkdown>
+                  </div>
+        ) : (
+          m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>
+        )}
+        {!isUser && m.text && !streaming && (
+          <MessageActions text={m.text} canRegenerate={isLast} onRegenerate={onRegenerate} />
+        )}
+      </div>
+    </div>
+  );
+}, (a, b) => a.m === b.m && a.isLast === b.isLast && a.streaming === b.streaming);
 
 const ChatBuddy = () => {
   const { settings: site } = useSiteSettings();
@@ -421,129 +483,89 @@ const ChatBuddy = () => {
     }
   };
 
+  const regenRef = useRef(regenerate);
+  regenRef.current = regenerate;
+  const chatTitle = site.chat.title.trim() && site.chat.title !== DEFAULT_SITE_SETTINGS.chat.title ? site.chat.title : t("chatBuddy.title", "Chat Buddy");
+  const chatSubtitle = site.chat.subtitle.trim() && site.chat.subtitle !== DEFAULT_SITE_SETTINGS.chat.subtitle ? site.chat.subtitle : t("chatBuddy.subtitle", "Seu tutor IA — pergunte qualquer coisa ✨");
+  const suggestions = site.chat.suggestions.length ? site.chat.suggestions.slice(0, 6) : [
+    t("chatBuddy.s1", "Me explique fotossíntese de forma simples"),
+    t("chatBuddy.s2", "Crie um plano de estudo de 7 dias para matemática"),
+    t("chatBuddy.s3", "Escreva uma função em Python para ordenar lista"),
+    t("chatBuddy.s4", "Me dê 3 exercícios sobre equação do 2º grau"),
+  ];
+  const SUG_TINTS = ["217 91% 60%", "174 72% 45%", "262 83% 64%", "38 92% 55%", "330 80% 60%", "199 89% 52%"];
+  const SUG_ICONS = [Lightbulb, CalendarDays, Code2, PenLine, Sparkles, ImagePlus];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <SEO title="Chat Buddy — Learn Buddy" description="Converse com o Learn Buddy: tutor IA para exercícios, código, estudos e dúvidas." path="/chat-buddy" />
 
-      <header className="sticky top-0 z-30 border-b-2 border-foreground/15 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/")} aria-label="Voltar"><ArrowLeft className="h-5 w-5" /></Button>
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <img src={learnBuddyLogo} alt="Learn Buddy" className="h-9 w-9 rounded-xl border-2 border-foreground/15 shadow-sm" />
+      <header className="sticky top-0 z-30 border-b border-foreground/10 bg-background/95">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 py-2.5 sm:px-4">
+          <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate("/")} aria-label="Voltar"><ArrowLeft className="h-5 w-5" /></Button>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <span className="relative">
+              <img src={learnBuddyLogo} alt="Learn Buddy" className="h-9 w-9 rounded-2xl ring-2 ring-primary/30" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-background" />
+            </span>
             <div className="min-w-0">
-              <h1 className="font-display text-base sm:text-lg font-bold leading-tight truncate">{site.chat.title.trim() && site.chat.title !== DEFAULT_SITE_SETTINGS.chat.title ? site.chat.title : t("chatBuddy.title", "Chat Buddy")}</h1>
-              <p className="text-[11px] text-muted-foreground leading-tight truncate">{site.chat.subtitle.trim() && site.chat.subtitle !== DEFAULT_SITE_SETTINGS.chat.subtitle ? site.chat.subtitle : t("chatBuddy.subtitle", "Seu tutor IA — pergunte qualquer coisa ✨")}</p>
+              <h1 className="truncate font-display text-base font-bold leading-tight sm:text-lg">{chatTitle}</h1>
+              <p className="truncate text-[11px] leading-tight text-muted-foreground">{loading ? t("chatBuddy.typing", "Digitando…") : chatSubtitle}</p>
             </div>
           </div>
           {messages.length > 0 && (
-            <Button variant="ghost" size="icon" onClick={clearChat} aria-label={t("chatBuddy.clear", "Limpar conversa")} className="text-muted-foreground hover:text-destructive">
-              <Trash2 className="h-4 w-4" />
+            <Button variant="ghost" size="sm" onClick={clearChat} className="gap-1.5 rounded-full text-muted-foreground hover:text-foreground">
+              <Plus className="h-4 w-4" /> <span className="hidden sm:inline">{t("chatBuddy.new", "Nova conversa")}</span>
             </Button>
           )}
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4">
+      <main className="flex-1">
+        <div className="mx-auto max-w-3xl space-y-5 px-3 py-5 sm:px-4 sm:py-8">
           {messages.length === 0 && (
-            <div className="text-center py-10 sm:py-16 px-4 space-y-4">
-              <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 border-2 border-foreground/10 shadow-lg">
-                <Sparkles className="h-8 w-8 text-primary" />
-              </div>
-              <div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold">{t("chatBuddy.heroTitle", "Olá! Em que posso ajudar?")}</h2>
-                <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">{t("chatBuddy.heroDesc", "Pergunte sobre matérias, peça exercícios, ajuda com código, roteiros de estudo, ou envie uma foto de um exercício.")}</p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-xl mx-auto pt-2">
-                {(site.chat.suggestions.length ? site.chat.suggestions.slice(0, 6) : [
-                  t("chatBuddy.s1", "Me explique fotossíntese de forma simples"),
-                  t("chatBuddy.s2", "Crie um plano de estudo de 7 dias para matemática"),
-                  t("chatBuddy.s3", "Escreva uma função em Python para ordenar lista"),
-                  t("chatBuddy.s4", "Me dê 3 exercícios sobre equação do 2º grau"),
-                ]).map((s, i) => (
-                  <button key={i} onClick={() => send(s)} className="chip-glass text-left text-xs sm:text-sm">
-                    {s}
-                  </button>
-                ))}
+            <div className="space-y-8 py-6 sm:py-12">
+              <PageHero
+                align="center"
+                badge="Chat Buddy"
+                icon={Sparkles}
+                title={t("chatBuddy.heroTitle1", "Pergunte")}
+                highlight={t("chatBuddy.heroTitle2", "qualquer coisa.")}
+                subtitle={t("chatBuddy.heroDesc", "Pergunte sobre matérias, peça exercícios, ajuda com código, roteiros de estudo, ou envie uma foto de um exercício.")}
+              />
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {suggestions.map((s, i) => {
+                  const Icon = SUG_ICONS[i % SUG_ICONS.length];
+                  return (
+                    <button key={i} type="button" onClick={() => send(s)}
+                      className="tint-card flex items-center gap-3 p-3.5 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+                      style={{ "--tint": SUG_TINTS[i % SUG_TINTS.length] } as CSSProperties}>
+                      <span className="tint-icon h-10 w-10 rounded-xl"><Icon className="h-5 w-5" /></span>
+                      <span className="text-sm font-medium leading-snug">{s}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
 
-          {messages.map((m, i) => {
-            if (m.role === "model" && !m.text && (!m.images || m.images.length === 0)) return null;
-            return (
-            <Fragment key={i}>
-            <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              {m.role === "model" && (
-                <img src={learnBuddyLogo} alt="" className="h-8 w-8 rounded-lg border border-foreground/15 mr-2 shrink-0 self-start mt-0.5" />
-              )}
-              <div className={`max-w-[85%] sm:max-w-[78%] min-w-0 overflow-hidden rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
-                m.role === "user"
-                  ? "bg-primary text-primary-foreground rounded-br-md"
-                  : "bg-card border-2 border-foreground/10 rounded-bl-md"
-              }`}>
-                {m.images && m.images.length > 0 && (
-                  <div className={`flex flex-wrap gap-1.5 ${m.text ? "mb-2" : ""}`}>
-                    {m.images.map((img, idx) => (
-                      <img key={idx} src={img.preview} alt="" className="max-h-48 rounded-lg border border-foreground/15 object-cover" />
-                    ))}
-                  </div>
-                )}
-                {m.role === "model" ? (
-                  <div className="prose prose-sm dark:prose-invert max-w-none break-words
-                    prose-headings:font-display prose-headings:font-bold
-                    prose-h1:text-base prose-h1:mt-4 prose-h1:mb-2 prose-h1:pb-1 prose-h1:border-b-2 prose-h1:border-primary/20
-                    prose-h2:text-sm prose-h2:mt-4 prose-h2:mb-2 prose-h2:flex prose-h2:items-center prose-h2:gap-1.5 prose-h2:text-primary
-                    prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-h3:text-foreground/90
-                    prose-p:my-2 prose-p:leading-relaxed prose-p:break-words
-                    prose-ul:my-2 prose-ul:space-y-1.5 prose-ol:my-2 prose-ol:space-y-1.5
-                    prose-li:my-0 prose-li:leading-relaxed prose-li:marker:text-primary prose-li:break-words
-                    prose-strong:text-foreground prose-strong:font-bold
-                    prose-code:text-xs prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none prose-code:break-words
-                    prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:bg-primary/5 prose-blockquote:py-1 prose-blockquote:px-3 prose-blockquote:my-2 prose-blockquote:not-italic prose-blockquote:rounded-r
-                    prose-hr:my-4 prose-hr:border-foreground/10
-                    prose-a:text-primary prose-a:break-all">
-                    <ReactMarkdown
-                      components={{
-                        pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
-                        table: ({ children }) => (
-                          <CopyableBlock text={extractText(children)}>
-                            <table className="text-xs w-full border-collapse">{children}</table>
-                          </CopyableBlock>
-                        ),
-                        th: ({ children }) => (
-                          <th className="bg-muted px-2 py-1.5 border border-foreground/15 text-left">{children}</th>
-                        ),
-                        td: ({ children }) => (
-                          <td className="px-2 py-1.5 border border-foreground/10 align-top">{children}</td>
-                        ),
-                        a: ({ children, href }) => (
-                          <a href={href} target="_blank" rel="noreferrer" className="text-primary underline break-all">{children}</a>
-                        ),
-                      }}
-                    >{m.text}</ReactMarkdown>
-                  </div>
-                ) : (
-                  m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>
-                )}
-                {m.role === "model" && m.text && !(loading && i === messages.length - 1) && (
-                  <MessageActions
-                    text={m.text}
-                    canRegenerate={i === messages.length - 1}
-                    onRegenerate={regenerate}
-                  />
-                )}
-              </div>
-            </div>
-            </Fragment>
-          );})}
+          {messages.map((m, i) => (
+            <ChatBubble
+              key={i}
+              m={m}
+              isLast={i === messages.length - 1}
+              streaming={loading && i === messages.length - 1}
+              onRegenerate={() => regenRef.current()}
+            />
+          ))}
 
           {loading && messages[messages.length - 1]?.role === "model" && !messages[messages.length - 1]?.text && (
-            <div className="flex justify-start -mt-2">
-              <div className="ml-10 bg-card border-2 border-foreground/10 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="h-2 w-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="h-2 w-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
+            <div className="flex items-center gap-2">
+              <img src={learnBuddyLogo} alt="" className="h-8 w-8 rounded-xl" />
+              <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-card px-4 py-3 ring-1 ring-foreground/10">
+                <span className="h-2 w-2 animate-bounce rounded-full bg-primary/70" style={{ animationDelay: "0ms" }} />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-secondary/70" style={{ animationDelay: "150ms" }} />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-buddy/70" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
           )}
@@ -551,7 +573,7 @@ const ChatBuddy = () => {
         </div>
       </main>
 
-      <footer className="sticky bottom-0 border-t-2 border-foreground/15 bg-background/90 backdrop-blur-xl">
+      <footer className="sticky bottom-0 bg-gradient-to-t from-background via-background to-background/0 pt-4">
         <div className="max-w-3xl mx-auto px-3 sm:px-4 py-3">
           {pendingImages.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">
@@ -570,7 +592,7 @@ const ChatBuddy = () => {
               ))}
             </div>
           )}
-          <div className="flex items-end gap-2 rounded-2xl border-2 border-foreground/15 bg-background p-2 shadow-md focus-within:border-primary/50 transition-colors">
+          <div className="chat-composer flex items-end gap-2 rounded-3xl p-2 transition-shadow">
             <input
               ref={fileRef}
               type="file"
@@ -606,7 +628,7 @@ const ChatBuddy = () => {
                 <Square className="h-3.5 w-3.5 fill-current" />
               </Button>
             ) : (
-              <Button onClick={() => send()} disabled={!input.trim() && pendingImages.length === 0} size="icon" className="h-10 w-10 rounded-xl shrink-0" aria-label={t("chatBuddy.send", "Enviar")}>
+              <Button onClick={() => send()} disabled={!input.trim() && pendingImages.length === 0} size="icon" className="h-10 w-10 shrink-0 rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-lg disabled:opacity-40" aria-label={t("chatBuddy.send", "Enviar")}>
                 <Send className="h-4 w-4" />
               </Button>
             )}

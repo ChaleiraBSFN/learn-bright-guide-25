@@ -774,3 +774,48 @@ html[data-expanded="true"] .lb-expand-container {
 .trail-pulse { animation: trail-pulse 1.8s ease-out infinite; }
 @media (hover: hover) { .trail-node:hover { transform: translate(-50%, -50%) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .trail-pulse { animation: none; } }
+
+/* ===== Estilo Pro compartilhado (cabeçalhos e cartões coloridos) ===== */
+@layer components {
+  .lb-grad-text {
+    background: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--secondary)) 55%, hsl(var(--buddy)));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lb-grad-text--gold {
+    background: linear-gradient(100deg, hsl(var(--accent)), hsl(25 95% 60%) 45%, hsl(var(--buddy)));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lb-grad-text--violet {
+    background: linear-gradient(100deg, hsl(262 83% 68%), hsl(316 80% 64%) 55%, hsl(var(--accent)));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lb-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold;
+    border-color: hsl(var(--tint, var(--primary)) / 0.4);
+    background: hsl(var(--tint, var(--primary)) / 0.1);
+    color: hsl(var(--tint, var(--primary)));
+  }
+  /* Cartão com tinta: use style={{'--tint': '217 91% 60%'}} */
+  .tint-card {
+    @apply relative overflow-hidden rounded-3xl;
+    background: linear-gradient(150deg, hsl(var(--tint, var(--primary)) / 0.22), hsl(var(--card)) 70%);
+    box-shadow: inset 0 0 0 1px hsl(var(--tint, var(--primary)) / 0.22), 0 18px 40px -28px hsl(var(--tint, var(--primary)) / 0.6);
+  }
+  .tint-icon {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white;
+    background: linear-gradient(135deg, hsl(var(--tint, var(--primary))), hsl(var(--tint, var(--primary)) / 0.6));
+    box-shadow: 0 10px 22px -12px hsl(var(--tint, var(--primary)) / 0.9);
+  }
+  .solid-card {
+    @apply rounded-3xl;
+    background: hsl(var(--card));
+    box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.08);
+  }
+}
+
+/* ===== Chat ===== */
+.chat-composer {
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.12), 0 16px 40px -24px hsl(var(--primary) / 0.6);
+}
+.chat-composer:focus-within { box-shadow: inset 0 0 0 1.5px hsl(var(--primary) / 0.6), 0 16px 40px -20px hsl(var(--primary) / 0.7); }
