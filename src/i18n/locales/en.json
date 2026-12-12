@@ -22,9 +22,9 @@
   },
   "hero": {
     "badge": "Smart Learning",
-    "title": "Learn any subject in a",
-    "titleHighlight": "clear and visual way",
-    "description": "Get a complete and personalized study material, with summaries, exercises, visual maps and a study plan adapted to your pace — plus a classroom mode for teachers and students."
+    "title": "Any subject becomes",
+    "titleHighlight": "easy to understand",
+    "description": "Type a topic and instantly get a chalkboard explanation, summary, exercises and a visual map, all at your level. Study with the timer, keep your streak and hatch Buddys along the way — on your own or with your class."
   },
   "comparison": {
     "freeVersion": "Free Version",
@@ -1205,7 +1205,7 @@
     "label": "Ad"
   },
   "intro": {
-    "placeholder": "What do you want to learn today?",
+    "placeholder": "What will we master today?",
     "button": "Generate",
     "explore": "Explore the home page"
   },

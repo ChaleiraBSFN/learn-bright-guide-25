@@ -22,9 +22,9 @@
   },
   "hero": {
     "badge": "Apprendimento intelligente",
-    "title": "Impara qualsiasi argomento in modo",
-    "titleHighlight": "chiaro e visivo",
-    "description": "Ottieni materiale di studio completo con riassunti, esercizi, mappe visive e piano di studio — e una modalità aule per insegnanti e studenti."
+    "title": "Ogni materia diventa",
+    "titleHighlight": "facile da capire",
+    "description": "Scrivi un argomento e ricevi subito una spiegazione alla lavagna, riassunto, esercizi e mappa visiva, tutto al tuo livello. Studia con il timer, mantieni la tua serie e schiudi Buddy lungo la strada — da solo o con la tua classe."
   },
   "comparison": {
     "freeVersion": "Versione Gratuita",
@@ -1211,7 +1211,7 @@
     "label": "Pubblicità"
   },
   "intro": {
-    "placeholder": "Cosa vuoi imparare oggi?",
+    "placeholder": "Quale argomento domineremo oggi?",
     "button": "Genera",
     "explore": "Esplora la home page"
   },

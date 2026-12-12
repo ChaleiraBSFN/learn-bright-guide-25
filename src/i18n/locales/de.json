@@ -22,9 +22,9 @@
   },
   "hero": {
     "badge": "Intelligentes Lernen",
-    "title": "Lernen Sie jedes Thema auf eine",
-    "titleHighlight": "klare und visuelle Weise",
-    "description": "Erhalten Sie vollständiges Lernmaterial mit Zusammenfassungen, Übungen, Karten und Lernplan — mit Klassenzimmer-Modus für Lehrkräfte und Schüler."
+    "title": "Jedes Fach wird",
+    "titleHighlight": "leicht verständlich",
+    "description": "Gib ein Thema ein und erhalte sofort eine Tafel-Erklärung, Zusammenfassung, Übungen und eine visuelle Karte, alles auf deinem Niveau. Lerne mit dem Timer, halte deine Serie und brüte unterwegs Buddys aus — allein oder mit deiner Klasse."
   },
   "comparison": {
     "freeVersion": "Kostenlose Version",
@@ -1211,7 +1211,7 @@
     "label": "Anzeige"
   },
   "intro": {
-    "placeholder": "Was möchtest du heute lernen?",
+    "placeholder": "Welches Thema meistern wir heute?",
     "button": "Generieren",
     "explore": "Startseite erkunden"
   },

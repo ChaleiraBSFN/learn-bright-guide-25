@@ -9,7 +9,7 @@ import { StartGrid } from "@/components/home/StartGrid";
 import { BuddysBanner } from "@/components/buddys/BuddysBanner";
 import { RewardedAdButton } from "@/components/RewardedAdButton";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettings";
+import { DEFAULT_SITE_SETTINGS, LEGACY_HOME_DEFAULTS } from "@/lib/siteSettings";
 
 export type IntroMode = "study" | "plan" | "exercises" | "history";
 
@@ -82,7 +82,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
 
   // Textos do painel admin só substituem a tradução quando o admin os mudou.
   const pick = (key: "heroTitle" | "heroHighlight" | "heroSubtitle" | "inputPlaceholder", fallback: string) =>
-    site.home[key].trim() && site.home[key] !== DEFAULT_SITE_SETTINGS.home[key] ? site.home[key] : fallback;
+    site.home[key].trim() && site.home[key] !== DEFAULT_SITE_SETTINGS.home[key] && !LEGACY_HOME_DEFAULTS[key].includes(site.home[key]) ? site.home[key] : fallback;
   const siteChips = JSON.stringify(site.home.suggestions) !== JSON.stringify(DEFAULT_SITE_SETTINGS.home.suggestions) && site.home.suggestions.length ? site.home.suggestions : null;
 
   const modes: IntroMode[] = user
@@ -201,8 +201,8 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
           <Sparkles className="h-4 w-4" />
           {user ? `${greeting()}${firstName ? `, ${firstName}` : ""}! 👋` : t("hero.badge")}
         </span>
-        <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl md:text-6xl">
-          {pick("heroTitle", t("hero.title"))} <span className="gradient-text">{pick("heroHighlight", t("hero.titleHighlight"))}</span>
+        <h1 className="text-balance font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl md:text-6xl">
+          {pick("heroTitle", t("hero.title"))} <span className="gradient-text inline-block">{pick("heroHighlight", t("hero.titleHighlight"))}</span>
         </h1>
         <p className="mx-auto max-w-xl text-sm text-muted-foreground md:text-lg">{pick("heroSubtitle", t("hero.description"))}</p>
       </motion.div>

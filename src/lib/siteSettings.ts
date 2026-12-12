@@ -35,14 +35,22 @@ export interface SiteSettings {
   app: { windowsUrl: string; windowsVersion: string };
 }
 
+/** Textos padrão antigos da home: se ficaram salvos no painel, contam como não personalizados. */
+export const LEGACY_HOME_DEFAULTS: Record<"heroTitle" | "heroHighlight" | "heroSubtitle" | "inputPlaceholder", string[]> = {
+  heroTitle: ["Aprenda qualquer assunto de forma"],
+  heroHighlight: ["clara e visual"],
+  heroSubtitle: ["Receba um material de estudo completo e personalizado, com resumos, exercícios, mapas visuais e plano de estudos adaptado ao seu ritmo — e ainda um modo de salas de aula para professores e alunos."],
+  inputPlaceholder: ["O que você quer aprender hoje?"],
+};
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcement: { enabled: false, text: "", linkLabel: "", linkUrl: "", tone: "info" },
   home: {
-    heroTitle: "Aprenda qualquer assunto de forma",
-    heroHighlight: "clara e visual",
+    heroTitle: "Qualquer matéria fica",
+    heroHighlight: "fácil de entender",
     heroSubtitle:
-      "Receba um material de estudo completo e personalizado, com resumos, exercícios, mapas visuais e plano de estudos adaptado ao seu ritmo — e ainda um modo de salas de aula para professores e alunos.",
-    inputPlaceholder: "O que você quer aprender hoje?",
+      "Digite um tema e receba na hora uma explicação na lousa, resumo, exercícios e mapa visual, tudo no seu nível. Estude com o cronômetro, mantenha sua sequência e choque Buddys pelo caminho — sozinho ou com a sua turma.",
+    inputPlaceholder: "Qual assunto vamos dominar hoje?",
     suggestions: ["Fotossíntese", "Revolução Francesa", "Equação do 2º grau", "Tabela periódica", "Present Perfect"],
     challengeTopics: [],
     defaultDailyMinutes: 20,

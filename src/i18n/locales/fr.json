@@ -22,9 +22,9 @@
   },
   "hero": {
     "badge": "Apprentissage intelligent",
-    "title": "Apprenez n'importe quel sujet de manière",
-    "titleHighlight": "claire et visuelle",
-    "description": "Obtenez un matériel d'étude complet et personnalisé, avec des résumés, exercices, cartes visuelles et un plan d'étude adapté à votre rythme — et un mode salles de classe pour enseignants et élèves."
+    "title": "Chaque matière devient",
+    "titleHighlight": "facile à comprendre",
+    "description": "Tape un sujet et reçois aussitôt une explication au tableau, un résumé, des exercices et une carte visuelle, à ton niveau. Étudie avec le chrono, garde ta série et fais éclore des Buddys en chemin — seul ou avec ta classe."
   },
   "comparison": {
     "freeVersion": "Version Gratuite",
@@ -1211,7 +1211,7 @@
     "label": "Publicité"
   },
   "intro": {
-    "placeholder": "Que voulez-vous apprendre aujourd'hui ?",
+    "placeholder": "Quel sujet allons-nous maîtriser aujourd'hui ?",
     "button": "Générer",
     "explore": "Explorer la page d'accueil"
   },

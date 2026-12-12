@@ -22,9 +22,9 @@
   },
   "hero": {
     "badge": "Aprendizaje Inteligente",
-    "title": "Aprende cualquier tema de forma",
-    "titleHighlight": "clara y visual",
-    "description": "Recibe un material de estudio completo y personalizado, con resúmenes, ejercicios, mapas visuales y plan de estudios adaptado a tu ritmo — además de un modo de aulas para profesores y alumnos."
+    "title": "Cualquier materia se vuelve",
+    "titleHighlight": "fácil de entender",
+    "description": "Escribe un tema y recibe al instante una explicación en la pizarra, resumen, ejercicios y mapa visual, todo a tu nivel. Estudia con el cronómetro, mantén tu racha y eclosiona Buddys por el camino — solo o con tu clase."
   },
   "comparison": {
     "freeVersion": "Versión Gratuita",
@@ -1205,7 +1205,7 @@
     "label": "Anuncio"
   },
   "intro": {
-    "placeholder": "¿Qué quieres aprender hoy?",
+    "placeholder": "¿Qué tema vamos a dominar hoy?",
     "button": "Generar",
     "explore": "Explorar la página de inicio"
   },

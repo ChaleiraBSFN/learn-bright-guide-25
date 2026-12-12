@@ -22,9 +22,9 @@
   },
   "hero": {
     "badge": "智能学习",
-    "title": "以",
-    "titleHighlight": "清晰直观的方式学习",
-    "description": "获取完整的个性化学习材料，包括摘要、练习、视觉地图和学习计划，还有面向师生的课堂模式。"
+    "title": "任何科目都能",
+    "titleHighlight": "轻松看懂",
+    "description": "输入一个主题，立刻获得黑板讲解、总结、练习和可视化导图，全部贴合你的水平。用计时器学习，保持连续记录，一路孵化Buddy——自己学，或和同学一起学。"
   },
   "comparison": {
     "freeVersion": "免费版",
@@ -1211,7 +1211,7 @@
     "label": "广告"
   },
   "intro": {
-    "placeholder": "今天想学什么？",
+    "placeholder": "今天我们要掌握什么主题？",
     "button": "生成",
     "explore": "浏览主页"
   },
