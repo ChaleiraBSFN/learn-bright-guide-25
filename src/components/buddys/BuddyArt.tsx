@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { FAMILIES, tierByKey, type Feature, type Species, type StageKey, type TierKey } from "@/lib/buddys";
+import { FAMILIES, tierByKey, type Family, type Feature, type Species, type StageKey, type TierKey } from "@/lib/buddys";
 
 const INK = "#1E293B";
 
@@ -14,6 +14,16 @@ interface Props {
   /** variante Brilhante: outras cores e brilho dourado */
   shiny?: boolean;
 }
+
+const rgb = (hex: string) => { const n = parseInt(hex.slice(1, 7), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+/** Mistura duas cores hex (t = 0 → a, t = 1 → b). */
+function mix(a: string, b: string, t: number) {
+  const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b);
+  const to = (x: number, y: number) => Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
+  return `#${to(r1, r2)}${to(g1, g2)}${to(b1, b2)}`;
+}
+const lighten = (h: string, t: number) => mix(h, "#FFFFFF", t);
+const darken = (h: string, t: number) => mix(h, "#000000", t);
 
 /** Gira o matiz de uma cor hex (para a variante Brilhante). */
 function hueShift(hex: string, deg: number) {
@@ -37,35 +47,82 @@ function hueShift(hex: string, deg: number) {
 const SPARK = (x: number, y: number, r = 4) => `M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z`;
 const RAINBOW = ["#F43F5E", "#F59E0B", "#FDE047", "#22C55E", "#38BDF8", "#8B5CF6", "#EC4899"];
 
-/** Desenho de um Buddy. Filhote é menor e de olhos grandes; Jovem ganha o acessório; Mestre ganha aura. */
+/** Corpo "mochi": redondinho e um pouco mais largo embaixo. */
+const BODY = "M60 34 C86 34 98 52 98 73 C98 94 83 105 60 105 C37 105 22 94 22 73 C22 52 34 34 60 34 Z";
+/** Acessórios que não ocupam o topo da cabeça (aí aparece o topetinho). */
+const NON_TOP: Feature[] = ["glasses", "compass", "scroll", "letter", "sun", "galaxy", "stars", "scarf", "wings", "book", "ring", "bubble", "quill"];
+/** Acessórios que ficam na barriga (aí a barriga fica lisa). */
+const ON_BELLY: Feature[] = ["compass", "scroll", "letter", "sun", "galaxy", "stars", "scarf"];
+
+/** Desenho da família na barriga. */
+function bellyMark(f: Family, color: string): ReactNode {
+  const s = { stroke: color, strokeWidth: 1.6, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, opacity: 0.55 };
+  switch (f) {
+    case "cristal": return <g {...s}><path d="M60 80 L66 87 L60 95 L54 87 Z" /><path d="M54 87 L66 87 M60 80 L60 95" opacity="0.6" /></g>;
+    case "folha": return <g {...s}><path d="M60 95 C50 90 50 82 60 78 C70 82 70 90 60 95 Z" /><path d="M60 94 L60 80 M60 88 L56 85 M60 85 L64 82" /></g>;
+    case "pergaminho": return <g {...s}><path d="M51 82 L69 82 M51 87 L69 87 M51 92 L63 92" /></g>;
+    case "tinta": return <g {...s}><path d="M66 82 C60 78 52 82 55 88 C58 94 68 92 66 86 C64 82 58 85 60 88" /></g>;
+    case "constelacao": return <g opacity="0.7"><path d="M52 92 L58 82 L68 86 L64 94" stroke={color} strokeWidth="1" fill="none" />{[[52, 92], [58, 82], [68, 86], [64, 94]].map(([x, y], i) => <path key={i} d={SPARK(x, y, 2.6)} fill="#FFFFFF" />)}</g>;
+    default: return null;
+  }
+}
+
+/** Desenho de um Buddy. Filhote é menor e de olhos enormes; Jovem ganha o acessório; Mestre ganha aura. */
 export function BuddyArt({ species, stage = "jovem", locked = false, size = 120, className = "", still = false, shiny = false }: Props) {
   const uid = useId().replace(/:/g, "");
   const supremo = species.rarity === "supremo";
   const [c1, c2] = locked ? ["#334155", "#1E293B"] : shiny ? [hueShift(species.colors[0], 150), hueShift(species.colors[1], 150)] : species.colors;
+  const line = locked ? "#0F172A" : darken(c2, 0.38);
   const scale = stage === "filhote" ? 0.8 : stage === "jovem" ? 0.92 : 1;
-  const eye = stage === "filhote" ? { rx: 8.5, ry: 9.5, p: 4.8 } : { rx: 7, ry: 8, p: 4.2 };
+  const eye = stage === "filhote" ? { rx: 9, ry: 10.5 } : stage === "jovem" ? { rx: 8, ry: 9.4 } : { rx: 7.6, ry: 9 };
   const showFeature = !locked && (stage !== "filhote" || species.feature === "glasses" || supremo);
   const aura = !locked && (stage === "mestre" || supremo);
   const famColor = FAMILIES[species.family].color;
+  const tuft = !locked && (!showFeature || NON_TOP.includes(species.feature));
+  const plainBelly = showFeature && ON_BELLY.includes(species.feature);
+  const iris = darken(mix(c2, famColor, 0.35), 0.15);
+
+  const eyeAt = (cx: number) => (
+    <g key={cx}>
+      <ellipse cx={cx} cy="66" rx={eye.rx} ry={eye.ry} fill={INK} />
+      <ellipse cx={cx} cy={66 + eye.ry * 0.42} rx={eye.rx * 0.72} ry={eye.ry * 0.42} fill={iris} opacity="0.9" />
+      <ellipse cx={cx - eye.rx * 0.32} cy={66 - eye.ry * 0.36} rx={eye.rx * 0.42} ry={eye.ry * 0.36} fill="#FFFFFF" />
+      <circle cx={cx + eye.rx * 0.38} cy={66 + eye.ry * 0.34} r={eye.rx * 0.18} fill="#FFFFFF" opacity="0.9" />
+    </g>
+  );
 
   return (
     <svg viewBox="0 0 120 120" width={size} height={size} className={`${still ? "" : "buddy-float"} ${className}`} role="img" aria-label={locked ? "???" : species.name}>
       <defs>
-        <linearGradient id={`b${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={c1} />
+        <radialGradient id={`b${uid}`} cx="0.36" cy="0.3" r="0.85">
+          <stop offset="0" stopColor={locked ? c1 : lighten(c1, 0.3)} />
+          <stop offset="0.5" stopColor={c1} />
           <stop offset="1" stopColor={c2} />
+        </radialGradient>
+        <linearGradient id={`s${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.16" />
+        </linearGradient>
+        <linearGradient id={`l${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={lighten(c2, 0.1)} />
+          <stop offset="1" stopColor={darken(c2, 0.12)} />
         </linearGradient>
         <radialGradient id={`a${uid}`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor={famColor} stopOpacity="0.55" />
           <stop offset="1" stopColor={famColor} stopOpacity="0" />
         </radialGradient>
+        <radialGradient id={`h${uid}`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#000" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`c${uid}`}><path d={BODY} /></clipPath>
       </defs>
 
       {aura && (
         <g className={still ? "" : "buddy-aura"}>
           <circle cx="60" cy="68" r="56" fill={`url(#a${uid})`} />
           {[[18, 30], [100, 26], [12, 86], [106, 92], [60, 10]].map(([x, y], i) => (
-            <path key={i} d={`M${x} ${y - 4} L${x + 1.2} ${y - 1.2} L${x + 4} ${y} L${x + 1.2} ${y + 1.2} L${x} ${y + 4} L${x - 1.2} ${y + 1.2} L${x - 4} ${y} L${x - 1.2} ${y - 1.2} Z`} fill="#FFFFFF" opacity="0.85" />
+            <path key={i} d={SPARK(x, y, 4)} fill="#FFFFFF" opacity="0.85" />
           ))}
         </g>
       )}
@@ -86,37 +143,64 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
 
       <g transform={`translate(60 76) scale(${scale}) translate(-60 -76)`}>
         {!locked && supremo && (
-          <g>
-            <path d="M32 66 C2 40 -2 70 10 82 C14 74 22 72 30 78 Z" fill="#FDE68A" stroke="#D97706" strokeWidth="1.5" />
-            <path d="M88 66 C118 40 122 70 110 82 C106 74 98 72 90 78 Z" fill="#FDE68A" stroke="#D97706" strokeWidth="1.5" />
+          <g stroke="#B45309" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M32 66 C2 40 -2 70 10 82 C14 74 22 72 30 78 Z" fill="#FDE68A" />
+            <path d="M88 66 C118 40 122 70 110 82 C106 74 98 72 90 78 Z" fill="#FDE68A" />
+            <path d="M28 70 C18 60 10 62 8 70 M28 74 C20 68 14 70 12 76" fill="none" opacity="0.6" />
+            <path d="M92 70 C102 60 110 62 112 70 M92 74 C100 68 106 70 108 76" fill="none" opacity="0.6" />
           </g>
         )}
         {/* sombra */}
-        <ellipse cx="60" cy="108" rx="30" ry="4.5" fill="#000" opacity="0.18" />
+        <ellipse cx="60" cy="108" rx="32" ry="5.5" fill={`url(#h${uid})`} />
         {showFeature && behind(species.feature, c2)}
-        {/* pés e braços */}
-        <ellipse cx="46" cy="102" rx="9" ry="5" fill={c2} />
-        <ellipse cx="74" cy="102" rx="9" ry="5" fill={c2} />
-        <ellipse cx="25" cy="76" rx="6" ry="9" fill={c2} transform="rotate(20 25 76)" />
-        <ellipse cx="95" cy="76" rx="6" ry="9" fill={c2} transform="rotate(-20 95 76)" />
+        {/* braços (atrás do corpo) */}
+        <g fill={`url(#l${uid})`} stroke={line} strokeWidth="2">
+          <ellipse cx="24" cy="78" rx="6.5" ry="9.5" transform="rotate(24 24 78)" />
+          <ellipse cx="96" cy="78" rx="6.5" ry="9.5" transform="rotate(-24 96 78)" />
+        </g>
+        {/* topetinho */}
+        {tuft && <path d="M58 36 C54 26 62 20 66 25 C62 24 60 28 62 35" fill={c1} stroke={line} strokeWidth="2" strokeLinejoin="round" />}
         {/* corpo */}
-        <path d="M60 36 C87 36 97 53 97 72 C97 93 82 104 60 104 C38 104 23 93 23 72 C23 53 33 36 60 36 Z" fill={`url(#b${uid})`} />
-        <path d="M44 44 C50 40 58 39 64 40" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="4" strokeLinecap="round" fill="none" />
-        <ellipse cx="60" cy="86" rx="22" ry="13" fill="#FFFFFF" opacity={locked ? 0.05 : 0.28} />
+        <path d={BODY} fill={`url(#b${uid})`} />
+        <g clipPath={`url(#c${uid})`}>
+          <path d={BODY} fill={`url(#s${uid})`} />
+          {!locked && <ellipse cx="60" cy="90" rx="21" ry="15" fill={lighten(c1, 0.55)} opacity="0.75" />}
+          {!locked && !plainBelly && bellyMark(species.family, darken(c2, 0.1))}
+        </g>
+        <path d={BODY} fill="none" stroke={line} strokeWidth="2.2" />
+        {/* brilho */}
+        {!locked && <ellipse cx="43" cy="47" rx="9" ry="4.5" fill="#FFFFFF" opacity="0.55" transform="rotate(-28 43 47)" />}
+        {!locked && <circle cx="55" cy="41" r="2" fill="#FFFFFF" opacity="0.7" />}
+        {/* pés com almofadinhas */}
+        {[46, 74].map((x) => (
+          <g key={x}>
+            <ellipse cx={x} cy="103" rx="9.5" ry="5.5" fill={`url(#l${uid})`} stroke={line} strokeWidth="2" />
+            {!locked && [-4, 0, 4].map((d) => <circle key={d} cx={x + d} cy={d === 0 ? 101.4 : 102.4} r="1.3" fill={lighten(c1, 0.6)} />)}
+          </g>
+        ))}
 
         {!locked && (
           <g>
             <g className={still ? "" : "buddy-blink"} style={{ transformOrigin: "60px 66px" }}>
-              <ellipse cx="48" cy="66" rx={eye.rx} ry={eye.ry} fill="#FFFFFF" />
-              <ellipse cx="72" cy="66" rx={eye.rx} ry={eye.ry} fill="#FFFFFF" />
-              <circle cx="48.8" cy="67.2" r={eye.p} fill={INK} />
-              <circle cx="72.8" cy="67.2" r={eye.p} fill={INK} />
-              <circle cx="50.4" cy="65" r="1.7" fill="#FFFFFF" />
-              <circle cx="74.4" cy="65" r="1.7" fill="#FFFFFF" />
+              {eyeAt(47)}
+              {eyeAt(73)}
             </g>
-            <ellipse cx="37" cy="78" rx="5.5" ry="3.2" fill="#FB7185" opacity="0.45" />
-            <ellipse cx="83" cy="78" rx="5.5" ry="3.2" fill="#FB7185" opacity="0.45" />
-            <path d="M54 79 Q60 85 66 79" stroke={INK} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+            {/* bochechas */}
+            {[34, 86].map((x) => (
+              <g key={x}>
+                <ellipse cx={x} cy="79" rx="6.5" ry="3.8" fill="#FB7185" opacity="0.5" />
+                <path d={`M${x - 3} ${80} L${x - 1.5} ${77.5} M${x} ${80} L${x + 1.5} ${77.5} M${x + 3} ${80} L${x + 4.5} ${77.5}`} stroke="#FFFFFF" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
+              </g>
+            ))}
+            {/* boca */}
+            {stage === "filhote" ? (
+              <path d="M55 78 Q57.5 81.5 60 78 Q62.5 81.5 65 78" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            ) : (
+              <g>
+                <path d={stage === "mestre" ? "M52.5 77 Q60 88 67.5 77 Z" : "M54.5 77.5 Q60 86 65.5 77.5 Z"} fill="#7F1D1D" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+                <ellipse cx="60" cy={stage === "mestre" ? 82.6 : 81.6} rx={stage === "mestre" ? 3.8 : 3} ry="1.9" fill="#FB7185" />
+              </g>
+            )}
           </g>
         )}
         {locked && <text x="60" y="80" textAnchor="middle" fontSize="26" fontWeight="900" fill="#64748B">?</text>}
@@ -125,6 +209,7 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
     </svg>
   );
 }
+
 
 /** Partes desenhadas atrás do corpo (asas, anéis, chamas…). */
 function behind(f: Feature, c2: string): ReactNode {
@@ -183,7 +268,87 @@ function front(f: Feature, c1: string, c2: string): ReactNode {
   }
 }
 
-/** Ovo de cada tempo de sessão. progress (0–1) faz rachaduras aparecerem. */
+
+const EGG = "M60 12 C83 12 95 49 95 72 C95 95 79 107 60 107 C41 107 25 95 25 72 C25 49 37 12 60 12 Z";
+
+/** Desenhos dentro da casca, um para cada ovo. */
+function eggPattern(k: TierKey, e1: string, e2: string): ReactNode {
+  const dark = darken(e2, 0.25);
+  switch (k) {
+    case "pingo":
+      return (
+        <g>
+          <g fill="#FFFFFF" opacity="0.6">
+            {[[70, 40, 5], [44, 56, 6.5], [74, 66, 4], [52, 86, 5], [80, 90, 3], [38, 78, 3], [58, 28, 3]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}
+          </g>
+          {[[64, 52], [42, 92], [80, 78]].map(([x, y], i) => (
+            <path key={i} d={`M${x} ${y - 5} C${x + 3} ${y - 1} ${x + 4} ${y + 1} ${x + 4} ${y + 2.5} C${x + 4} ${y + 5} ${x + 2} ${y + 6} ${x} ${y + 6} C${x - 2} ${y + 6} ${x - 4} ${y + 5} ${x - 4} ${y + 2.5} C${x - 4} ${y + 1} ${x - 3} ${y - 1} ${x} ${y - 5} Z`} fill={darken(e2, 0.05)} opacity="0.55" />
+          ))}
+        </g>
+      );
+    case "broto":
+      return (
+        <g>
+          <path d="M20 70 Q30 62 40 70 T60 70 T80 70 T100 70 L100 80 Q90 88 80 80 T60 80 T40 80 T20 80 Z" fill={dark} opacity="0.35" />
+          {[32, 52, 72, 90].map((x, i) => (
+            <path key={i} d={`M${x} ${i % 2 ? 60 : 92} c-6 -3 -6 -9 0 -11 c6 2 6 8 0 11 Z`} fill="#FFFFFF" opacity="0.55" />
+          ))}
+          <g fill="#FFFFFF" opacity="0.5">{[[46, 40, 2.4], [72, 46, 2], [60, 98, 2.2]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}</g>
+        </g>
+      );
+    case "estrela":
+      return (
+        <g>
+          <path d="M20 64 L28 56 L36 64 L44 56 L52 64 L60 56 L68 64 L76 56 L84 64 L92 56 L100 64 L100 72 L92 64 L84 72 L76 64 L68 72 L60 64 L52 72 L44 64 L36 72 L28 64 L20 72 Z" fill="#FFFFFF" opacity="0.75" />
+          <g fill="#FFFFFF">{[[48, 38, 6], [72, 32, 4], [46, 88, 4.5], [74, 86, 6], [60, 98, 3]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} opacity="0.85" />)}</g>
+          <g fill={dark} opacity="0.35">{[[66, 44, 2], [38, 50, 1.6], [84, 50, 1.6], [58, 80, 1.8]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}</g>
+        </g>
+      );
+    case "cometa":
+      return (
+        <g>
+          <path d="M30 92 C44 78 60 62 78 44" stroke="#FFFFFF" strokeWidth="9" strokeLinecap="round" opacity="0.22" />
+          <path d="M36 86 C48 74 62 60 78 44" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.55" />
+          <circle cx="79" cy="43" r="7" fill="#FFFFFF" />
+          <circle cx="79" cy="43" r="3.5" fill={lighten(e1, 0.4)} />
+          <g>
+            <circle cx="46" cy="44" r="6" fill={dark} opacity="0.55" />
+            <ellipse cx="46" cy="44" rx="10" ry="2.6" fill="none" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.75" transform="rotate(-18 46 44)" />
+          </g>
+          <g fill="#FFFFFF">{[[66, 82, 2.2], [52, 98, 1.6], [82, 70, 1.6], [40, 70, 1.4], [62, 30, 1.6]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} opacity="0.85" />)}</g>
+        </g>
+      );
+    case "coroa":
+      return (
+        <g>
+          <rect x="20" y="64" width="80" height="10" fill="#FFFFFF" opacity="0.65" />
+          <path d="M20 64 L100 64 M20 74 L100 74" stroke={dark} strokeWidth="1.4" opacity="0.6" />
+          {[["#EF4444", 36], ["#3B82F6", 48], ["#22C55E", 60], ["#3B82F6", 72], ["#EF4444", 84]].map(([c, x], i) => (
+            <g key={i}><circle cx={x as number} cy="69" r="3.2" fill={c as string} stroke={dark} strokeWidth="0.8" /><circle cx={(x as number) - 1} cy="68" r="1" fill="#FFFFFF" opacity="0.8" /></g>
+          ))}
+          <path d="M44 56 L47 40 L54 49 L60 34 L66 49 L73 40 L76 56 Z" fill="#FFFFFF" stroke={dark} strokeWidth="1.4" strokeLinejoin="round" opacity="0.9" />
+          <circle cx="60" cy="48" r="2.6" fill="#EF4444" />
+          <g fill="#FFFFFF" opacity="0.5">{[[40, 88, 3], [60, 92, 3.5], [80, 88, 3]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} />)}</g>
+        </g>
+      );
+    case "supremo":
+      return (
+        <g>
+          <g stroke="#FFFFFF" strokeWidth="1.2" opacity="0.35" fill="none">
+            <path d="M60 12 L40 46 L60 70 L80 46 Z M40 46 L25 72 L60 70 L95 72 L80 46 M25 72 L60 107 L95 72" />
+          </g>
+          {[["#F43F5E", 40], ["#FDE047", 52], ["#FFFFFF", 60], ["#38BDF8", 68], ["#A855F7", 80]].map(([c, x], i) => (
+            <path key={i} d={`M${x} 64 L${(x as number) + 3.5} 68.5 L${x} 73 L${(x as number) - 3.5} 68.5 Z`} fill={c as string} stroke="#FFFFFF" strokeWidth="0.8" />
+          ))}
+          <g fill="#FFFFFF">{[[48, 42, 5], [72, 50, 6], [50, 86, 4], [74, 90, 3.5], [60, 28, 3.5]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} />)}</g>
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/** Ovo de cada tempo de sessão, num ninho. progress (0–1) faz rachaduras aparecerem. */
 export function EggArt({ tier, progress = 0, size = 120, className = "", still = false, locked = false }: { tier: TierKey | null; progress?: number; size?: number; className?: string; still?: boolean; locked?: boolean }) {
   const uid = useId().replace(/:/g, "");
   const t = tierByKey(tier);
@@ -191,33 +356,80 @@ export function EggArt({ tier, progress = 0, size = 120, className = "", still =
   const p = Math.max(0, Math.min(1, progress));
   const wobble = !still && p >= 0.85;
   const k = locked ? null : t?.key;
+  const line = locked ? "#0F172A" : k === "supremo" ? "#6D28D9" : darken(e2, 0.35);
+  const nest = locked ? ["#334155", "#1E293B"] : ["#C08457", "#7C4A26"];
+  const crack = (d: string) => (
+    <g>
+      <path d={d} stroke={INK} strokeWidth="2.4" fill="none" strokeLinejoin="round" strokeLinecap="round" opacity="0.75" />
+      <path d={d} stroke="#FFFFFF" strokeWidth="0.9" fill="none" strokeLinejoin="round" opacity="0.6" transform="translate(0.8 -0.8)" />
+    </g>
+  );
   return (
     <svg viewBox="0 0 120 120" width={size} height={size} className={`${wobble ? "egg-wobble" : still ? "" : "buddy-float"} ${className}`} role="img" aria-label={t ? t.label : "Ovo"}>
       <defs>
         <linearGradient id={`e${uid}`} x1="0" y1="0" x2="1" y2="1">
           {k === "supremo"
             ? RAINBOW.map((c, i) => <stop key={c} offset={i / (RAINBOW.length - 1)} stopColor={c} />)
-            : [<stop key="a" offset="0" stopColor={e1} />, <stop key="b" offset="1" stopColor={e2} />]}
+            : [<stop key="a" offset="0" stopColor={locked ? e1 : lighten(e1, 0.2)} />, <stop key="b" offset="0.55" stopColor={e1} />, <stop key="c" offset="1" stopColor={e2} />]}
         </linearGradient>
+        <radialGradient id={`i${uid}`} cx="0.36" cy="0.28" r="0.75">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity={locked ? 0 : 0.45} />
+          <stop offset="0.45" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="1" stopColor="#000000" stopOpacity="0.22" />
+        </radialGradient>
         <radialGradient id={`g${uid}`} cx="0.5" cy="0.55" r="0.5">
           <stop offset="0" stopColor={k === "supremo" ? "#F0ABFC" : e2} stopOpacity={locked ? 0 : k === "supremo" || k === "coroa" ? 0.7 : 0.2 + p * 0.4} />
           <stop offset="1" stopColor={e2} stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`n${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={nest[0]} />
+          <stop offset="1" stopColor={nest[1]} />
+        </linearGradient>
+        <clipPath id={`c${uid}`}><path d={EGG} /></clipPath>
       </defs>
       <circle cx="60" cy="64" r="56" fill={`url(#g${uid})`} />
-      <ellipse cx="60" cy="108" rx="26" ry="4.5" fill="#000" opacity="0.18" />
-      <path d="M60 14 C82 14 94 50 94 72 C94 94 79 106 60 106 C41 106 26 94 26 72 C26 50 38 14 60 14 Z" fill={`url(#e${uid})`} />
-      <path d="M44 34 C48 26 54 22 58 21" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="4" strokeLinecap="round" fill="none" />
-      {k === "pingo" && <g fill="#FFFFFF" opacity="0.55"><circle cx="70" cy="48" r="5" /><circle cx="46" cy="72" r="6" /><circle cx="68" cy="86" r="3.5" /></g>}
-      {k === "broto" && <g><path d="M60 14 C60 8 58 4 60 2" stroke="#15803D" strokeWidth="2.5" fill="none" /><path d="M60 6 C52 0 46 4 48 8 C52 10 57 9 60 6 Z" fill="#4ADE80" /><path d="M42 70 Q60 60 78 70" stroke="#15803D" strokeWidth="3" fill="none" opacity="0.5" /><path d="M40 82 Q60 72 80 82" stroke="#15803D" strokeWidth="3" fill="none" opacity="0.35" /></g>}
-      {k === "estrela" && <g fill="#FFFFFF">{[[70, 44, 6], [46, 70, 5], [72, 84, 4], [50, 46, 3]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} />)}</g>}
-      {k === "cometa" && <g><path d="M36 82 C50 70 64 56 80 40" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.5" /><circle cx="80" cy="40" r="6" fill="#FFFFFF" /><circle cx="46" cy="56" r="2" fill="#FFFFFF" /><circle cx="70" cy="80" r="2.5" fill="#FFFFFF" /></g>}
-      {k === "coroa" && <g><path d="M42 58 L46 44 L53 52 L60 40 L67 52 L74 44 L78 58 Z" fill="#FFFFFF" opacity="0.85" /><rect x="42" y="58" width="36" height="6" rx="2" fill="#FFFFFF" opacity="0.85" /></g>}
-      {k === "supremo" && <g fill="#FFFFFF">{[[48, 44, 5], [72, 54, 6], [52, 80, 4], [74, 86, 3.5], [60, 30, 3]].map(([x, y, r], i) => <path key={i} d={SPARK(x, y, r)} />)}</g>}
+      {k === "supremo" && (
+        <g className={still ? "" : "buddy-spin"} style={{ transformOrigin: "60px 62px" }} fill="#FDE047">
+          {[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2; return <path key={i} d={SPARK(60 + Math.cos(a) * 50, 62 + Math.sin(a) * 50, i % 2 ? 3 : 4.5)} opacity="0.9" />; })}
+        </g>
+      )}
+      <ellipse cx="60" cy="112" rx="36" ry="4.5" fill="#000" opacity="0.2" />
+      {/* fundo do ninho */}
+      <ellipse cx="60" cy="102" rx="36" ry="9" fill={nest[1]} stroke={locked ? "#0F172A" : "#5B3416"} strokeWidth="1.6" />
+      {/* casca */}
+      <path d={EGG} fill={`url(#e${uid})`} />
+      <g clipPath={`url(#c${uid})`}>
+        {k && eggPattern(k, e1, e2)}
+        <path d={EGG} fill={`url(#i${uid})`} />
+      </g>
+      <path d={EGG} fill="none" stroke={line} strokeWidth="2.2" />
+      {k === "broto" && (
+        <g stroke="#14532D" strokeWidth="1.6" strokeLinejoin="round">
+          <path d="M60 13 C60 8 59 5 61 1" fill="none" strokeLinecap="round" />
+          <path d="M60 6 C51 -1 43 4 46 9 C50 12 56 10 60 6 Z" fill="#4ADE80" />
+          <path d="M61 4 C68 -3 77 1 74 6 C70 9 64 8 61 4 Z" fill="#22C55E" />
+        </g>
+      )}
+      {/* brilhos */}
+      {!locked && (
+        <g fill="#FFFFFF">
+          <path d="M42 36 C46 26 52 21 57 20" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+          <circle cx="39" cy="45" r="2.2" opacity="0.8" />
+          <path d="M88 70 C88 82 84 92 76 99" stroke="#FFFFFF" strokeOpacity="0.3" strokeWidth="3" strokeLinecap="round" fill="none" />
+        </g>
+      )}
       {locked && <text x="60" y="76" textAnchor="middle" fontSize="24" fontWeight="900" fill="#64748B">?</text>}
-      {p >= 0.45 && <path d="M40 58 L48 64 L44 70 L52 74" stroke="#1E293B" strokeWidth="2" fill="none" strokeLinejoin="round" opacity="0.7" />}
-      {p >= 0.75 && <path d="M70 44 L64 52 L72 56 L66 64" stroke="#1E293B" strokeWidth="2" fill="none" strokeLinejoin="round" opacity="0.7" />}
-      {p >= 0.92 && <path d="M56 88 L62 82 L66 90 L74 84" stroke="#1E293B" strokeWidth="2" fill="none" strokeLinejoin="round" opacity="0.7" />}
+      {p >= 0.45 && crack("M40 58 L48 64 L44 70 L52 74")}
+      {p >= 0.75 && crack("M70 44 L64 52 L72 56 L66 64")}
+      {p >= 0.92 && crack("M56 88 L62 82 L66 90 L74 84")}
+      {/* borda da frente do ninho */}
+      <path d="M22 98 Q60 118 98 98 Q99 108 60 114 Q21 108 22 98 Z" fill={`url(#n${uid})`} stroke={locked ? "#0F172A" : "#5B3416"} strokeWidth="1.6" strokeLinejoin="round" />
+      {!locked && (
+        <g stroke="#F5D0A9" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" fill="none">
+          <path d="M28 102 Q36 108 44 106 M48 108 Q58 112 68 108 M74 106 Q84 108 92 102" />
+          <path d="M34 106 L40 102 M56 111 L62 107 M80 107 L86 103" opacity="0.6" />
+        </g>
+      )}
     </svg>
   );
 }
