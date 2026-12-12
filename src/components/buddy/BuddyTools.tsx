@@ -15,6 +15,7 @@ import { FlashcardDeck } from './practice/FlashcardDeck';
 import { QuizRunner } from './practice/QuizRunner';
 import { MindMapView } from './practice/MindMapView';
 import { MissionStory } from './practice/MissionStory';
+import { tx } from "@/i18n/tx";
 type Tool = BuddyTool;
 
 interface Flashcard { front: string; back: string; emoji?: string; tag?: string; tip?: string }
@@ -119,8 +120,8 @@ export const BuddyTools = () => {
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Estúdio Pro</p>
-            <h2 className="font-display text-2xl font-black sm:text-3xl">O que vamos criar hoje?</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{tx("Estúdio Pro")}</p>
+            <h2 className="font-display text-2xl font-black sm:text-3xl">{tx("O que vamos criar hoje?")}</h2>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -213,7 +214,7 @@ export const BuddyTools = () => {
           </span>
           <div>
             <p className="font-display font-bold">Criando {active.label.toLowerCase()} sobre “{topic.trim()}”</p>
-            <p className="text-sm text-muted-foreground">Leva só alguns segundos…</p>
+            <p className="text-sm text-muted-foreground">{tx("Leva só alguns segundos…")}</p>
           </div>
         </div>
       )}

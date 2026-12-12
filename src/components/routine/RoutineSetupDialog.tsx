@@ -5,8 +5,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { WEEKDAY_SHORT, saveRoutine, type StudyRoutine } from "@/lib/studyRoutine";
+import { WEEKDAY_SHORT, weekdayShort, saveRoutine, type StudyRoutine } from "@/lib/studyRoutine";
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
+import { tx } from "@/i18n/tx";
 
 const DURATIONS = [15, 25, 45, 60, 90];
 const INTERVALS = [3, 5, 10];
@@ -80,34 +81,34 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-2xl">
-            <CalendarCheck className="h-6 w-6 text-primary" /> Minha rotina de estudo
+            <CalendarCheck className="h-6 w-6 text-primary" /> {tx("Minha rotina de estudo")}
           </DialogTitle>
           <DialogDescription>
-            Escolha os dias, o tempo e o tema. O Buddy vai te fazendo perguntas enquanto o cronômetro roda.
+            {tx("Escolha os dias, o tempo e o tema. O Buddy vai te fazendo perguntas enquanto o cronômetro roda.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 pt-2">
           <div className="space-y-2">
             <Label htmlFor="routine-topic" className="flex items-center gap-1.5">
-              <Target className="h-4 w-4 text-primary" /> Tema
+              <Target className="h-4 w-4 text-primary" /> {tx("Tema")}
             </Label>
             <Input
               id="routine-topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="Ex.: Revolução Francesa, funções do 1º grau…"
+              placeholder={tx("Ex.: Revolução Francesa, funções do 1º grau…")}
               maxLength={200}
               className="h-12 rounded-xl"
             />
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-sm font-medium">Dias da semana</legend>
+            <legend className="mb-2 text-sm font-medium">{tx("Dias da semana")}</legend>
             <div className="flex flex-wrap gap-2">
-              {WEEKDAY_SHORT.map((label, d) => (
+              {WEEKDAY_SHORT.map((_, d) => (
                 <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggleDay(d)} className={chip(days.includes(d))}>
-                  {label}
+                  {weekdayShort(d)}
                 </button>
               ))}
             </div>
@@ -115,7 +116,7 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
 
           <fieldset className="space-y-2">
             <legend className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-              <Clock className="h-4 w-4 text-primary" /> Tempo por sessão
+              <Clock className="h-4 w-4 text-primary" /> {tx("Tempo por sessão")}
             </legend>
             <div className="flex flex-wrap gap-2">
               {DURATIONS.map((m) => (
@@ -128,7 +129,7 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm font-medium">Nível</legend>
+              <legend className="mb-2 text-sm font-medium">{tx("Nível")}</legend>
               <div className="flex flex-wrap gap-2">
                 {LEVELS.map((l) => (
                   <button key={l.value} type="button" aria-pressed={level === l.value} onClick={() => setLevel(l.value)} className={chip(level === l.value)}>
@@ -138,7 +139,7 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
               </div>
             </fieldset>
             <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm font-medium">Pergunta a cada</legend>
+              <legend className="mb-2 text-sm font-medium">{tx("Pergunta a cada")}</legend>
               <div className="flex flex-wrap gap-2">
                 {INTERVALS.map((m) => (
                   <button key={m} type="button" aria-pressed={questionEvery === m} onClick={() => setQuestionEvery(m)} className={chip(questionEvery === m)}>
@@ -150,8 +151,8 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
           </div>
 
           <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-foreground">
-            Cerca de <strong>{totalQuestions} perguntas</strong> por sessão, em{" "}
-            <strong>{days.length} {days.length === 1 ? "dia" : "dias"}</strong> por semana.
+            {tx("Cerca de")} <strong>{totalQuestions} perguntas</strong> por sessão, em{" "}
+            <strong>{days.length} {days.length === 1 ? "dia" : "dias"}</strong> {tx("por semana.")}
           </p>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -163,10 +164,10 @@ export function RoutineSetupDialog({ open, onOpenChange, presetTopic }: Props) {
                 onOpenChange(false);
               }}
             >
-              Salvar rotina
+              {tx("Salvar rotina")}
             </Button>
             <Button variant="hero" disabled={!valid} onClick={startNow} className="gap-2">
-              <Rocket className="h-4 w-4" /> Salvar e começar agora
+              <Rocket className="h-4 w-4" /> {tx("Salvar e começar agora")}
             </Button>
           </div>
         </div>

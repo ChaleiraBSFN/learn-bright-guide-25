@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Crown, Dumbbell, MessagesSquare, Timer, Zap, type LucideIcon } from "lucide-react";
+import { tx } from "@/i18n/tx";
 
 const CHALLENGES = [
   "Fotossíntese", "Revolução Francesa", "Equação do 2º grau", "Tabela periódica",
@@ -52,7 +53,7 @@ export function StartGrid({ onPractice }: Props) {
     {
       key: "challenge",
       title: "Desafio relâmpago",
-      desc: `5 minutos sobre ${challenge}. Muda todo dia!`,
+      desc: tx("5 minutos sobre {tema}. Muda todo dia!").replace("{tema}", challenge),
       icon: Zap,
       gradient: "from-accent/35 to-accent/5",
       onClick: () => navigate(`/rotina?tema=${encodeURIComponent(challenge)}&min=5&start=1`),
@@ -85,7 +86,7 @@ export function StartGrid({ onPractice }: Props) {
   ];
 
   return (
-    <section aria-label="Comece por aqui" className="grid grid-cols-2 gap-3 text-left sm:grid-cols-4">
+    <section aria-label={tx("Comece por aqui")} className="grid grid-cols-2 gap-3 text-left sm:grid-cols-4">
       {tiles.filter((tile) => {
           const f = settings.features;
           if (tile.key === "routine" || tile.key === "challenge") return f.routineEnabled;
@@ -109,19 +110,19 @@ export function StartGrid({ onPractice }: Props) {
             <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-gradient-to-br ${tile.gradient} opacity-80 transition-opacity duration-300 group-hover:opacity-100`} />
             {tile.badge && (
               <span className="absolute right-3 top-3 rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground backdrop-blur">
-                {tile.badge}
+                {tx(tile.badge)}
               </span>
             )}
             <span className={`mb-auto grid place-items-center rounded-2xl bg-background/50 text-foreground shadow-inner backdrop-blur ${tile.featured ? "h-14 w-14" : "h-10 w-10"}`}>
               <Icon className={tile.featured ? "h-7 w-7" : "h-5 w-5"} />
             </span>
             <span className={`mt-3 block font-display font-bold leading-tight text-foreground ${tile.featured ? "text-2xl sm:text-3xl" : "text-sm sm:text-base"}`}>
-              {tile.title}
+              {tx(tile.title)}
             </span>
-            <span className={`mt-1 block text-muted-foreground ${tile.featured ? "text-sm sm:text-base" : "text-xs"}`}>{tile.desc}</span>
+            <span className={`mt-1 block text-muted-foreground ${tile.featured ? "text-sm sm:text-base" : "text-xs"}`}>{tx(tile.desc)}</span>
             {tile.featured && (
               <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-transform group-hover:translate-x-0.5">
-                Começar agora <ArrowUpRight className="h-4 w-4" />
+                {tx("Começar agora")} <ArrowUpRight className="h-4 w-4" />
               </span>
             )}
           </motion.button>

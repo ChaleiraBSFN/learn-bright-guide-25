@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { SiteSettingsBridge } from "@/components/SiteSettingsBridge";
 import { lazy, Suspense, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { SubscriptionProvider } from "@/hooks/useSubscription";
@@ -49,6 +50,8 @@ const ProPage = lazy(() => import("./pages/ProPage"));
 
 
 const AppContent = () => {
+  // As telas são montadas de novo ao trocar de idioma, para os textos tx() acompanharem.
+  const { i18n } = useTranslation();
   useTimeTracker();
   useVisitHeartbeat();
 
@@ -89,7 +92,7 @@ const AppContent = () => {
             </div>
           }
         >
-          <Routes>
+          <Routes key={i18n.language}>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/admin" element={<Admin />} />

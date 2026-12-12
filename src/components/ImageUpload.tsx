@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Camera, X, Image as ImageIcon, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { tx } from "@/i18n/tx";
 
 interface ImageUploadProps {
   onImageChange: (base64: string | undefined) => void;
@@ -22,8 +23,8 @@ export function ImageUpload({ onImageChange, disabled }: ImageUploadProps) {
 
     if (!file.type.startsWith("image/")) {
       toast({
-        title: "Formato inválido",
-        description: "Por favor, selecione uma imagem válida (JPG, PNG).",
+        title: tx("Formato inválido"),
+        description: tx("Por favor, selecione uma imagem válida (JPG, PNG)."),
         variant: "destructive",
       });
       return;
@@ -31,8 +32,8 @@ export function ImageUpload({ onImageChange, disabled }: ImageUploadProps) {
 
     if (file.size > 4 * 1024 * 1024) {
       toast({
-        title: "Arquivo muito grande",
-        description: "A imagem deve ter no máximo 4MB.",
+        title: tx("Arquivo muito grande"),
+        description: tx("A imagem deve ter no máximo 4MB."),
         variant: "destructive",
       });
       return;
@@ -54,8 +55,8 @@ export function ImageUpload({ onImageChange, disabled }: ImageUploadProps) {
     } catch (e) {
       setIsProcessing(false);
       toast({
-        title: "Erro ao processar imagem",
-        description: "Tente novamente ou use outra imagem.",
+        title: tx("Erro ao processar imagem"),
+        description: tx("Tente novamente ou use outra imagem."),
         variant: "destructive",
       });
     }
@@ -73,12 +74,12 @@ export function ImageUpload({ onImageChange, disabled }: ImageUploadProps) {
     <div className="space-y-3">
       {preview ? (
         <div className="relative inline-block w-full rounded-lg border overflow-hidden bg-muted/30">
-          <img src={preview} alt="Upload preview" className="w-full max-h-48 object-contain" />
+          <img src={preview} alt={tx("Upload preview")} className="w-full max-h-48 object-contain" />
           <Button
             type="button"
             variant="destructive"
             size="icon"
-            aria-label="Remover imagem"
+            aria-label={tx("Remover imagem")}
             className="absolute top-2 right-2 h-8 w-8 rounded-full"
             onClick={handleClear}
             disabled={disabled}

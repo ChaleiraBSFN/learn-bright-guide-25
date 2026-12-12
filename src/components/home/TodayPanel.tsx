@@ -6,7 +6,8 @@ import { CalendarCheck, Flame, Play, Settings2, Star, Zap } from "lucide-react";
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { useStudyStats } from "@/hooks/useStudyStats";
 import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
-import { WEEKDAY_SHORT, dayKey, nextStudyDay } from "@/lib/studyRoutine";
+import { weekdayShort, dayKey, nextStudyDay } from "@/lib/studyRoutine";
+import { tx } from "@/i18n/tx";
 
 /** Nível a partir do XP total: cada nível pede um pouco mais que o anterior. */
 export function levelFromXp(xp: number) {
@@ -49,7 +50,7 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
       const key = dayKey(d);
       days.push({
         key,
-        label: WEEKDAY_SHORT[d.getDay()].slice(0, 1),
+        label: weekdayShort(d.getDay()).slice(0, 1),
         done: done.has(key),
         planned: !!routine?.days.includes(d.getDay()),
         isToday: i === 0,
@@ -67,15 +68,15 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
     : doneToday
       ? { title: "Rotina de hoje cumprida ✅", text: "Quer bater um recorde? Faça uma sessão extra." }
       : todayIsStudyDay
-        ? { title: `Hoje: ${routine.minutes} min de ${routine.topic}`, text: "Sua sessão está esperando. Bora manter a sequência!" }
+        ? { title: tx("Hoje: {min} min de {tema}").replace("{min}", String(routine.minutes)).replace("{tema}", routine.topic), text: "Sua sessão está esperando. Bora manter a sequência!" }
         : {
             title: "Hoje é dia livre",
-            text: next ? `Próxima sessão: ${WEEKDAY_SHORT[next.getDay()]}. Uma sessão extra conta pontos!` : "Aproveite para revisar.",
+            text: next ? tx("Próxima sessão: {dia}. Uma sessão extra conta pontos!").replace("{dia}", weekdayShort(next.getDay())) : "Aproveite para revisar.",
           };
 
   return (
     <section
-      aria-label="Seu progresso de hoje"
+      aria-label={tx("Seu progresso de hoje")}
       className="liquid-glass relative overflow-hidden p-4 text-left sm:p-5"
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
@@ -97,14 +98,14 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
             <span className="absolute text-xs font-bold tabular-nums">{Math.round(goalPct * 100)}%</span>
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Meta de hoje</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tx("Meta de hoje")}</p>
             <p className="font-display text-lg font-bold tabular-nums">{minutesToday}/{goal} min</p>
             <div className="mt-1 flex items-center gap-3 text-sm">
-              <span className="inline-flex items-center gap-1 font-bold text-accent" title="Dias seguidos">
+              <span className="inline-flex items-center gap-1 font-bold text-accent" title={tx("Dias seguidos")}>
                 <Flame className={`h-4 w-4 ${bestStreak > 0 ? "animate-[pulse-glow_2.4s_ease-in-out_infinite]" : "opacity-50"}`} />
                 {bestStreak} {bestStreak === 1 ? "dia" : "dias"}
               </span>
-              <span className="inline-flex items-center gap-1 font-bold text-primary" title="Nível">
+              <span className="inline-flex items-center gap-1 font-bold text-primary" title={tx("Nível")}>
                 <Star className="h-4 w-4" /> Nv {level}
               </span>
             </div>
@@ -115,8 +116,8 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{status.title}</p>
-              <p className="text-sm text-muted-foreground">{status.text}</p>
+              <p className="truncate font-semibold">{tx(status.title)}</p>
+              <p className="text-sm text-muted-foreground">{tx(status.text)}</p>
             </div>
             <div className="flex gap-2">
               {routine && (
@@ -124,7 +125,7 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
                   type="button"
                   onClick={() => setSetupOpen(true)}
                   className="grid h-10 w-10 place-items-center rounded-full border border-border/60 bg-card/50 text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label="Editar rotina"
+                  aria-label={tx("Editar rotina")}
                 >
                   <Settings2 className="h-4 w-4" />
                 </button>
@@ -135,13 +136,13 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
                 className="liquid-btn inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 text-sm font-bold text-primary-foreground"
               >
                 {routine ? <Play className="h-4 w-4" /> : <CalendarCheck className="h-4 w-4" />}
-                {routine ? (doneToday ? "Sessão extra" : "Começar sessão") : "Criar rotina"}
+                {tx(routine ? (doneToday ? "Sessão extra" : "Começar sessão") : "Criar rotina")}
               </button>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex gap-1.5" aria-label="Últimos 7 dias">
+            <div className="flex gap-1.5" aria-label={tx("Últimos 7 dias")}>
               {week.map((d) => (
                 <div key={d.key} className="flex flex-col items-center gap-1">
                   <span

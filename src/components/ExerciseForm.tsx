@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { GraduationCap, Dumbbell, Hash, Zap } from "lucide-react";
 import { ExerciseFormData } from "@/types/exercises";
 import { ImageUpload } from "./ImageUpload";
+import { tx } from "@/i18n/tx";
 
 interface ExerciseFormProps {
   onSubmit: (data: ExerciseFormData) => void;
@@ -55,7 +56,7 @@ export function ExerciseForm({ onSubmit, isLoading, presetTema }: ExerciseFormPr
       <div className="space-y-2">
         <Label htmlFor="exercise-tema" className="flex items-center gap-2 text-base font-medium">
           <Dumbbell className="h-4 w-4 text-primary" />
-          {t('exercises.topic')} {hasImage && <span className="text-xs text-muted-foreground font-normal">(opcional)</span>}
+          {t('exercises.topic')} {hasImage && <span className="text-xs text-muted-foreground font-normal">{tx("(opcional)")}</span>}
         </Label>
         <Input
           id="exercise-tema"
@@ -71,7 +72,7 @@ export function ExerciseForm({ onSubmit, isLoading, presetTema }: ExerciseFormPr
         <div className="space-y-2">
           <Label htmlFor="exercise-nivel" className="flex items-center gap-2 text-base font-medium">
             <GraduationCap className="h-4 w-4 text-secondary" />
-            {t('form.level')} {hasImage && <span className="text-xs text-muted-foreground font-normal">(opcional)</span>}
+            {t('form.level')} {hasImage && <span className="text-xs text-muted-foreground font-normal">{tx("(opcional)")}</span>}
           </Label>
           <Select value={nivel} onValueChange={setNivel} required={!hasImage}>
             <SelectTrigger id="exercise-nivel" className="bg-card/60 h-12 rounded-full px-5 backdrop-blur-xl">
@@ -122,7 +123,7 @@ export function ExerciseForm({ onSubmit, isLoading, presetTema }: ExerciseFormPr
 
       {hasImage && (
         <div className="rounded-lg border-2 border-primary/30 bg-primary/5 p-3 text-xs text-foreground">
-          ✨ Imagem detectada — a IA vai <strong>resolver os exercícios da imagem</strong> com respostas, passo a passo, cálculos e explicações completas.
+          {tx("✨ Imagem detectada — a IA vai")} <strong>{tx("resolver os exercícios da imagem")}</strong> {tx("com respostas, passo a passo, cálculos e explicações completas.")}
         </div>
       )}
 

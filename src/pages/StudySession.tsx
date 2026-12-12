@@ -15,6 +15,7 @@ import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { appendLog, dayKey } from "@/lib/studyRoutine";
 import { evaluateAnswer, fetchQuestion, prefetchFirstQuestion, warmQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
+import { tx } from "@/i18n/tx";
 
 type Phase = "ready" | "running" | "paused" | "finished";
 
@@ -152,7 +153,7 @@ const StudySession = () => {
       setItems([{ pergunta: q.pergunta, dica: q.dica }]);
       setTimeout(() => answerRef.current?.focus(), 150);
     } catch (e: any) {
-      toast({ title: "Ops", description: e.message, variant: "destructive" });
+      toast({ title: tx("Ops"), description: e.message, variant: "destructive" });
     } finally {
       setLoadingQ(false);
     }
@@ -234,7 +235,7 @@ const StudySession = () => {
       .catch(() => null)
       .then((q) => {
         if (q) setPendingNext({ pergunta: q.pergunta, dica: q.dica });
-        else toast({ title: "Ops", description: "Não consegui preparar a próxima pergunta agora. Finalize ou recomece a sessão.", variant: "destructive" });
+        else toast({ title: tx("Ops"), description: tx("Não consegui preparar a próxima pergunta agora. Finalize ou recomece a sessão."), variant: "destructive" });
       });
     try {
       const ev = await evaluateAnswer(
@@ -248,7 +249,7 @@ const StudySession = () => {
       setBurst({ id: Date.now(), text: `+${Math.max(1, gained)} XP`, good: ev.correta });
       setItems((list) => list.map((q, i) => (i === idx ? { ...q, avaliacao: ev } : q)));
     } catch (e: any) {
-      toast({ title: "Não consegui corrigir esta resposta", description: e.message, variant: "destructive" });
+      toast({ title: tx("Não consegui corrigir esta resposta"), description: e.message, variant: "destructive" });
     }
   };
   // "Salvar e começar agora" chega com ?start=1: inicia sozinho
@@ -274,21 +275,21 @@ const StudySession = () => {
 
   return (
     <div className="relative min-h-svh overflow-hidden bg-background">
-      <SEO title="Rotina de estudo — Learn Buddy" description="Sessão de estudo com cronômetro e perguntas da IA." path="/rotina" />
+      <SEO title={tx("Rotina de estudo — Learn Buddy")} description="Sessão de estudo com cronômetro e perguntas da IA." path="/rotina" />
       <div aria-hidden="true" className="hero-aurora opacity-70" />
 
       <header className="relative z-10 mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/")} aria-label="Voltar">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/")} aria-label={tx("Voltar")}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Rotina de estudo</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">{tx("Rotina de estudo")}</p>
           <h1 className="truncate font-display text-lg font-bold sm:text-xl">{topic || "Escolha um tema"}</h1>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1.5 text-sm font-bold text-accent" title="Dias seguidos cumprindo a rotina">
+        <div className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1.5 text-sm font-bold text-accent" title={tx("Dias seguidos cumprindo a rotina")}>
           <Flame className="h-4 w-4" /> {streak}
         </div>
-        <Button variant="ghost" size="icon" onClick={() => setSetupOpen(true)} aria-label="Editar rotina" disabled={phase === "running"}>
+        <Button variant="ghost" size="icon" onClick={() => setSetupOpen(true)} aria-label={tx("Editar rotina")} disabled={phase === "running"}>
           <Settings2 className="h-5 w-5" />
         </Button>
       </header>
@@ -307,26 +308,26 @@ const StudySession = () => {
           <div className="flex items-center gap-2">
             {phase === "ready" && (
               <Button variant="hero" size="lg" onClick={start} className="gap-2 rounded-full px-8">
-                <Play className="h-5 w-5" /> Começar
+                <Play className="h-5 w-5" /> {tx("Começar")}
               </Button>
             )}
             {phase === "running" && (
               <>
                 <Button variant="outline" size="lg" onClick={pause} className="gap-2 rounded-full">
-                  <Pause className="h-5 w-5" /> Pausar
+                  <Pause className="h-5 w-5" /> {tx("Pausar")}
                 </Button>
                 <Button variant="ghost" size="lg" onClick={finish} className="rounded-full text-muted-foreground">
-                  Encerrar
+                  {tx("Encerrar")}
                 </Button>
               </>
             )}
             {phase === "paused" && (
               <>
                 <Button variant="hero" size="lg" onClick={resume} className="gap-2 rounded-full">
-                  <Play className="h-5 w-5" /> Continuar
+                  <Play className="h-5 w-5" /> {tx("Continuar")}
                 </Button>
                 <Button variant="ghost" size="lg" onClick={finish} className="rounded-full text-muted-foreground">
-                  Encerrar
+                  {tx("Encerrar")}
                 </Button>
               </>
             )}
@@ -342,11 +343,11 @@ const StudySession = () => {
 
           {phase === "running" && nextIn != null && (
             <div className="w-full rounded-2xl border border-primary/30 bg-primary/10 p-3 text-center">
-              <p className="text-xs text-muted-foreground">Próxima pergunta em</p>
+              <p className="text-xs text-muted-foreground">{tx("Próxima pergunta em")}</p>
               <p className="font-display text-2xl font-bold tabular-nums text-primary">{fmt(nextIn)}</p>
-              <p className="mb-2 text-xs text-muted-foreground">Use esse tempo para revisar o tema 📚</p>
+              <p className="mb-2 text-xs text-muted-foreground">{tx("Use esse tempo para revisar o tema 📚")}</p>
               <Button size="sm" variant="outline" onClick={releaseNext} disabled={!pendingNext} className="gap-1.5 rounded-full">
-                {pendingNext ? <><SkipForward className="h-4 w-4" /> Quero agora</> : <><Loader2 className="h-4 w-4 animate-spin" /> Preparando…</>}
+                {pendingNext ? <><SkipForward className="h-4 w-4" /> {tx("Quero agora")}</> : <><Loader2 className="h-4 w-4 animate-spin" /> {tx("Preparando…")}</>}
               </Button>
             </div>
           )}
@@ -357,15 +358,15 @@ const StudySession = () => {
           {phase === "ready" && (
             <div className="liquid-glass space-y-4 p-6 sm:p-8">
               <Sparkles className="h-8 w-8 text-primary" />
-              <h2 className="font-display text-2xl font-bold sm:text-3xl">Pronto para focar?</h2>
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">{tx("Pronto para focar?")}</h2>
               <ul className="space-y-2 text-sm text-muted-foreground sm:text-base">
-                <li>⏱️ <strong className="text-foreground">{totalMinutes} minutos</strong> de estudo sobre <strong className="text-foreground">{topic || "…"}</strong></li>
-                <li>❓ Uma pergunta nova a cada <strong className="text-foreground">{questionEvery} min</strong>, cada vez um pouco mais difícil</li>
-                <li>🧠 O Buddy corrige sua resposta na hora e explica o que faltou</li>
-                <li>🔥 Acertos seguidos viram combo e valem mais XP</li>
+                <li>⏱️ <strong className="text-foreground">{totalMinutes} minutos</strong> {tx("de estudo sobre")} <strong className="text-foreground">{topic || "…"}</strong></li>
+                <li>{tx("❓ Uma pergunta nova a cada")} <strong className="text-foreground">{questionEvery} min</strong>{tx(", cada vez um pouco mais difícil")}</li>
+                <li>{tx("🧠 O Buddy corrige sua resposta na hora e explica o que faltou")}</li>
+                <li>{tx("🔥 Acertos seguidos viram combo e valem mais XP")}</li>
               </ul>
               {!topic && (
-                <Button variant="outline" onClick={() => setSetupOpen(true)}>Definir tema e rotina</Button>
+                <Button variant="outline" onClick={() => setSetupOpen(true)}>{tx("Definir tema e rotina")}</Button>
               )}
             </div>
           )}
@@ -413,7 +414,7 @@ const StudySession = () => {
                     <div className="space-y-3">
                       <p className="rounded-xl bg-background/60 px-3 py-2 text-sm text-muted-foreground ring-1 ring-foreground/10">{current.resposta}</p>
                       <ThinkingBuddy />
-                      <p className="text-xs text-muted-foreground">Pode seguir: a correção aparece aqui e no histórico assim que ficar pronta.</p>
+                      <p className="text-xs text-muted-foreground">{tx("Pode seguir: a correção aparece aqui e no histórico assim que ficar pronta.")}</p>
                     </div>
                   ) : !current.avaliacao ? (
                     <div className="space-y-3">
@@ -424,13 +425,13 @@ const StudySession = () => {
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
                         }}
-                        placeholder="Escreva sua resposta com suas palavras…"
+                        placeholder={tx("Escreva sua resposta com suas palavras…")}
                         className="min-h-[120px] resize-y rounded-xl bg-background/60 text-base"
                         disabled={evaluating || phase !== "running"}
                         maxLength={3000}
                       />
                       <div className="flex items-center justify-between gap-2">
-                        <span className="hidden text-xs text-muted-foreground sm:inline">Ctrl + Enter para enviar</span>
+                        <span className="hidden text-xs text-muted-foreground sm:inline">{tx("Ctrl + Enter para enviar")}</span>
                         <Button onClick={submit} disabled={evaluating || !answer.trim() || phase !== "running"} variant="hero" className="ml-auto gap-2 rounded-full">
                           {evaluating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                           {evaluating ? "Analisando…" : "Enviar resposta"}
@@ -468,7 +469,7 @@ const StudySession = () => {
               className="liquid-glass space-y-5 p-6 text-center sm:p-8"
             >
               <Trophy className="mx-auto h-12 w-12 text-accent" />
-              <h2 className="font-display text-3xl font-bold">Sessão concluída! 🎉</h2>
+              <h2 className="font-display text-3xl font-bold">{tx("Sessão concluída! 🎉")}</h2>
               <div className="grid grid-cols-3 gap-3">
                 <Stat icon={<Zap className="h-4 w-4 text-accent" />} value={xp} label="XP ganho" />
                 <Stat icon={<CheckCircle2 className="h-4 w-4 text-secondary" />} value={`${accuracy}%`} label="acertos" />
@@ -479,12 +480,12 @@ const StudySession = () => {
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 <Button variant="hero" onClick={() => addTime(10)} className="gap-2 rounded-full">
-                  <Plus className="h-4 w-4" /> Mais 10 minutos
+                  <Plus className="h-4 w-4" /> {tx("Mais 10 minutos")}
                 </Button>
                 <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); }} className="gap-2 rounded-full">
-                  <RotateCcw className="h-4 w-4" /> Nova sessão
+                  <RotateCcw className="h-4 w-4" /> {tx("Nova sessão")}
                 </Button>
-                <Button variant="ghost" onClick={() => navigate("/")} className="rounded-full">Voltar ao início</Button>
+                <Button variant="ghost" onClick={() => navigate("/")} className="rounded-full">{tx("Voltar ao início")}</Button>
               </div>
             </motion.div>
           )}
@@ -562,14 +563,14 @@ const Feedback = ({ qa }: { qa: QA }) => {
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-secondary to-primary text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--secondary)/0.8)]">
               <Lightbulb className="h-4 w-4" />
             </span>
-            Resposta ideal
+            {tx("Resposta ideal")}
             <ChevronDown className="ml-auto h-4 w-4 text-secondary transition-transform group-open:rotate-180" />
           </summary>
           <p className="border-t border-secondary/20 px-4 pb-4 pt-3 text-[15px] leading-relaxed text-foreground/90">{ev.respostaModelo}</p>
         </details>
       )}
       <div className="flex gap-2 rounded-xl border border-primary/20 bg-primary/10 px-4 py-2.5 text-sm">
-        <span className="shrink-0 font-bold text-primary">Sua resposta:</span>
+        <span className="shrink-0 font-bold text-primary">{tx("Sua resposta:")}</span>
         <span className="text-foreground/85">{qa.resposta}</span>
       </div>
     </div>

@@ -40,7 +40,9 @@ export const loadLanguage = async (lng: string) => {
   if (!loaded.has(lng) && loaders[lng]) {
     try {
       const mod = await loaders[lng]();
-      i18n.addResourceBundle(lng, 'translation', mod.default, true, true);
+      const { tx, ...rest } = mod.default as Record<string, unknown> & { tx?: Record<string, string> };
+      i18n.addResourceBundle(lng, 'translation', rest, true, true);
+      if (tx) i18n.addResourceBundle(lng, 'tx', tx, true, true);
       loaded.add(lng);
     } catch {
       return;

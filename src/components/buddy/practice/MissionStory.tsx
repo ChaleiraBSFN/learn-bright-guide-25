@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Award, Heart, RotateCcw, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BuddyMaterial } from "@/lib/buddyPractice";
+import { tx } from "@/i18n/tx";
 
 type Mission = Required<Pick<BuddyMaterial, "scenes">> & Pick<BuddyMaterial, "title" | "intro" | "badge">;
 
@@ -67,10 +68,10 @@ export function MissionStory({ mission }: { mission: Mission }) {
       <AnimatePresence mode="wait">
         {step === -1 && (
           <motion.div key="intro" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="relative space-y-4 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-buddy">Missão</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-buddy">{tx("Missão")}</p>
             <h3 className="font-display text-2xl font-black sm:text-3xl">{mission.title}</h3>
             {mission.intro && <p className="mx-auto max-w-lg text-muted-foreground"><Typewriter text={mission.intro} /></p>}
-            <Button onClick={() => setStep(0)} className="rounded-full bg-buddy px-8 text-buddy-foreground hover:bg-buddy/90">Começar missão</Button>
+            <Button onClick={() => setStep(0)} className="rounded-full bg-buddy px-8 text-buddy-foreground hover:bg-buddy/90">{tx("Começar missão")}</Button>
           </motion.div>
         )}
 
@@ -125,7 +126,7 @@ export function MissionStory({ mission }: { mission: Mission }) {
             <h3 className="font-display text-2xl font-black">{lives > 0 ? "Missão cumprida!" : "Missão concluída por um fio!"}</h3>
             {mission.badge && <p className="font-semibold text-buddy">Insígnia: {mission.badge}</p>}
             <p className="text-muted-foreground">{xp} XP · {Math.max(0, lives)} {lives === 1 ? "vida restante" : "vidas restantes"}</p>
-            <Button variant="outline" onClick={restart} className="gap-2 rounded-full"><RotateCcw className="h-4 w-4" /> Jogar de novo</Button>
+            <Button variant="outline" onClick={restart} className="gap-2 rounded-full"><RotateCcw className="h-4 w-4" /> {tx("Jogar de novo")}</Button>
           </motion.div>
         )}
       </AnimatePresence>

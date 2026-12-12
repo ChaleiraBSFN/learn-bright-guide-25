@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
 import { useSubscription } from "@/hooks/useSubscription";
 import { formatPlanPrice } from "@/lib/currency";
+import { tx } from "@/i18n/tx";
 
 interface Feature {
   icon: LucideIcon;
@@ -84,14 +85,14 @@ const ProPage = () => {
       className={`pro-cta liquid-btn group gap-2 rounded-full font-bold ${big ? "h-14 px-9 text-lg" : "h-12 px-7"}`}
     >
       <Crown className="h-5 w-5" />
-      {isBuddy ? "Gerenciar meu plano" : site.pro.ctaLabel.trim() || `Assinar por ${price}/mês`}
+      {isBuddy ? tx("Gerenciar meu plano") : tx(site.pro.ctaLabel.trim()) || tx("Assinar por {preco}/mês").replace("{preco}", price)}
       <ArrowUpRight className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </Button>
   );
 
   return (
     <div className="relative min-h-svh overflow-x-hidden bg-background">
-      <SEO title="Buddy Pro — Learn Buddy" description="Estude mais rápido, sem anúncios e com flashcards, quizzes, mapas visuais e muito mais." path="/pro" />
+      <SEO title={tx("Buddy Pro — Learn Buddy")} description="Estude mais rápido, sem anúncios e com flashcards, quizzes, mapas visuais e muito mais." path="/pro" />
 
       {/* Fundo: orbes dourados/turquesa */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
@@ -102,7 +103,7 @@ const ProPage = () => {
       </div>
 
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Voltar">
+        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label={tx("Voltar")}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         {isBuddy && (
@@ -117,23 +118,23 @@ const ProPage = () => {
         <section className="grid items-center gap-10 pt-4 md:grid-cols-[1.1fr_0.9fr] md:pt-10">
           <motion.div {...fadeUp(0)} className="space-y-6 text-center md:text-left">
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-1.5 text-sm font-bold text-accent">
-              <Sparkles className="h-4 w-4" /> Buddy Pro
+              <Sparkles className="h-4 w-4" /> {tx("Buddy Pro")}
             </span>
             <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-              {site.pro.headline}{" "}<span className="pro-gradient-text">{site.pro.highlight}</span>
+              {tx(site.pro.headline)}{" "}<span className="pro-gradient-text">{tx(site.pro.highlight)}</span>
             </h1>
             <p className="mx-auto max-w-xl text-base text-muted-foreground sm:text-lg md:mx-0">
-              {site.pro.subheadline.trim() || "Tudo do Learn Buddy, mais rápido e sem anúncios — com flashcards, quizzes, mapas visuais, revisão guiada e 30 créditos extras todo mês."}
+              {tx(site.pro.subheadline.trim()) || tx("Tudo do Learn Buddy, mais rápido e sem anúncios — com flashcards, quizzes, mapas visuais, revisão guiada e 30 créditos extras todo mês.")}
             </p>
             <div className="flex flex-col items-center gap-3 sm:flex-row md:justify-start">
               <Cta big />
               {isBuddy && (
                 <Button variant="ghost" onClick={() => openTool()} className="rounded-full">
-                  Abrir ferramentas Pro
+                  {tx("Abrir ferramentas Pro")}
                 </Button>
               )}
             </div>
-            {!isBuddy && <p className="text-sm text-muted-foreground">Cancele quando quiser.</p>}
+            {!isBuddy && <p className="text-sm text-muted-foreground">{tx("Cancele quando quiser.")}</p>}
           </motion.div>
 
           {/* Cartão 3D com coroa */}
@@ -155,8 +156,8 @@ const ProPage = () => {
                   </motion.div>
                 </div>
                 <div className="space-y-1">
-                  <p className="font-display text-3xl font-black">{price}<span className="text-base font-semibold text-muted-foreground">/mês</span></p>
-                  <p className="text-sm text-foreground/70">Plano Buddy · acesso a tudo</p>
+                  <p className="font-display text-3xl font-black">{price}<span className="text-base font-semibold text-muted-foreground">{tx("/mês")}</span></p>
+                  <p className="text-sm text-foreground/70">{tx("Plano Buddy · acesso a tudo")}</p>
                 </div>
               </div>
             </div>
@@ -173,8 +174,8 @@ const ProPage = () => {
             <div key={title} className="liquid-glass flex items-center gap-4 p-5">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon className="h-6 w-6" /></span>
               <div>
-                <p className="font-display text-lg font-bold">{title}</p>
-                <p className="text-sm text-muted-foreground">{text}</p>
+                <p className="font-display text-lg font-bold">{tx(title)}</p>
+                <p className="text-sm text-muted-foreground">{tx(text)}</p>
               </div>
             </div>
           ))}
@@ -183,8 +184,8 @@ const ProPage = () => {
         {/* Bento de recursos */}
         <section className="space-y-8">
           <motion.div {...fadeUp(0)} className="text-center">
-            <h2 className="font-display text-3xl font-black sm:text-4xl">Tudo o que vem no Pro</h2>
-            <p className="mt-2 text-muted-foreground">Ferramentas para entender, memorizar e revisar — num só lugar.</p>
+            <h2 className="font-display text-3xl font-black sm:text-4xl">{tx("Tudo o que vem no Pro")}</h2>
+            <p className="mt-2 text-muted-foreground">{tx("Ferramentas para entender, memorizar e revisar — num só lugar.")}</p>
           </motion.div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f, i) => {
@@ -199,8 +200,8 @@ const ProPage = () => {
                 >
                   <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-gradient-to-br ${f.tint} opacity-70 transition-opacity group-hover:opacity-100`} />
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-background/50 backdrop-blur"><Icon className="h-5 w-5" /></span>
-                  <span className="mt-auto pt-4 font-display text-lg font-bold">{f.title}</span>
-                  <span className="mt-1 text-sm text-muted-foreground">{f.desc}</span>
+                  <span className="mt-auto pt-4 font-display text-lg font-bold">{tx(f.title)}</span>
+                  <span className="mt-1 text-sm text-muted-foreground">{tx(f.desc)}</span>
                   {f.tool && (
                     <span className="absolute right-4 top-4 text-xs font-semibold text-foreground/60 opacity-0 transition-opacity group-hover:opacity-100">
                       {isBuddy ? "Abrir" : "Desbloquear"} →
@@ -214,18 +215,18 @@ const ProPage = () => {
 
         {/* Comparação */}
         <motion.section {...fadeUp(0)} className="space-y-6">
-          <h2 className="text-center font-display text-3xl font-black sm:text-4xl">Free ou Pro?</h2>
+          <h2 className="text-center font-display text-3xl font-black sm:text-4xl">{tx("Free ou Pro?")}</h2>
           <div className="liquid-glass overflow-hidden">
             <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 border-b border-foreground/10 px-4 py-4 text-sm font-bold sm:gap-x-8 sm:px-6">
               <span />
-              <span className="w-20 text-center text-muted-foreground sm:w-28">Free</span>
+              <span className="w-20 text-center text-muted-foreground sm:w-28">{tx("Free")}</span>
               <span className="w-24 text-center text-accent sm:w-32"><Crown className="mr-1 inline h-4 w-4" />Pro</span>
             </div>
             {COMPARE.map((row) => (
               <div key={row.label} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 border-b border-foreground/5 px-4 py-3 text-sm last:border-0 sm:gap-x-8 sm:px-6">
-                <span>{row.label}</span>
-                <Cell value={row.free} className="w-20 sm:w-28" />
-                <Cell value={row.pro} pro className="w-24 sm:w-32" />
+                <span>{tx(row.label)}</span>
+                <Cell value={tx(row.free)} className="w-20 sm:w-28" />
+                <Cell value={tx(row.pro)} pro className="w-24 sm:w-32" />
               </div>
             ))}
           </div>
@@ -233,14 +234,14 @@ const ProPage = () => {
 
         {/* FAQ */}
         <motion.section {...fadeUp(0)} className="mx-auto max-w-2xl space-y-3">
-          <h2 className="mb-4 text-center font-display text-3xl font-black">Perguntas frequentes</h2>
+          <h2 className="mb-4 text-center font-display text-3xl font-black">{tx("Perguntas frequentes")}</h2>
           {FAQ.map((f) => (
             <details key={f.q} className="liquid-glass group p-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
-                {f.q}
+                {tx(f.q)}
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-foreground/5 transition-transform group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 text-sm text-muted-foreground">{f.a}</p>
+              <p className="mt-3 text-sm text-muted-foreground">{tx(f.a)}</p>
             </details>
           ))}
         </motion.section>
@@ -249,8 +250,8 @@ const ProPage = () => {
         <motion.section {...fadeUp(0)} className="pro-final relative overflow-hidden rounded-[36px] px-6 py-14 text-center">
           <div className="relative space-y-5">
             <Crown className="mx-auto h-12 w-12 text-accent" />
-            <h2 className="font-display text-3xl font-black sm:text-4xl">Pronto para subir de nível?</h2>
-            <p className="mx-auto max-w-lg text-muted-foreground">Menos espera, nenhum anúncio e as melhores ferramentas para memorizar de verdade.</p>
+            <h2 className="font-display text-3xl font-black sm:text-4xl">{tx("Pronto para subir de nível?")}</h2>
+            <p className="mx-auto max-w-lg text-muted-foreground">{tx("Menos espera, nenhum anúncio e as melhores ferramentas para memorizar de verdade.")}</p>
             <Cta big />
           </div>
         </motion.section>
@@ -262,9 +263,9 @@ const ProPage = () => {
 const Cell = ({ value, pro = false, className = "" }: { value: boolean | string; pro?: boolean; className?: string }) => (
   <span className={`flex justify-center text-center text-xs font-semibold sm:text-sm ${className}`}>
     {value === true ? (
-      <Check className={`h-5 w-5 ${pro ? "text-accent" : "text-secondary"}`} aria-label="Incluído" />
+      <Check className={`h-5 w-5 ${pro ? "text-accent" : "text-secondary"}`} aria-label={tx("Incluído")} />
     ) : value === false ? (
-      <Minus className="h-5 w-5 text-muted-foreground/50" aria-label="Não incluído" />
+      <Minus className="h-5 w-5 text-muted-foreground/50" aria-label={tx("Não incluído")} />
     ) : (
       <span className={pro ? "text-accent" : "text-muted-foreground"}>{value}</span>
     )}

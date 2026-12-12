@@ -8,6 +8,7 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useToast } from "@/hooks/use-toast";
 import { getAdConsent } from "@/lib/adConsent";
 import { isValidAdUnitPath } from "@/lib/siteSettings";
+import { tx } from "@/i18n/tx";
 
 /* Tipos mínimos do Google Publisher Tag (anúncio premiado do Ad Manager). */
 type GptSlot = { addService: (s: unknown) => GptSlot };
@@ -75,10 +76,10 @@ export function RewardedAdButton({ className = "" }: { className?: string }) {
     const result = data as { success?: boolean; error?: string; credits_granted?: number; credits_remaining?: number } | null;
     if (!error && result?.success) {
       window.dispatchEvent(new CustomEvent("credits_changed", { detail: { newTotal: result.credits_remaining } }));
-      toast({ title: `+${result.credits_granted} créditos! 🎉`, description: "Obrigado por apoiar o Learn Buddy." });
+      toast({ title: `+${result.credits_granted} créditos! 🎉`, description: tx("Obrigado por apoiar o Learn Buddy.") });
     } else {
       const reason = result?.error === "daily_limit" ? "Você já usou todos os anúncios de hoje. Volte amanhã!" : "Não foi possível liberar os créditos agora.";
-      toast({ title: "Ops", description: reason, variant: "destructive" });
+      toast({ title: tx("Ops"), description: reason, variant: "destructive" });
     }
   }, [toast]);
 
@@ -111,13 +112,13 @@ export function RewardedAdButton({ className = "" }: { className?: string }) {
       });
       pub.addEventListener("slotRenderEnded", (e) => {
         if (e.slot !== slotRef.current || !e.isEmpty) return;
-        toast({ title: "Sem anúncio disponível agora", description: "Tente de novo daqui a pouco." });
+        toast({ title: tx("Sem anúncio disponível agora"), description: tx("Tente de novo daqui a pouco.") });
         cleanup();
       });
       gt.enableServices();
       gt.display(slot);
     } catch {
-      toast({ title: "Anúncio indisponível", description: "Seu navegador ou bloqueador impediu o anúncio.", variant: "destructive" });
+      toast({ title: tx("Anúncio indisponível"), description: tx("Seu navegador ou bloqueador impediu o anúncio."), variant: "destructive" });
       cleanup();
     }
   };
@@ -139,10 +140,10 @@ export function RewardedAdButton({ className = "" }: { className?: string }) {
         <p className="text-xs text-muted-foreground">Assista a um anúncio curto até o fim. Até {cfg.dailyLimit} por dia.</p>
       </div>
       {phase === "ready" ? (
-        <Button onClick={watch} className="gap-2 rounded-full"><PlayCircle className="h-4 w-4" /> Assistir agora</Button>
+        <Button onClick={watch} className="gap-2 rounded-full"><PlayCircle className="h-4 w-4" /> {tx("Assistir agora")}</Button>
       ) : (
         <Button onClick={start} disabled={phase !== "idle"} variant="outline" className="gap-2 rounded-full">
-          {phase === "idle" ? <><PlayCircle className="h-4 w-4" /> Assistir anúncio</> : <><Loader2 className="h-4 w-4 animate-spin" /> Preparando…</>}
+          {phase === "idle" ? <><PlayCircle className="h-4 w-4" /> {tx("Assistir anúncio")}</> : <><Loader2 className="h-4 w-4 animate-spin" /> {tx("Preparando…")}</>}
         </Button>
       )}
     </div>

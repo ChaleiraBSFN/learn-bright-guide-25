@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
+import { tx } from "@/i18n/tx";
 
 interface ChatImage {
   mimeType: string;
@@ -85,7 +86,7 @@ const CodeBlock = ({ children }: { children?: ReactNode }) => {
         type="button"
         onClick={onCopy}
         className="absolute top-2 right-2 z-10 inline-flex items-center gap-1 rounded-md border border-foreground/15 bg-background/90 backdrop-blur px-2 py-1 text-[10px] font-medium text-foreground/70 hover:text-foreground hover:bg-background shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
-        aria-label="Copiar"
+        aria-label={tx("Copiar")}
       >
         {copied ? <Check className="h-3 w-3 text-green-600" /> : <Copy className="h-3 w-3" />}
         {copied ? "Copiado" : "Copiar"}
@@ -112,7 +113,7 @@ const CopyableBlock = ({ text, children }: { text: string; children: ReactNode }
         type="button"
         onClick={onCopy}
         className="absolute top-2 right-2 z-10 inline-flex items-center gap-1 rounded-md border border-foreground/15 bg-background/90 backdrop-blur px-2 py-1 text-[10px] font-medium text-foreground/70 hover:text-foreground hover:bg-background shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
-        aria-label="Copiar"
+        aria-label={tx("Copiar")}
       >
         {copied ? <Check className="h-3 w-3 text-green-600" /> : <Copy className="h-3 w-3" />}
         {copied ? "Copiado" : "Copiar"}
@@ -138,13 +139,13 @@ const MessageActions = ({ text, canRegenerate, onRegenerate }: { text: string; c
   const btn = "inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground";
   return (
     <div className="mt-2 flex items-center gap-1 border-t border-foreground/5 pt-1.5">
-      <button type="button" onClick={copy} className={btn} aria-label="Copiar resposta">
+      <button type="button" onClick={copy} className={btn} aria-label={tx("Copiar resposta")}>
         {copied ? <Check className="h-3.5 w-3.5 text-secondary" /> : <Copy className="h-3.5 w-3.5" />}
         {copied ? "Copiado" : "Copiar"}
       </button>
       {canRegenerate && (
-        <button type="button" onClick={onRegenerate} className={btn} aria-label="Gerar outra resposta">
-          <RefreshCw className="h-3.5 w-3.5" /> Outra resposta
+        <button type="button" onClick={onRegenerate} className={btn} aria-label={tx("Gerar outra resposta")}>
+          <RefreshCw className="h-3.5 w-3.5" /> {tx("Outra resposta")}
         </button>
       )}
     </div>
@@ -498,11 +499,11 @@ const ChatBuddy = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SEO title="Chat Buddy — Learn Buddy" description="Converse com o Learn Buddy: tutor IA para exercícios, código, estudos e dúvidas." path="/chat-buddy" />
+      <SEO title={tx("Chat Buddy — Learn Buddy")} description="Converse com o Learn Buddy: tutor IA para exercícios, código, estudos e dúvidas." path="/chat-buddy" />
 
       <header className="sticky top-0 z-30 border-b border-foreground/10 bg-background/95">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 py-2.5 sm:px-4">
-          <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate("/")} aria-label="Voltar"><ArrowLeft className="h-5 w-5" /></Button>
+          <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate("/")} aria-label={tx("Voltar")}><ArrowLeft className="h-5 w-5" /></Button>
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="relative">
               <img src={learnBuddyLogo} alt="Learn Buddy" className="h-9 w-9 rounded-2xl ring-2 ring-primary/30" />
@@ -584,7 +585,7 @@ const ChatBuddy = () => {
                     type="button"
                     onClick={() => setPendingImages(p => p.filter((_, i) => i !== idx))}
                     className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow-md"
-                    aria-label="Remover"
+                    aria-label={tx("Remover")}
                   >
                     <X className="h-3 w-3" />
                   </button>

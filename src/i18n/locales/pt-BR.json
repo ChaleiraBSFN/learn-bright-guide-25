@@ -145,7 +145,25 @@
     "extractedConcepts": "Conceitos Identificados",
     "solvedExercises": "Exercícios Resolvidos da Imagem",
     "solution": "Resolução",
-    "explanation": "Explicação"
+    "explanation": "Explicação",
+    "navPhoto": "Sua foto",
+    "navGoal": "Objetivo",
+    "navSummary": "Resumo",
+    "navSteps": "Passo a passo",
+    "navMap": "Mapa mental",
+    "navErrors": "Erros comuns",
+    "navExercises": "Exercícios",
+    "navImages": "Imagens",
+    "navVideos": "Vídeos",
+    "navPlan": "Plano",
+    "navSources": "Fontes",
+    "navBoard": "Quadro",
+    "parts": "partes",
+    "sections": "Partes do material",
+    "nextTitle": "E agora?",
+    "nextDesc": "Fixe o que aprendeu: treine ou tire uma dúvida com o Buddy.",
+    "nextTrain": "Treinar com 5 exercícios",
+    "nextAsk": "Tirar uma dúvida sobre o tema"
   },
   "sections": {
     "objective": "Objetivo",
@@ -274,7 +292,10 @@
     "loginSuccess": "Login realizado com sucesso.",
     "accountCreated": "Conta criada!",
     "accountCreatedSuccess": "Sua conta foi criada com sucesso.",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "backToHome": "Voltar para o início",
+    "hidePassword": "Ocultar senha",
+    "showPassword": "Mostrar senha"
   },
   "subscribe": {
     "youArePremium": "Você é Premium! 🎉",
@@ -344,7 +365,10 @@
   "levels": {
     "basic": "Básico",
     "medium": "Médio",
-    "challenge": "Desafio"
+    "challenge": "Desafio",
+    "fundamental": "Fundamental",
+    "medio": "Médio",
+    "superior": "Superior"
   },
   "admin": {
     "manageUsers": "Analytics",
@@ -418,7 +442,10 @@
     "partialLabel": "Parcialmente correto",
     "positivePoints": "Pontos positivos",
     "pointsToImprove": "Pontos a melhorar",
-    "expectedAnswer": "Resposta esperada"
+    "expectedAnswer": "Resposta esperada",
+    "easy": "Fácil",
+    "medium": "Médio",
+    "hard": "Difícil"
   },
   "support": {
     "help": "Ajuda",
@@ -431,7 +458,8 @@
     "conversations": "Conversas",
     "noConversations": "Nenhuma conversa encontrada",
     "selectConversation": "Selecione uma conversa",
-    "replyPlaceholder": "Digite sua resposta..."
+    "replyPlaceholder": "Digite sua resposta...",
+    "send": "Enviar mensagem"
   },
   "groups": {
     "title": "Grupo de Estudos",
@@ -473,7 +501,10 @@
     "imageError": "Erro ao enviar imagem.",
     "loginRequired": "Crie uma conta primeiro",
     "loginRequiredDesc": "Para acessar os grupos de estudo, você precisa criar uma conta ou fazer login.",
-    "short": "Salas"
+    "short": "Salas",
+    "inviteMember": "Convidar membro",
+    "sendImage": "Enviar imagem",
+    "send": "Enviar"
   },
   "aiInfo": {
     "menuTitle": "Dados da IA",
@@ -674,7 +705,10 @@
     "noSurrealHint": "Complete todos os desafios da trilha para aparecer aqui!",
     "allPlayers": "Todos os jogadores",
     "youAreHere": "Você está aqui",
-    "short": "Ranking"
+    "short": "Ranking",
+    "position": "posição",
+    "pts": "conquistas",
+    "you": "você"
   },
   "ranks": {
     "bronze": "Bronze",
@@ -704,7 +738,13 @@
     "tabClassic": "Trilha clássica",
     "tabPremium": "Trilha Buddy",
     "unlockPremium": "Desbloquear trilha Buddy",
-    "completedPlural": "completas"
+    "completedPlural": "completas",
+    "stage": "Etapa",
+    "nextLevel": "Próximo nível",
+    "earned": "ganhos na trilha",
+    "nextGoal": "Seu próximo objetivo",
+    "current": "Agora",
+    "lockedHint": "Conclua as anteriores primeiro"
   },
   "credits": {
     "remaining": "{{count}} créditos restantes",
@@ -865,7 +905,9 @@
     "donateConfirm": "Doar {{count}}",
     "donateReceived": "🎉 {{name}} doou {{count}} buddy(s) para o seu post!",
     "donorAnonymous": "Alguém",
-    "short": "Comunidade"
+    "short": "Comunidade",
+    "heroTitle": "Aprenda junto",
+    "heroHighlight": "com a galera."
   },
   "fullscreen": {
     "enter": "Tela Cheia",
@@ -1095,7 +1137,10 @@
     "hideActions": "Recolher ações",
     "error": "Erro",
     "back": "Voltar",
-    "save": "Salvar"
+    "save": "Salvar",
+    "actions": "Ações",
+    "close": "Fechar",
+    "cancel": "Cancelar"
   },
   "chatBuddy": {
     "tooltip": "Chat com Learn Buddy",
@@ -1116,7 +1161,13 @@
     "addImage": "Anexar imagem",
     "placeholder": "Pergunte qualquer coisa…",
     "disclaimer": "Powered by Gemini · pode cometer erros, verifique informações importantes.",
-    "short": "Perguntar"
+    "short": "Perguntar",
+    "typing": "Digitando…",
+    "new": "Nova conversa",
+    "heroTitle1": "Pergunte",
+    "heroTitle2": "qualquer coisa.",
+    "stop": "Parar resposta",
+    "send": "Enviar"
   },
   "home": {
     "chipsLabel": "Comece por:",
@@ -1277,7 +1328,11 @@
     "liveWatchingPart": "Os alunos estão vendo agora:",
     "partsList": "Partes da aula (clique para pular)",
     "livePreview": "Prévia da tela do aluno",
-    "ofParts": "de"
+    "ofParts": "de",
+    "forTeachers": "Para professores",
+    "heroTitle": "Sua turma,",
+    "heroHighlight": "ao vivo.",
+    "heroDesc": "Crie salas, gere materiais com IA e apresente a aula na tela dos alunos em tempo real."
   },
   "examMode": {
     "title": "Modo Prova",
@@ -1358,5 +1413,16 @@
     "chatDesc": "Leve o tema ao chat e pergunte do seu jeito.",
     "chatAction": "Abrir conversa",
     "chatPrompt": "Quero aprender sobre {{topic}}. Explique em tópicos curtos e termine com uma pergunta para mim."
+  },
+  "generate": {
+    "success": "Material pronto!",
+    "successDesc": "Seu estudo foi gerado. Bons estudos!",
+    "exercisesSuccess": "Exercícios prontos!",
+    "exercisesSuccessDesc": "Responda e veja a correção de cada um."
+  },
+  "workspace": {
+    "title": "Seu espaço de estudo",
+    "subtitle": "Escolha o que fazer e digite o tema.",
+    "chat": "Prefere conversar?"
   }
 }

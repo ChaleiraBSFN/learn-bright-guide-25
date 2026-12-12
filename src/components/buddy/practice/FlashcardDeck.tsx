@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, LayoutGrid, Shuffle, SquareStack, ThumbsDown, ThumbsUp, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BuddyCard } from "@/lib/buddyPractice";
+import { tx } from "@/i18n/tx";
 
 /**
  * Baralho de flashcards: um cartão por vez com giro 3D, "sei / ainda não"
@@ -60,9 +61,9 @@ export function FlashcardDeck({ cards }: { cards: BuddyCard[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">🃏 Seus flashcards</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("🃏 Seus flashcards")}</p>
         <div className="flex items-center gap-1">
-          <Button size="sm" variant="ghost" onClick={shuffle} aria-label="Embaralhar"><Shuffle className="h-4 w-4" /></Button>
+          <Button size="sm" variant="ghost" onClick={shuffle} aria-label={tx("Embaralhar")}><Shuffle className="h-4 w-4" /></Button>
           <Button size="sm" variant="ghost" onClick={() => setGrid((g) => !g)} aria-label={grid ? "Modo foco" : "Ver todos"}>
             {grid ? <SquareStack className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
           </Button>
@@ -88,8 +89,8 @@ export function FlashcardDeck({ cards }: { cards: BuddyCard[] }) {
         <motion.div initial={reduce ? false : { scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-3 rounded-2xl border border-secondary/40 bg-secondary/10 p-4">
           <Trophy className="h-7 w-7 shrink-0 text-accent" />
           <div>
-            <p className="font-display font-bold">Baralho dominado! 🎉</p>
-            <p className="text-sm text-muted-foreground">Volte amanhã para revisar e fixar de vez.</p>
+            <p className="font-display font-bold">{tx("Baralho dominado! 🎉")}</p>
+            <p className="text-sm text-muted-foreground">{tx("Volte amanhã para revisar e fixar de vez.")}</p>
           </div>
         </motion.div>
       )}
@@ -116,7 +117,7 @@ export function FlashcardDeck({ cards }: { cards: BuddyCard[] }) {
           </AnimatePresence>
 
           <div className="flex items-center justify-between gap-2">
-            <Button variant="ghost" size="icon" onClick={() => go(-1)} aria-label="Anterior"><ChevronLeft className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" onClick={() => go(-1)} aria-label={tx("Anterior")}><ChevronLeft className="h-5 w-5" /></Button>
             <div className="flex flex-1 justify-center gap-2">
               <Button variant="outline" onClick={() => mark(false)} className="gap-2 rounded-full border-accent/40 text-accent hover:bg-accent/10 hover:text-accent">
                 <ThumbsDown className="h-4 w-4" /> Ainda não
@@ -125,12 +126,12 @@ export function FlashcardDeck({ cards }: { cards: BuddyCard[] }) {
                 <ThumbsUp className="h-4 w-4" /> Já sei
               </Button>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => go(1)} aria-label="Próximo"><ChevronRight className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" onClick={() => go(1)} aria-label={tx("Próximo")}><ChevronRight className="h-5 w-5" /></Button>
           </div>
-          <p className="hidden text-center text-[11px] text-muted-foreground sm:block">Espaço vira · ← → navega · 1 ainda não · 2 já sei</p>
+          <p className="hidden text-center text-[11px] text-muted-foreground sm:block">{tx("Espaço vira · ← → navega · 1 ainda não · 2 já sei")}</p>
         </>
       ) : (
-        <p className="rounded-xl bg-muted/40 p-4 text-center text-sm text-muted-foreground">Nenhum cartão para revisar agora.</p>
+        <p className="rounded-xl bg-muted/40 p-4 text-center text-sm text-muted-foreground">{tx("Nenhum cartão para revisar agora.")}</p>
       )}
 
       <Button size="sm" variant="outline" aria-pressed={onlyReview} onClick={() => { setOnlyReview((v) => !v); setPos(0); }}>
@@ -160,10 +161,10 @@ function FlipCard({
             {known !== undefined && <span className={known ? "text-secondary" : "text-accent"}>{known ? "✓ sei" : "revisar"}</span>}
           </div>
           <p className={`my-auto text-center font-display font-bold leading-snug ${small ? "text-base" : "text-xl sm:text-2xl"}`}>{card.front}</p>
-          <span className="text-center text-[11px] text-muted-foreground">Toque para virar</span>
+          <span className="text-center text-[11px] text-muted-foreground">{tx("Toque para virar")}</span>
         </div>
         <div className="flip-card__face flip-card__back flex flex-col rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/20 via-card to-secondary/15 p-5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Resposta</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary">{tx("Resposta")}</span>
           <p className={`my-auto text-center font-medium leading-relaxed ${small ? "text-sm" : "text-base sm:text-lg"}`}>{card.back}</p>
           {card.tip && <p className="rounded-xl bg-accent/15 px-3 py-2 text-xs">💡 {card.tip}</p>}
         </div>

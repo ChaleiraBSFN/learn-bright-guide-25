@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { SEO } from '@/components/SEO';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { isSafeDownloadUrl } from '@/lib/siteSettings';
+import { tx } from "@/i18n/tx";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -64,7 +65,7 @@ const Install = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <SEO title="Instalar Learn Buddy — App grátis" description="Instale o Learn Buddy como aplicativo no seu celular ou desktop e estude com IA offline." path="/install" />
+      <SEO title={tx("Instalar Learn Buddy — App grátis")} description="Instale o Learn Buddy como aplicativo no seu celular ou desktop e estude com IA offline." path="/install" />
       <h1 className="sr-only">{t('install.installTitle')}</h1>
       <Card className="max-w-lg w-full">
         <CardHeader className="text-center">
@@ -100,7 +101,7 @@ const Install = () => {
             >
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-lg"><Download className="h-6 w-6" /></span>
               <span className="min-w-0 flex-1 text-left">
-                <span className="block font-display text-base font-bold text-foreground">Baixar para Windows (.exe)</span>
+                <span className="block font-display text-base font-bold text-foreground">{tx("Baixar para Windows (.exe)")}</span>
                 <span className="block text-xs text-muted-foreground">App de PC do Learn Buddy{siteSettings.app.windowsVersion ? ` · versão ${siteSettings.app.windowsVersion}` : ''} · Windows 10 ou 11</span>
               </span>
             </a>

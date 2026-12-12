@@ -102,3 +102,14 @@ export function nextStudyDay(routine: StudyRoutine | null): Date | null {
 }
 
 export const WEEKDAY_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+/** Nome curto do dia da semana (0 = domingo) no idioma atual do site. */
+export function weekdayShort(d: number): string {
+  const lang = (typeof document !== "undefined" && document.documentElement.lang) || "pt-BR";
+  try {
+    const s = new Intl.DateTimeFormat(lang, { weekday: "short" }).format(new Date(2024, 0, 7 + d));
+    return s.replace(/\.$/, "").replace(/^./, (c) => c.toUpperCase());
+  } catch {
+    return WEEKDAY_SHORT[d];
+  }
+}

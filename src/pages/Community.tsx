@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { SEO } from '@/components/SEO';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR, enUS, es, fr, de, it, ja, zhCN, ru } from 'date-fns/locale';
+import { tx } from "@/i18n/tx";
 
 type PostType = 'exercise' | 'photo' | 'solution' | 'doubt';
 type SortMode = 'recent' | 'likes' | 'comments' | 'buddies';
@@ -442,7 +443,7 @@ function CommentsThread({ postId, currentUserId, onAdded, onRemoved, onClose, ti
           <Input value={text} onChange={e => setText(e.target.value)} placeholder={t('community.commentPlaceholder')} maxLength={2000}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
             className="bg-background" />
-          <Button onClick={send} disabled={!text.trim() || sending} size="icon" aria-label="Send">
+          <Button onClick={send} disabled={!text.trim() || sending} size="icon" aria-label={tx("Send")}>
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>
         </div>
@@ -562,7 +563,7 @@ function CreatePostDialog({ open, onClose, onCreated }: { open: boolean; onClose
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickImage} />
             {imagePreview ? (
               <div className="relative rounded-lg border-2 overflow-hidden">
-                <img src={imagePreview} alt="Preview" className="w-full max-h-64 object-contain bg-muted/30" />
+                <img src={imagePreview} alt={tx("Preview")} className="w-full max-h-64 object-contain bg-muted/30" />
                 <Button type="button" variant="destructive" size="sm" className="absolute top-2 right-2"
                   onClick={() => { setImageFile(null); setImagePreview(null); if (fileRef.current) fileRef.current.value = ''; }}>
                   {t('community.remove')}
@@ -581,8 +582,7 @@ function CreatePostDialog({ open, onClose, onCreated }: { open: boolean; onClose
         <DialogFooter>
           <Button variant="outline" onClick={() => { onClose(); reset(); }} disabled={submitting}>{t('community.cancel')}</Button>
           <Button onClick={submit} disabled={submitting || !title.trim()}>
-            {moderating ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('community.verifying')}</> :
-             submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('community.publishing')}</> :
+            {moderating ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('community.verifying')}</> : submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('community.publishing')}</> :
              t('community.publish')}
           </Button>
         </DialogFooter>

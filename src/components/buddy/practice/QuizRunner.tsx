@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Flame, RotateCcw, Trophy, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BuddyQuestion } from "@/lib/buddyPractice";
+import { tx } from "@/i18n/tx";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
@@ -87,7 +88,7 @@ export function QuizRunner({ questions: initial }: { questions: BuddyQuestion[] 
           {missed.length > 0 && (
             <Button onClick={() => restart(missed)} className="gap-2 rounded-full"><RotateCcw className="h-4 w-4" /> Refazer só os erros ({missed.length})</Button>
           )}
-          <Button variant="outline" onClick={() => restart(initial)} className="rounded-full">Recomeçar tudo</Button>
+          <Button variant="outline" onClick={() => restart(initial)} className="rounded-full">{tx("Recomeçar tudo")}</Button>
         </div>
       </motion.div>
     );
@@ -167,7 +168,7 @@ export function QuizRunner({ questions: initial }: { questions: BuddyQuestion[] 
               )}
               <div className="flex justify-end">
                 <Button onClick={next} className="gap-2 rounded-full">
-                  {i + 1 >= questions.length ? <><Trophy className="h-4 w-4" /> Ver resultado</> : <>Próxima <ArrowRight className="h-4 w-4" /></>}
+                  {i + 1 >= questions.length ? <><Trophy className="h-4 w-4" /> {tx("Ver resultado")}</> : <>{tx("Próxima")} <ArrowRight className="h-4 w-4" /></>}
                 </Button>
               </div>
             </motion.div>
