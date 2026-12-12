@@ -134,7 +134,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
   const goTo = (id: string) => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <div ref={rootRef} className="space-y-6 px-1 md:space-y-8 md:px-0">
+    <div ref={rootRef} className="lb-gen space-y-6 px-1 md:space-y-8 md:px-0">
       {!compact && (
         <>
           <header className="tint-card space-y-4 p-6 sm:p-8" style={{ ["--tint" as string]: "217 91% 60%" }}>
