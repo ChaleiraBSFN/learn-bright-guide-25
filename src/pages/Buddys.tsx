@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Crown, Egg, Flame, Lock, Play, Sparkles, Star, Timer } from "lucide-react";
+import { ArrowLeft, Crown, Egg, Flame, Gift, Lock, Play, Sparkles, Star, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SEO } from "@/components/SEO";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
 import { useBuddys } from "@/hooks/useBuddys";
 import { useSubscription } from "@/hooks/useSubscription";
-import { FAMILIES, MIN_SESSION, RARITY, SPECIES, STAGES, TIERS, setActiveBuddy, setShinyLook, speciesById, stageOf, type Family, type Rarity, type Species } from "@/lib/buddys";
+import { FAMILIES, MAX_COPIES, MIN_SESSION, RARITY, RARITY_PERKS, SPECIES, STAGES, TIERS, VERY_RARE_WEIGHT, activePerks, collectionBonus, perkLines, perksOf, setActiveBuddy, setShinyLook, speciesById, stageOf, type Family, type Perks, type Rarity, type Species } from "@/lib/buddys";
 import { tx } from "@/i18n/tx";
 
 const FAMILY_ORDER: Family[] = ["cristal", "folha", "pergaminho", "tinta", "constelacao"];
@@ -31,6 +31,15 @@ export default function Buddys() {
   const supremos = SPECIES.filter((s) => s.rarity === "supremo");
   const fade = (d = 0) => (reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: d } });
 
+  const perkChips = (p: Perks, small = false) => (
+    <div className={`flex flex-wrap gap-1 ${small ? "justify-center" : ""}`}>
+      {perkLines(p).map((l) => (
+        <span key={l.key} className="rounded-full bg-secondary/15 px-2 py-0.5 text-[11px] font-bold text-secondary">{tx(l.text).replace("{n}", String(l.value))}</span>
+      ))}
+    </div>
+  );
+  const rarityOrder: Rarity[] = ["comum", "raro", "epico", "lendario", "supremo"];
+
   const tile = (s: Species) => {
     const own = state.owned[s.id];
     const r = RARITY[s.rarity];
@@ -43,7 +52,8 @@ export default function Buddys() {
         {own && (own.shiny || 0) > 0 && <span className="absolute right-2 top-1.5 text-xs" title={tx("Brilhante")}>✨</span>}
         <BuddyArt species={s} stage={own ? stageOf(own.xp).key : "jovem"} shiny={!!own?.useShiny} locked={!own} size={84} still={!own} />
         <span className={`mt-1 line-clamp-1 text-xs font-bold ${own ? "" : "text-muted-foreground"}`}>{own ? s.name : "???"}</span>
-        {own && own.count > 1 && <span className="absolute bottom-8 right-2 rounded-full bg-foreground/10 px-1.5 text-[10px] font-bold">×{own.count}</span>}
+        {own && own.count > 1 && <span className={`absolute bottom-8 right-2 rounded-full px-1.5 text-[10px] font-bold ${own.count >= MAX_COPIES ? "bg-accent/25 text-accent" : "bg-foreground/10"}`}>×{own.count}</span>}
+        {(s.weight ?? 1) <= VERY_RARE_WEIGHT && <span className="absolute bottom-8 left-2 text-[10px]" title={tx("Raríssimo")}>💎</span>}
       </button>
     );
   };
@@ -77,6 +87,9 @@ export default function Buddys() {
                     <p className="text-xs text-muted-foreground">{tx("Faltam {n} min de estudo para evoluir").replace("{n}", String(stage.next - activeXp))}</p>
                   </>
                 ) : <p className="text-xs font-semibold text-accent">{tx("Fase máxima! Um verdadeiro mestre.")}</p>}
+                <p className="pt-1 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Gift className="mr-1 inline h-3.5 w-3.5" />{tx("Benefícios ativos")}</p>
+                {perkChips(activePerks(state))}
+                {collectionBonus(state) > 0 && <p className="text-[11px] text-muted-foreground">{tx("Inclui +{n}% de XP pelo tamanho da coleção.").replace("{n}", String(collectionBonus(state)))}</p>}
               </div>
               <Button variant="hero" className="shrink-0 gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
             </>
@@ -124,7 +137,27 @@ export default function Buddys() {
               );
             })}
           </div>
+          <p className="text-xs text-muted-foreground">{tx("Os Buddys 💎 raríssimos às vezes escapam: aí o ovo choca um Buddy da raridade de baixo.")}</p>
           {!isBuddy && <p className="text-xs text-muted-foreground">{tx("No Free a rotina vai até 45 min — no fim da sessão, o botão “Mais 10 minutos” também conta para o ovo.")}</p>}
+        </motion.section>
+
+        {/* Benefícios por raridade */}
+        <motion.section {...fade(0.08)} className="space-y-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-xl font-black"><Gift className="h-5 w-5 text-secondary" />{tx("Benefícios do companheiro")}</h2>
+            <p className="text-sm text-muted-foreground">{tx("O Buddy escolhido como companheiro ajuda nos estudos. Quanto mais raro, mais benefícios e maiores.")}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-5">
+            {rarityOrder.map((r) => (
+              <div key={r} className="rounded-2xl bg-card/60 p-3 ring-1" style={{ borderColor: RARITY[r].color, boxShadow: `inset 0 0 0 1px ${RARITY[r].color}40` }}>
+                <p className="mb-1.5 text-sm font-black" style={{ color: RARITY[r].color }}>{tx(RARITY[r].label)}</p>
+                <ul className="space-y-1 text-xs text-foreground/85">
+                  {perkLines(RARITY_PERKS[r]).map((l) => <li key={l.key}>• {tx(l.text).replace("{n}", String(l.value))}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{tx("Extras: Jovem +3% e Mestre +6% de XP (e +1 dica); cada cópia repetida +3% (até {t} cópias); versão Brilhante +5%; a cada 5 Buddys diferentes, +1% para todos.").replace("{t}", String(MAX_COPIES))}</p>
         </motion.section>
 
         {/* Como funciona */}
@@ -132,7 +165,7 @@ export default function Buddys() {
           {[
             { icon: Egg, t: tx("A matéria decide"), d: tx("Estude exatas e nasce um Buddy de Cristal; biologia, de Folha; história, de Pergaminho; línguas, de Tinta.") },
             { icon: Sparkles, t: tx("Variante Brilhante"), d: tx("Todo Buddy pode nascer Brilhante, com cores raras e faíscas douradas. No Pro a chance é quase o dobro.") },
-            { icon: Flame, t: tx("Evolua juntos"), d: tx("Seu companheiro ganha 1 XP por minuto: vira Jovem com 90 e Mestre com 300. Repetidos também dão XP.") },
+            { icon: Flame, t: tx("Evolua juntos"), d: tx("Seu companheiro ganha 1 XP por minuto: vira Jovem com 90 e Mestre com 300. Cada Buddy vem no máximo 3 vezes; os marcados com 💎 são raríssimos.") },
           ].map(({ icon: Icon, t, d }) => (
             <div key={t} className="rounded-2xl bg-card/60 p-4 ring-1 ring-foreground/10">
               <p className="mb-1 inline-flex items-center gap-1.5 font-bold"><Icon className="h-4 w-4 text-primary" />{t}</p>
@@ -200,6 +233,11 @@ export default function Buddys() {
                 </span>
                 <DialogTitle className="font-display text-2xl font-black">{own ? open.name : "???"}</DialogTitle>
                 <DialogDescription>{own ? tx(open.desc) : hint}</DialogDescription>
+                {(open.weight ?? 1) <= VERY_RARE_WEIGHT && <p className="text-xs font-bold text-accent">💎 {tx("Raríssimo: um dos mais difíceis de encontrar.")}</p>}
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Benefícios como companheiro")}</p>
+                  {perkChips(own ? perksOf(open, own) : RARITY_PERKS[open.rarity], true)}
+                </div>
                 {own && st && (
                   <>
                     <div className="flex justify-center gap-1.5">
@@ -207,7 +245,7 @@ export default function Buddys() {
                         <span key={s.key} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${i <= st.index ? "bg-primary text-primary-foreground" : "bg-foreground/10 text-muted-foreground"}`}>{tx(s.label)}</span>
                       ))}
                     </div>
-                    <p className="text-xs text-muted-foreground">{own.xp} XP{own.count > 1 ? ` · ${tx("chocado {n} vezes").replace("{n}", String(own.count))}` : ""}{own.shiny ? ` · ✨ ${own.shiny}` : ""}</p>
+                    <p className="text-xs text-muted-foreground">{own.xp} XP · {tx("{n} de {t} cópias").replace("{n}", String(own.count)).replace("{t}", String(MAX_COPIES))}{own.shiny ? ` · ✨ ${own.shiny}` : ""}</p>
                     {(own.shiny || 0) > 0 && (
                       <div className="flex justify-center gap-1.5">
                         <Button size="sm" variant={own.useShiny ? "outline" : "hero"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, false)}>{tx("Normal")}</Button>

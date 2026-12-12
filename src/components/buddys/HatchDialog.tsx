@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { BuddyArt, EggArt } from "./BuddyArt";
-import { FAMILIES, RARITY, type StudyResult } from "@/lib/buddys";
+import { FAMILIES, MAX_COPIES, RARITY, RARITY_PERKS, perkLines, type StudyResult } from "@/lib/buddys";
 import { tx } from "@/i18n/tx";
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => i);
@@ -71,7 +71,16 @@ export function HatchDialog({ result, onClose }: { result: StudyResult | null; o
             {result.evolved && result.hatched && (
               <p className="text-sm font-semibold text-secondary">{tx("E seu companheiro {nome} virou {fase}!").replace("{nome}", result.evolved.species.name).replace("{fase}", tx(result.evolved.stage))}</p>
             )}
-            {result.hatched && !result.hatched.isNew && <p className="text-xs text-muted-foreground">{tx("Repetido vira XP: ele ficou mais perto de evoluir.")}</p>}
+            <div className="flex flex-wrap justify-center gap-1">
+              {perkLines(RARITY_PERKS[sp.rarity]).map((l) => (
+                <span key={l.key} className="rounded-full bg-secondary/15 px-2 py-0.5 text-[11px] font-bold text-secondary">{tx(l.text).replace("{n}", String(l.value))}</span>
+              ))}
+            </div>
+            {result.hatched && !result.hatched.isNew && (
+              <p className="text-xs text-muted-foreground">
+                {tx("Cópia {n} de {t}: +3% de XP no benefício dele e mais perto de evoluir.").replace("{n}", String(result.hatched.copies)).replace("{t}", String(MAX_COPIES))}
+              </p>
+            )}
             <div className="flex flex-col gap-2 pt-2 sm:flex-row">
               <Button variant="hero" className="flex-1 rounded-full" onClick={() => { onClose(); navigate("/buddys"); }}>{tx("Ver meus Buddys")}</Button>
               <Button variant="outline" className="flex-1 rounded-full" onClick={onClose}>{tx("Continuar")}</Button>

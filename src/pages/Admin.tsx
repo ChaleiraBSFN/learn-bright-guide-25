@@ -4,14 +4,15 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { Button } from '@/components/ui/button';
 import {
-  AlertTriangle, ArrowLeft, ArrowUpRight, BarChart3, Cpu, Crown, Home, Images, LayoutDashboard, Loader2, Map,
+  AlertTriangle, ArrowLeft, ArrowUpRight, BarChart3, Cpu, Crown, Egg, Home, Images, LayoutDashboard, Loader2, Map,
   Megaphone, MessageCircle, MessagesSquare, Settings2, Shield, ToggleLeft, Tv,
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import TrailVisualEditor from '@/components/admin/TrailVisualEditor';
 import { SiteSettingsEditor, type SettingsSection } from '@/components/admin/SiteSettingsEditor';
+import { AdminBuddyHatcher } from '@/components/admin/AdminBuddyHatcher';
 
-type Tab = 'overview' | SettingsSection | 'trail';
+type Tab = 'overview' | SettingsSection | 'trail' | 'buddys';
 
 const NAV: { key: Tab; label: string; icon: typeof Home; group: string }[] = [
   { key: 'overview', label: 'Visão geral', icon: LayoutDashboard, group: 'Painel' },
@@ -21,6 +22,7 @@ const NAV: { key: Tab; label: string; icon: typeof Home; group: string }[] = [
   { key: 'chat', label: 'Chat Buddy', icon: MessagesSquare, group: 'Personalizar' },
   { key: 'pro', label: 'Página Pro', icon: Crown, group: 'Personalizar' },
   { key: 'trail', label: 'Editor da trilha', icon: Map, group: 'Personalizar' },
+  { key: 'buddys', label: 'Chocar Buddys', icon: Egg, group: 'Testes' },
 ];
 
 const TOOLS = [
@@ -33,7 +35,7 @@ const TOOLS = [
   { path: '/ai-config', label: 'Dados da IA', desc: 'Modelos e capacidades exibidas', icon: Cpu },
 ];
 
-const TABS: Tab[] = ['overview', 'site', 'features', 'ads', 'chat', 'pro', 'trail'];
+const TABS: Tab[] = ['overview', 'site', 'features', 'ads', 'chat', 'pro', 'trail', 'buddys'];
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -154,7 +156,8 @@ const Admin = () => {
           )}
 
           {tab === 'trail' && <TrailVisualEditor onBack={() => setTab('overview')} />}
-          {tab !== 'overview' && tab !== 'trail' && <SiteSettingsEditor key={tab} section={tab} />}
+          {tab === 'buddys' && <AdminBuddyHatcher />}
+          {tab !== 'overview' && tab !== 'trail' && tab !== 'buddys' && <SiteSettingsEditor key={tab} section={tab} />}
         </main>
       </div>
     </div>

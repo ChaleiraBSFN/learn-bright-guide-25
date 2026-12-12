@@ -69,15 +69,17 @@ export function trackMission(kind: MissionKind, amount = 1) {
   if (changed) save(s);
 }
 
-export function claimMission(id: string): number {
+/** bonusPct: XP extra do Buddy companheiro (benefício local). */
+export function claimMission(id: string, bonusPct = 0): number {
   const s = load();
   const m = pick(s.date).find((x) => x.id === id);
   if (!m || s.claimed.includes(id) || (s.progress[id] || 0) < m.goal) return 0;
   s.claimed.push(id);
   save(s);
-  try { localStorage.setItem(XP_KEY, String(missionXp() + m.xp)); } catch { /* ignore */ }
+  const xp = Math.round(m.xp * (1 + Math.max(0, Math.min(100, bonusPct)) / 100));
+  try { localStorage.setItem(XP_KEY, String(missionXp() + xp)); } catch { /* ignore */ }
   window.dispatchEvent(new Event(ROUTINE_EVENT));
-  return m.xp;
+  return xp;
 }
 
 export function missionXp(): number {

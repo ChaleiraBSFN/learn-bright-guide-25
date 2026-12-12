@@ -20,7 +20,7 @@ import { tx } from "@/i18n/tx";
 import { trackMission } from "@/lib/missions";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useBuddys } from "@/hooks/useBuddys";
-import { finishSession, MIN_SESSION, nextTier, speciesById, stageOf, tierFor, type StudyResult, type Tier, type TierKey } from "@/lib/buddys";
+import { activePerks, finishSession, MIN_SESSION, nextTier, speciesById, stageOf, tierFor, type StudyResult, type Tier, type TierKey } from "@/lib/buddys";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
 import { HatchDialog } from "@/components/buddys/HatchDialog";
 
@@ -59,6 +59,11 @@ const StudySession = () => {
   const [sessionEgg, setSessionEgg] = useState<{ tier: Tier | null; minutes: number } | null>(null);
   const creditedRef = useRef(0); // minutos desta sessão já entregues ao companheiro (evita contar 2x ao estender)
   const hatchedTierRef = useRef<TierKey | null>(null); // ovo que esta sessão já chocou
+  // Benefícios do companheiro (valem só no jogo de estudo local)
+  const perks = useMemo(() => activePerks(buddys), [buddys]);
+  const [hintsUsed, setHintsUsed] = useState(0); // dicas abertas nesta sessão
+  const [hintFreeFor, setHintFreeFor] = useState<Record<number, boolean>>({}); // pergunta -> dica foi grátis
+  const [bonusXp, setBonusXp] = useState(0);
 
   const topic = params.get("tema") || routine?.topic || "";
   const totalMinutes = examMode ? 15 : Number(params.get("min")) || routine?.minutes || 25;
@@ -187,6 +192,9 @@ const StudySession = () => {
     setElapsed(0);
     setItems([]);
     setXp(0);
+    setHintsUsed(0);
+    setHintFreeFor({});
+    setBonusXp(0);
     setCombo(0);
     setPendingNext(null);
     setNextAt(null);
@@ -231,6 +239,7 @@ const StudySession = () => {
     if (res.tier) hatchedTierRef.current = res.tier.key;
     setSessionEgg({ tier: tierFor(sessionMinutes), minutes: sessionMinutes });
     if (res.hatched || res.evolved) setBuddyResult(res);
+    else if (res.maxed) toast({ title: tx("Coleção completa para esse ovo!"), description: tx("Você já tem 3 cópias de todos os Buddys possíveis. Os minutos viraram XP para o seu companheiro.") });
   }, [phase, topic, answeredCount, correctCount, xp, buddyUid, isBuddy, routine?.subject]);
 
   const addTime = (min: number) => {
@@ -279,10 +288,14 @@ const StudySession = () => {
         { withNext: false },
       );
       const newCombo = ev.correta ? combo + 1 : 0;
-      const gained = ev.nota * 2 + (ev.correta ? Math.min(newCombo, 5) * 2 : 0) + (showHint ? -2 : 0);
+      const hintCost = showHint && !hintFreeFor[idx] ? -2 : 0;
+      const base = Math.max(1, ev.nota * 2 + (ev.correta ? Math.min(newCombo, 5) * 2 : 0) + hintCost);
+      const extra = Math.round((base * perks.xpPct) / 100);
+      const gained = base + extra;
       setCombo(newCombo);
-      setXp((x) => x + Math.max(1, gained));
-      setBurst({ id: Date.now(), text: `+${Math.max(1, gained)} XP`, good: ev.correta });
+      setXp((x) => x + gained);
+      setBonusXp((b) => b + extra);
+      setBurst({ id: Date.now(), text: extra > 0 ? `+${gained} XP (+${extra} Buddy)` : `+${gained} XP`, good: ev.correta });
       setItems((list) => list.map((q, i) => (i === idx ? { ...q, avaliacao: ev } : q)));
     } catch (e: any) {
       toast({ title: tx("Não consegui corrigir esta resposta"), description: e.message, variant: "destructive" });
@@ -439,10 +452,17 @@ const StudySession = () => {
                     {current.dica && !current.resposta && (
                       <button
                         type="button"
-                        onClick={() => setShowHint((s) => !s)}
+                        onClick={() => {
+                          if (!showHint && hintFreeFor[items.length - 1] === undefined) {
+                            const free = hintsUsed < perks.freeHints;
+                            setHintFreeFor((m) => ({ ...m, [items.length - 1]: free }));
+                            setHintsUsed((n) => n + 1);
+                          }
+                          setShowHint((s) => !s);
+                        }}
                         className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-accent hover:bg-accent/10"
                       >
-                        <Lightbulb className="h-3.5 w-3.5" /> {showHint ? "Esconder dica" : "Dica (−2 XP)"}
+                        <Lightbulb className="h-3.5 w-3.5" /> {showHint ? tx("Esconder dica") : hintFreeFor[items.length - 1] ?? hintsUsed < perks.freeHints ? tx("Dica grátis ({n})").replace("{n}", String(Math.max(0, perks.freeHints - hintsUsed))) : tx("Dica (−2 XP)")}
                       </button>
                     )}
                   </div>
@@ -526,6 +546,9 @@ const StudySession = () => {
                 <Stat icon={<Flame className="h-4 w-4 text-accent" />} value={streak} label="dias seguidos" />
               </div>
               <NestResult egg={sessionEgg} onOpen={() => navigate("/buddys")} />
+              {bonusXp > 0 && speciesById(buddys.active) && (
+                <p className="text-sm font-semibold text-secondary">{tx("Bônus do {nome}: +{n} XP").replace("{nome}", speciesById(buddys.active)!.name).replace("{n}", String(bonusXp))}</p>
+              )}
               <p className="text-muted-foreground">
                 {accuracy >= 70 ? "Mandou muito bem! Continue assim e o tema vira seu ponto forte." : "Cada pergunta errada é algo que você aprendeu hoje. Amanhã tem mais!"}
               </p>

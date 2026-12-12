@@ -11,7 +11,7 @@ import { weekdayShort, dayKey, nextStudyDay } from "@/lib/studyRoutine";
 import { tx } from "@/i18n/tx";
 import { useBuddys } from "@/hooks/useBuddys";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
-import { SPECIES, speciesById, stageOf } from "@/lib/buddys";
+import { SPECIES, activePerks, perkLines, speciesById, stageOf } from "@/lib/buddys";
 
 /** Nível a partir do XP total: cada nível pede um pouco mais que o anterior. */
 export function levelFromXp(xp: number) {
@@ -33,7 +33,7 @@ export function levelFromXp(xp: number) {
 export function TodayPanel({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const { routine, log, streak, doneToday, todayIsStudyDay, totalXp, shieldUsedThisWeek } = useStudyRoutine();
+  const { routine, log, streak, doneToday, todayIsStudyDay, totalXp, shieldUsedThisWeek, shieldsLeft, shieldsPerWeek } = useStudyRoutine();
   const { stats, isSignedIn } = useStudyStats();
   const [setupOpen, setSetupOpen] = useState(false);
 
@@ -112,7 +112,7 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${shieldUsedThisWeek ? "bg-foreground/10 text-muted-foreground" : "bg-secondary/15 text-secondary"}`}
                 title={tx("Escudo de sequência: uma vez por semana, um dia perdido não quebra sua sequência.")}
               >
-                <Shield className="h-3.5 w-3.5" />{tx(shieldUsedThisWeek ? "Escudo usado" : "Escudo pronto")}
+                <Shield className="h-3.5 w-3.5" />{shieldsPerWeek > 1 ? tx("Escudos: {n}/{t}").replace("{n}", String(shieldsLeft)).replace("{t}", String(shieldsPerWeek)) : tx(shieldUsedThisWeek ? "Escudo usado" : "Escudo pronto")}
               </span>
               <span className="inline-flex items-center gap-1 font-bold text-primary" title={tx("Nível")}>
                 <Star className="h-4 w-4" /> Nv {level}
@@ -202,6 +202,7 @@ function CompanionStrip() {
   const sp = speciesById(state.active);
   const own = sp ? state.owned[sp.id] : undefined;
   const stage = stageOf(own?.xp ?? 0);
+  const lines = perkLines(activePerks(state));
   return (
     <button type="button" onClick={() => navigate("/buddys")} className="relative mt-3 flex w-full items-center gap-3 rounded-2xl bg-background/40 p-2.5 text-left ring-1 ring-foreground/10 transition hover:bg-background/60">
       {sp ? <BuddyArt species={sp} stage={stage.key} shiny={!!own?.useShiny} size={52} /> : <EggArt tier="estrela" size={52} />}
@@ -210,6 +211,13 @@ function CompanionStrip() {
         <span className="block text-xs text-muted-foreground">
           {sp ? tx("{n} de {t} Buddys na coleção").replace("{n}", String(Object.keys(state.owned).length)).replace("{t}", String(SPECIES.length)) : tx("Estude 10 min ou mais com o cronômetro")}
         </span>
+        {lines.length > 0 && (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {lines.slice(0, 3).map((l) => (
+              <span key={l.key} className="rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-bold text-secondary">{tx(l.text).replace("{n}", String(l.value))}</span>
+            ))}
+          </span>
+        )}
       </span>
       <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary">{tx("Meus Buddys")}</span>
     </button>
@@ -218,7 +226,10 @@ function CompanionStrip() {
 
 /** Missões do dia: progresso de cada uma e resgate de XP. */
 function MissionsStrip() {
+  const { state: buddys } = useBuddys();
+  const bonus = activePerks(buddys).missionPct;
   const [missions, setMissions] = useState<MissionState[]>(() => todaysMissions());
+  const [claimedXp, setClaimedXp] = useState(0);
   const [justClaimed, setJustClaimed] = useState<string | null>(null);
   useEffect(() => {
     const sync = () => setMissions(todaysMissions());
@@ -244,12 +255,12 @@ function MissionsStrip() {
               <span className="text-[11px] font-bold tabular-nums text-muted-foreground">{m.progress}/{m.goal}</span>
             </div>
             {m.claimed ? (
-              <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-secondary"><Check className="h-3.5 w-3.5" />{justClaimed === m.id ? `+${m.xp} XP!` : tx("Concluída")}</p>
+              <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-secondary"><Check className="h-3.5 w-3.5" />{justClaimed === m.id ? `+${claimedXp} XP!` : tx("Concluída")}</p>
             ) : (
               <button type="button" disabled={!m.done}
-                onClick={() => { if (claimMission(m.id)) setJustClaimed(m.id); }}
+                onClick={() => { const got = claimMission(m.id, bonus); if (got) { setClaimedXp(got); setJustClaimed(m.id); } }}
                 className="mt-2 inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground transition active:scale-95 disabled:bg-foreground/10 disabled:text-muted-foreground">
-                <Gift className="h-3.5 w-3.5" />{m.done ? tx("Resgatar +{xp} XP").replace("{xp}", String(m.xp)) : `+${m.xp} XP`}
+                <Gift className="h-3.5 w-3.5" />{m.done ? tx("Resgatar +{xp} XP").replace("{xp}", String(Math.round(m.xp * (1 + bonus / 100)))) : `+${Math.round(m.xp * (1 + bonus / 100))} XP`}
               </button>
             )}
           </li>
