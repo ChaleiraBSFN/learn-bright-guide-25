@@ -1,8 +1,11 @@
+import { sanitizeFigure, type QuestionFigure } from "@/lib/questionFigure";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface SessionQuestion {
   pergunta: string;
   dica: string;
+  /** gráfico ou tabela que a pergunta cita (desenhado pelo site) */
+  figura?: QuestionFigure | null;
 }
 
 export interface SessionEvaluation {
@@ -190,10 +193,10 @@ export async function fetchQuestion(p: BaseParams, budgetMs = QUESTION_BUDGET_MS
 }
 async function generateQuestion(p: BaseParams): Promise<SessionQuestion> {
   const data = await callSession({ action: "question", ...p });
-  if (data?.pergunta) return { pergunta: data.pergunta, dica: data.dica || "" };
+  if (data?.pergunta) return { pergunta: data.pergunta, dica: data.dica || "", figura: sanitizeFigure(data.figura) };
 
   const fb = await viaChat(
-    `IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown: {"pergunta":"...","dica":"..."}. ` +
+    `IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown: {"pergunta":"...","dica":"..."}. Não cite gráficos nem tabelas: escreva os dados no enunciado. ` +
       `Crie a pergunta nº ${p.numero} de uma sessão de estudo sobre "${p.materia ? `${p.materia} — ` : ""}${p.tema}" (nível ${p.nivel}): curta, que teste entendimento, respondível em até 4 frases. A dica tem até 15 palavras e não entrega a resposta.` +
       (isExactSubject(p.materia, p.tema) && p.numero % 2 === 0 ? ` Esta pergunta deve ser um CÁLCULO com números concretos no enunciado e resposta numérica (com unidade, se houver).` : "") +
       avoidList(p.anteriores),

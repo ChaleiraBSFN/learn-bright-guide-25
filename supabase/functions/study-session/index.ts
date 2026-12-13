@@ -82,6 +82,31 @@ async function allowed(req: Request): Promise<{ ok: boolean; pro: boolean }> {
   }
 }
 
+
+// Figura (gráfico/tabela) chega como DADOS; aceita só o formato conhecido e com limites.
+function sanitizeFigure(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object") return null;
+  const f = raw as Record<string, unknown>;
+  const str = (v: unknown, max = 60) => (typeof v === "string" || typeof v === "number" ? String(v).trim().slice(0, max) : "");
+  const num = (v: unknown) => { const n = typeof v === "number" ? v : Number(String(v).replace(",", ".")); return Number.isFinite(n) ? n : null; };
+  const titulo = str(f.titulo, 80) || undefined;
+  if (f.tipo === "tabela") {
+    const colunas = Array.isArray(f.colunas) ? f.colunas.slice(0, 6).map((c) => str(c, 40)) : [];
+    const linhas = Array.isArray(f.linhas) ? f.linhas.slice(0, 10).filter(Array.isArray).map((l) => (l as unknown[]).slice(0, colunas.length).map((c) => str(c, 40))) : [];
+    return colunas.length >= 2 && linhas.length ? { tipo: "tabela", titulo, colunas, linhas } : null;
+  }
+  if (f.tipo !== "linha" && f.tipo !== "barras") return null;
+  const series = (Array.isArray(f.series) ? f.series : []).slice(0, 3).map((s) => {
+    const o = (s && typeof s === "object" ? s : {}) as Record<string, unknown>;
+    const pontos = (Array.isArray(o.pontos) ? o.pontos : []).slice(0, 16)
+      .map((p) => (Array.isArray(p) && p.length >= 2 && num(p[1]) !== null ? [f.tipo === "barras" ? str(p[0], 20) : num(p[0]), num(p[1])] : null))
+      .filter((p) => p && (f.tipo === "barras" || p[0] !== null));
+    return { nome: str(o.nome, 30) || undefined, pontos };
+  }).filter((s) => s.pontos.length >= 2);
+  if (!series.length) return null;
+  return { tipo: f.tipo, titulo, eixoX: str(f.eixoX, 40) || "x", eixoY: str(f.eixoY, 40) || "y", series, sombrear: f.sombrear === true };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const gate = await allowed(req);
@@ -110,14 +135,15 @@ serve(async (req) => {
 - ser curta (máx. 30 palavras), clara e respondível em 1 a 4 frases;
 - testar entendimento (por quê, como, exemplo, comparação), não só decoreba;
 - aumentar um pouco a dificuldade conforme o número da pergunta (esta é a nº ${numero});
-- variar o subtópico dentro do tema.${regraCalculo}${evitar}`;
+- variar o subtópico dentro do tema;
+- se a pergunta citar gráfico, curva, tabela ou dados visuais (ex.: "área sob a curva F × t"), ela DEVE vir com "figura" contendo os dados para o site desenhar; nunca cite um gráfico sem mandar a figura. Sem figura, escreva os dados no próprio enunciado.${regraCalculo}${evitar}`;
 
     let prompt: string;
     if (action === "question") {
       prompt = `Você é o Learn Buddy, tutor que faz uma sessão de perguntas para um estudante de nível "${nivel}" sobre o tema "${contexto}".
 ${regrasPergunta}
 Responda em ${lang}, SOMENTE com JSON no formato:
-{"pergunta": "texto da pergunta", "dica": "dica de até 20 palavras, específica desta pergunta e desta matéria: aponte por onde começar (a fórmula ou lei a usar, a palavra-chave, a comparação ou um exemplo do dia a dia que leva à resposta). Proibido dica genérica como 'pense no conceito', 'leia com atenção' ou repetir a pergunta. Não entregue a resposta."}`;
+{"pergunta": "texto da pergunta", "figura": null OU {"tipo":"linha"|"barras","titulo":"curto","eixoX":"t (s)","eixoY":"F (N)","series":[{"nome":"opcional","pontos":[[0,0],[2,10],[4,10],[6,0]]}],"sombrear":true se a área sob a curva importa} OU {"tipo":"tabela","titulo":"curto","colunas":["...","..."],"linhas":[["...","..."]]}, "dica": "dica de até 20 palavras, específica desta pergunta e desta matéria: aponte por onde começar (a fórmula ou lei a usar, a palavra-chave, a comparação ou um exemplo do dia a dia que leva à resposta). Proibido dica genérica como 'pense no conceito', 'leia com atenção' ou repetir a pergunta. Não entregue a resposta."}`;
     } else {
       if (!pergunta) return json({ error: "Pergunta ausente." }, 400);
       prompt = `Você é o Learn Buddy, tutor caloroso e justo. Corrija a resposta de um estudante de nível "${nivel}" sobre "${contexto}".${exatas ? " Se a pergunta for de cálculo, confira a conta: resultado certo com raciocínio coerente vale nota alta; erro só de conta no fim, nota parcial. Na resposta ideal, mostre a conta resumida." : ""}
@@ -144,6 +170,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
  "melhorar": "2 passos práticos e específicos para a resposta chegar a nota 10",
  "conceitos": ["até 3 conceitos-chave que a resposta ideal usa"]` : ""}${semProxima ? "" : `,
  "proximaPergunta": "texto da próxima pergunta",
+ "proximaFigura": null OU {"tipo":"linha"|"barras","titulo":"curto","eixoX":"t (s)","eixoY":"F (N)","series":[{"nome":"opcional","pontos":[[0,0],[2,10],[4,10],[6,0]]}],"sombrear":true se a área sob a curva importa} OU {"tipo":"tabela","titulo":"curto","colunas":["...","..."],"linhas":[["...","..."]]},
  "proximaDica": "dica de até 20 palavras, específica desta pergunta e desta matéria: aponte por onde começar (a fórmula ou lei a usar, a palavra-chave, a comparação ou um exemplo do dia a dia que leva à resposta). Proibido dica genérica como 'pense no conceito', 'leia com atenção' ou repetir a pergunta. Não entregue a resposta."`}
 }`;
     }
@@ -152,7 +179,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
       models: ["gemini-2.5-flash-lite", "gemini-2.5-flash"],
       keys,
       prompt,
-      maxTokens: action === "question" ? 320 : (semProxima ? 550 : 900) + (gate.pro ? 250 : 0),
+      maxTokens: action === "question" ? 520 : (semProxima ? 550 : 900) + (gate.pro ? 250 : 0),
       temperature: action === "question" ? 0.9 : 0.4,
       jsonMode: true,
       timeoutMs: 14_000,
@@ -171,7 +198,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
 
     if (action === "question") {
       if (!data.pergunta) return json({ error: "Resposta inválida da IA." }, 502);
-      return json({ pergunta: String(data.pergunta), dica: data.dica ? String(data.dica) : "" });
+      return json({ pergunta: String(data.pergunta), dica: data.dica ? String(data.dica) : "", figura: sanitizeFigure(data.figura) });
     }
 
     const nota = Math.max(0, Math.min(10, Math.round(Number(data.nota) || 0)));
@@ -183,6 +210,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
       respostaModelo: String(data.respostaModelo || ""),
       proximaPergunta: String(data.proximaPergunta || ""),
       proximaDica: String(data.proximaDica || ""),
+      proximaFigura: sanitizeFigure(data.proximaFigura),
       ...(gate.pro ? {
         melhorar: String(data.melhorar || "").slice(0, 600),
         conceitos: Array.isArray(data.conceitos) ? data.conceitos.slice(0, 3).map((c: unknown) => String(c).slice(0, 60)) : [],
