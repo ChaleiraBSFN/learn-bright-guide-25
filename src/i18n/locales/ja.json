@@ -2079,12 +2079,12 @@
     "Você já tem as {n} cópias do {nome}. Os ovos seguem chocando os outros Buddys.": "{nome}はもう{n}体すべて持っています。卵はほかのBuddyをふ化させ続けます。",
     "Lendário de evento": "イベント伝説",
     "Entrega presentes de conhecimento e deixa neve onde passa. Só aparece no Natal.": "知識のプレゼントを配り、通ったあとに雪を残します。クリスマスだけ登場。",
-    "Estoura fogos a cada meta cumprida. Chega na virada do ano.": "目標を達成するたびに花火を打ち上げます。年越しにやってきます。",
     "Samba entre um exercício e outro e joga confete nas respostas certas. Só no Carnaval.": "問題の合間にサンバを踊り、正解に紙吹雪をまきます。カーニバルだけ。",
     "Nasceu no aniversário do Learn Buddy e sopra uma velinha por dia de estudo.": "Learn Buddyの誕生日に生まれ、勉強した日ごとにろうそくを1本吹き消します。",
     "Esconde ovos de chocolate atrás das matérias difíceis. Só na Páscoa.": "むずかしい教科のうしろにチョコの卵をかくします。イースターだけ。",
-    "Dança quadrilha com a tabuada e adora pé de moleque. Aparece em junho.": "九九とフォークダンスを踊り、ピーナッツ菓子が大好き。6月に登場。",
     "Transforma estudo em brincadeira e solta balões a cada acerto. Só no Dia das Crianças.": "勉強を遊びに変えて、正解するたびに風船を飛ばします。こどもの日だけ。",
-    "Assusta as distrações e ilumina a noite de estudo com sua abóbora. Só no Halloween.": "気が散るものをこわがらせ、かぼちゃで勉強の夜を照らします。ハロウィンだけ。"
+    "Assusta as distrações e ilumina a noite de estudo com sua abóbora. Só no Halloween.": "気が散るものをこわがらせ、かぼちゃで勉強の夜を照らします。ハロウィンだけ。",
+    "Estoura fogos a cada meta cumprida. Só aparece no dia 1º de janeiro.": "目標を達成するたびに花火を打ち上げます。1月1日だけ登場。",
+    "Dança quadrilha com a tabuada e adora pé de moleque. Só aparece no dia 15 de junho.": "九九とフォークダンスを踊り、ピーナッツ菓子が大好き。6月15日だけ登場。"
   }
 }

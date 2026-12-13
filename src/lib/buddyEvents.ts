@@ -48,13 +48,13 @@ export function easterDate(year: number): string {
 export function eventWindow(key: EventKey, year: number): { start: string; end: string } {
   const easter = easterDate(year);
   switch (key) {
-    case "ano-novo": return { start: ymd(year, 12, 26), end: ymd(year + 1, 1, 6) };
+    case "ano-novo": return { start: ymd(year, 1, 1), end: ymd(year, 1, 1) };
     case "carnaval": return { start: shift(easter, -50), end: shift(easter, -46) };
-    case "aniversario": return { start: ymd(year, 3, 22), end: ymd(year, 3, 28) };
+    case "aniversario": return { start: ymd(year, 4, 12), end: ymd(year, 4, 12) };
     case "pascoa": return { start: shift(easter, -7), end: shift(easter, 1) };
-    case "junina": return { start: ymd(year, 6, 1), end: ymd(year, 6, 30) };
+    case "junina": return { start: ymd(year, 6, 15), end: ymd(year, 6, 15) };
     case "criancas": return { start: ymd(year, 10, 5), end: ymd(year, 10, 12) };
-    case "halloween": return { start: ymd(year, 10, 24), end: ymd(year, 11, 1) };
+    case "halloween": return { start: ymd(year, 10, 31), end: ymd(year, 10, 31) };
     case "natal": return { start: ymd(year, 12, 1), end: ymd(year, 12, 25) };
   }
 }

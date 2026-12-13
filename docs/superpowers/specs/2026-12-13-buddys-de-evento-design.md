@@ -32,13 +32,13 @@ Por quê: dar um motivo para voltar a estudar em cada época do ano e algo raro 
 
 | Evento | Buddy | Época (inclusiva, Brasília) |
 |---|---|---|
-| Ano Novo | Fogueto | 26/12 a 06/01 |
+| Ano Novo | Fogueto | só 01/01 |
 | Carnaval | Confetino | sábado de Carnaval a Quarta de Cinzas (Páscoa − 50 a Páscoa − 46) |
-| Aniversário do Learn Buddy | Bolinho | 22/03 a 28/03 (o projeto começou em 25/03/2026) |
+| Aniversário do Learn Buddy | Bolinho | só 12/04 |
 | Páscoa | Pascoalino | Domingo de Ramos à segunda depois da Páscoa (Páscoa − 7 a Páscoa + 1) |
-| Festa Junina | Caipirito | 01/06 a 30/06 |
+| Festa Junina | Caipirito | só 15/06 |
 | Dia das Crianças | Pirulito | 05/10 a 12/10 |
-| Halloween | Abóboro | 24/10 a 01/11 |
+| Halloween | Abóboro | só 31/10 |
 | Natal | Noelino | 01/12 a 25/12 |
 
 - Duas épocas podem coincidir (aniversário e Páscoa em alguns anos): valem as duas.

@@ -43,13 +43,13 @@ DECLARE
 BEGIN
   FOREACH yy IN ARRAY ARRAY[y - 1, y] LOOP
     ea := buddy_easter(yy);
-    IF _day BETWEEN make_date(yy, 12, 26) AND make_date(yy + 1, 1, 6) THEN res := array_append(res, 'fogueto'::text); END IF;
+    IF _day = make_date(yy, 1, 1) THEN res := array_append(res, 'fogueto'::text); END IF;
     IF _day BETWEEN ea - 50 AND ea - 46 THEN res := array_append(res, 'confetino'::text); END IF;
-    IF _day BETWEEN make_date(yy, 3, 22) AND make_date(yy, 3, 28) THEN res := array_append(res, 'bolinho'::text); END IF;
+    IF _day = make_date(yy, 4, 12) THEN res := array_append(res, 'bolinho'::text); END IF;
     IF _day BETWEEN ea - 7 AND ea + 1 THEN res := array_append(res, 'pascoalino'::text); END IF;
-    IF _day BETWEEN make_date(yy, 6, 1) AND make_date(yy, 6, 30) THEN res := array_append(res, 'caipirito'::text); END IF;
+    IF _day = make_date(yy, 6, 15) THEN res := array_append(res, 'caipirito'::text); END IF;
     IF _day BETWEEN make_date(yy, 10, 5) AND make_date(yy, 10, 12) THEN res := array_append(res, 'pirulito'::text); END IF;
-    IF _day BETWEEN make_date(yy, 10, 24) AND make_date(yy, 11, 1) THEN res := array_append(res, 'aboboro'::text); END IF;
+    IF _day = make_date(yy, 10, 31) THEN res := array_append(res, 'aboboro'::text); END IF;
     IF _day BETWEEN make_date(yy, 12, 1) AND make_date(yy, 12, 25) THEN res := array_append(res, 'noelino'::text); END IF;
   END LOOP;
   RETURN res;
