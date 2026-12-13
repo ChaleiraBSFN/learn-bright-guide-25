@@ -229,6 +229,7 @@ ANSWER STYLE (CRITICAL — the reader is a student, not a professor):
 - NEVER think out loud, never restart, never write "vamos reinterpretar", "assumindo que", "no entanto, se..." or alternative scenarios. Solve it once, cleanly.
 - Every question MUST be self-consistent and solvable with the data given; if a scenario would be ambiguous or impossible, simplify the question before writing it.
 - "explicacao": 1 to 2 sentences on WHY, in simple words.
+- Math must be easy to read: use "×" (never "*"), "÷" or a/b, superscripts like "t²" and "√", short variable names (v, t, d, F, m), never code-like names such as "x_hel(t)" or "v_carro". One operation per step, with the number substituted and the unit ("d = 30 × 4 = 120 m").
 
 JSON format:
 {"titulo":"string","descricao":"1 sentence","exercicios":[

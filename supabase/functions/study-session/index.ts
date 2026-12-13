@@ -156,7 +156,8 @@ Regras de nota (valem para qualquer matéria):
 - Primeiro escreva a RESPOSTA BREVE: o essencial que responde a pergunta, em 1 frase curta (máx. 25 palavras), do jeito que um bom aluno diria numa prova.
 - Se a resposta do estudante tem a ideia central da resposta breve (mesmo com palavras simples, incompleta nos detalhes ou sem fórmula), ela está CERTA: nota mínima 7. Detalhes extras da resposta completa só levam de 7 para 10.
 - Nota abaixo de 7 só quando a ideia central está errada, ausente ou confusa.
-- No feedback, se estiver certa, diga que acertou o essencial e o que acrescentaria para ficar completa.${semProxima ? "" : `
+- No feedback, se estiver certa, diga que acertou o essencial e o que acrescentaria para ficar completa.
+- Contas fáceis de ler: use "×" (nunca "*"), "÷" ou a/b, expoentes como "t²" e "√", nomes curtos (v, t, d, F, m), nunca nomes de código como "x_hel(t)" ou "v_carro". Uma operação por passo, já com o número no lugar e a unidade ("d = 30 × 4 = 120 m").${semProxima ? "" : `
 Depois crie a PRÓXIMA pergunta da sessão.
 ${regrasPergunta.replace(`nº ${numero}`, `nº ${numero + 1}`)}`}
 
