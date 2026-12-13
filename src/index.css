@@ -144,6 +144,14 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Celular: "clip" corta o excesso lateral sem virar área de rolagem, então o topo e o campo
+     de envio "sticky" ficam presos. Navegadores antigos ignoram e continuam com "hidden". */
+  @media (max-width: 767px) {
+    html, body {
+      overflow-x: clip;
+    }
+  }
+
   html {
     width: 100%;
     max-width: 100vw;

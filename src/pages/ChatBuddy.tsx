@@ -1,5 +1,5 @@
 import { trackMission } from "@/lib/missions";
-import { memo, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { lazy, memo, Suspense, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
@@ -15,6 +15,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 import { tx } from "@/i18n/tx";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileTopBar } from "@/components/mobile/MobileTopBar";
+import { MobileDrawer, fetchHistoryContent, type RecentEntry } from "@/components/mobile/MobileDrawer";
+
+const FloatingActions = lazy(() => import("@/components/FloatingActions").then((m) => ({ default: m.FloatingActions })));
 
 interface ChatImage {
   mimeType: string;
@@ -158,10 +163,11 @@ const ChatBubble = memo(function ChatBubble({ m, isLast, streaming, onRegenerate
   const isUser = m.role === "user";
   return (
     <div className={`flex gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
-      {!isUser && <img src={learnBuddyLogo} alt="" className="mt-0.5 h-8 w-8 shrink-0 self-start rounded-xl" />}
-      <div className={`min-w-0 max-w-[88%] overflow-hidden text-sm leading-relaxed sm:max-w-[80%] ${isUser
-        ? "rounded-3xl rounded-br-lg bg-gradient-to-br from-primary to-secondary/90 px-4 py-2.5 text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary))]"
-        : "rounded-3xl rounded-bl-lg bg-card px-4 py-3 ring-1 ring-foreground/10"}`}>
+      {!isUser && <img src={learnBuddyLogo} alt="" className="mt-0.5 hidden h-8 w-8 shrink-0 self-start rounded-xl md:block" />}
+      {/* No celular a resposta ocupa a largura toda, sem balão; no PC continua o cartão. */}
+      <div className={`min-w-0 overflow-hidden text-sm leading-relaxed ${isUser
+        ? "max-w-[88%] rounded-3xl rounded-br-lg bg-muted px-4 py-2.5 text-foreground sm:max-w-[80%] md:bg-gradient-to-br md:from-primary md:to-secondary/90 md:text-primary-foreground md:shadow-[0_10px_24px_-14px_hsl(var(--primary))]"
+        : "max-w-full px-0.5 py-1 md:max-w-[80%] md:rounded-3xl md:rounded-bl-lg md:bg-card md:px-4 md:py-3 md:ring-1 md:ring-foreground/10"}`}>
         {m.images && m.images.length > 0 && (
           <div className={`flex flex-wrap gap-1.5 ${m.text ? "mb-2" : ""}`}>
             {m.images.map((img, idx) => (
@@ -222,7 +228,10 @@ const ChatBuddy = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const initial = (location.state as any) || null;
+  // Pergunta vinda do campo da página inicial (celular): começa uma conversa nova e envia sozinha.
+  const autoSendRef = useRef<string | null>(initial?.autoSend && typeof initial?.draft === "string" ? initial.draft : null);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (autoSendRef.current) return [];
     if (initial?.messages) return initial.messages as ChatMessage[];
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -231,10 +240,13 @@ const ChatBuddy = () => {
     return [];
   });
   const [historyId, setHistoryId] = useState<string | null>(() => {
+    if (autoSendRef.current) return null;
     if (initial?.historyId) return initial.historyId as string;
     try { return localStorage.getItem(HISTORY_ID_KEY); } catch { return null; }
   });
-  const [input, setInput] = useState(() => typeof initial?.draft === "string" ? initial.draft : "");
+  const [input, setInput] = useState(() => typeof initial?.draft === "string" && !autoSendRef.current ? initial.draft : "");
+  const isMobile = useIsMobile();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [pendingImages, setPendingImages] = useState<ChatImage[]>([]);
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -323,6 +335,14 @@ const ChatBuddy = () => {
   };
 
   /** Refaz a última resposta do Buddy. */
+  useEffect(() => {
+    const draft = autoSendRef.current;
+    if (!draft) return;
+    autoSendRef.current = null;
+    try { localStorage.removeItem(HISTORY_ID_KEY); } catch {}
+    send(draft);
+  }, []);
+
   const regenerate = () => {
     if (loading) return;
     const lastUser = [...messages].reverse().findIndex(m => m.role === "user");
@@ -487,6 +507,20 @@ const ChatBuddy = () => {
     }
   };
 
+  const openRecent = async (entry: RecentEntry) => {
+    if (entry.type !== "chat") {
+      navigate("/", { state: { openEntry: entry } });
+      return;
+    }
+    const full = await fetchHistoryContent(entry.id);
+    const restored = (full?.content?.messages as ChatMessage[] | undefined) ?? [];
+    abortRef.current?.abort();
+    setMessages(restored);
+    setHistoryId(entry.id);
+    try { localStorage.setItem(HISTORY_ID_KEY, entry.id); } catch {}
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
   const regenRef = useRef(regenerate);
   regenRef.current = regenerate;
   const chatTitle = site.chat.title.trim() && site.chat.title !== DEFAULT_SITE_SETTINGS.chat.title ? site.chat.title : t("chatBuddy.title", "Chat Buddy");
@@ -504,7 +538,29 @@ const ChatBuddy = () => {
     <div className="flex min-h-screen flex-col bg-background">
       <SEO title={tx("Chat Buddy — Learn Buddy")} description="Converse com o Learn Buddy: tutor IA para exercícios, código, estudos e dúvidas." path="/chat-buddy" />
 
-      <header className="sticky top-0 z-30 border-b border-foreground/10 bg-background/95">
+      <MobileTopBar
+        title={chatTitle}
+        subtitle={loading ? t("chatBuddy.typing", "Digitando…") : undefined}
+        onMenu={() => setDrawerOpen(true)}
+        onNew={clearChat}
+        newLabel={t("chatBuddy.new", "Nova conversa")}
+      />
+      {isMobile && (
+        <>
+          <MobileDrawer
+            open={drawerOpen}
+            onOpenChange={setDrawerOpen}
+            onNewStudy={() => navigate("/")}
+            onMode={(mode) => navigate("/", { state: { mobileMode: mode } })}
+            onPanel={(panel) => navigate("/", { state: { mobilePanel: panel } })}
+            onOpenEntry={(entry) => void openRecent(entry)}
+          />
+          {/* Diálogos de trilha, ranking, loja e salas que a gaveta abre */}
+          <Suspense fallback={null}><FloatingActions mobileDock={false} /></Suspense>
+        </>
+      )}
+
+      <header className="sticky top-0 z-30 hidden border-b border-foreground/10 bg-background/95 md:block">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 py-2.5 sm:px-4">
           <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate("/")} aria-label={tx("Voltar")}><ArrowLeft className="h-5 w-5" /></Button>
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -529,6 +585,11 @@ const ChatBuddy = () => {
         <div className="mx-auto max-w-3xl space-y-5 px-3 py-5 sm:px-4 sm:py-8">
           {messages.length === 0 && (
             <div className="space-y-8 py-6 sm:py-12">
+              <div className="flex flex-col items-center gap-3 pt-[12vh] text-center md:hidden">
+                <img src={learnBuddyLogo} alt="" className="h-14 w-14 rounded-2xl" />
+                <h2 className="text-balance font-display text-[26px] font-semibold leading-tight">{t("chatBuddy.heroTitle1", "Pergunte")} {t("chatBuddy.heroTitle2", "qualquer coisa.")}</h2>
+              </div>
+              <div className="hidden md:block">
               <PageHero
                 align="center"
                 badge="Chat Buddy"
@@ -537,13 +598,22 @@ const ChatBuddy = () => {
                 highlight={t("chatBuddy.heroTitle2", "qualquer coisa.")}
                 subtitle={t("chatBuddy.heroDesc", "Pergunte sobre matérias, peça exercícios, ajuda com código, roteiros de estudo, ou envie uma foto de um exercício.")}
               />
+              </div>
               {/* Mensagem de boas-vindas definida no painel admin (Chat Buddy). */}
               {site.chat.welcome.trim() && (
                 <p className="liquid-glass mx-auto max-w-xl rounded-2xl px-4 py-3 text-center text-sm leading-relaxed" data-testid="chat-welcome">
                   {tx(site.chat.welcome.trim())}
                 </p>
               )}
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="flex flex-col gap-2 md:hidden">
+                {suggestions.map((s, i) => (
+                  <button key={i} type="button" onClick={() => send(s)}
+                    className="rounded-2xl bg-muted/60 px-4 py-3 text-left text-[15px] leading-snug text-foreground/90 transition-colors active:bg-muted">
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <div className="hidden gap-2.5 sm:grid-cols-2 md:grid">
                 {suggestions.map((s, i) => {
                   const Icon = SUG_ICONS[i % SUG_ICONS.length];
                   return (
@@ -584,7 +654,7 @@ const ChatBuddy = () => {
       </main>
 
       <footer className="sticky bottom-0 bg-gradient-to-t from-background via-background to-background/0 pt-4">
-        <div className="max-w-3xl mx-auto px-3 sm:px-4 py-3">
+        <div className="mx-auto max-w-3xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-4 md:py-3">
           {pendingImages.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">
               {pendingImages.map((img, idx) => (

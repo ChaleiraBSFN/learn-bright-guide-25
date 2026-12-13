@@ -1,7 +1,7 @@
 import { trackMission } from "@/lib/missions";
 import { lazy, Suspense, useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { StudyForm } from "@/components/StudyForm";
 import { Hero } from "@/components/home/Hero";
@@ -28,6 +28,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { supabase } from "@/integrations/supabase/client";
 import { useAchievements } from '@/hooks/useAchievements';
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useProfile } from "@/hooks/useProfile";
+import { MobileTopBar } from "@/components/mobile/MobileTopBar";
+import { MobileDrawer, fetchHistoryContent, type MobileMode, type MobilePanel, type RecentEntry } from "@/components/mobile/MobileDrawer";
+import { MobileComposer } from "@/components/mobile/MobileComposer";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
 const ExerciseForm = lazy(() => import("@/components/ExerciseForm").then((module) => ({ default: module.ExerciseForm })));
 const ExerciseResult = lazy(() => import("@/components/ExerciseResult").then((module) => ({ default: module.ExerciseResult })));
@@ -53,6 +59,9 @@ const ExamModeCard = lazy(() => import("@/components/ExamModeCard"));
 const DailyReviewCard = lazy(() => import("@/components/DailyReviewCard"));
 const StudyChat = lazy(() => import("@/components/StudyChat").then((m) => ({ default: m.StudyChat })));
 const AccountPanel = lazy(() => import("@/components/AccountPanel"));
+const StartGrid = lazy(() => import("@/components/home/StartGrid").then((m) => ({ default: m.StartGrid })));
+const BuddysBanner = lazy(() => import("@/components/buddys/BuddysBanner").then((m) => ({ default: m.BuddysBanner })));
+const RewardedAdButton = lazy(() => import("@/components/RewardedAdButton").then((m) => ({ default: m.RewardedAdButton })));
 
 
 
@@ -698,6 +707,108 @@ const Index = () => {
   const showingResult = studyContent || exerciseContent || planContent;
   const viewKey = showingResult ? (studyContent ? "study-result" : planContent ? "plan-result" : "exercise-result") : "form";
 
+  // ---- Celular: topo mínimo, gaveta lateral e campo fixo embaixo (o PC não usa nada disto) ----
+  const isMobile = useIsMobile();
+  const location = useLocation();
+  const { profile } = useProfile();
+  const firstName = (profile?.display_name || user?.email?.split("@")[0] || "").split(" ")[0];
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mobileMode, setMobileMode] = useState<MobileMode>(() => (getSettings().studyGenEnabled ? "study" : "exercises"));
+  const [mobileDraft, setMobileDraft] = useState("");
+  const [mobilePanel, setMobilePanel] = useState<MobilePanel | "form" | null>(null);
+
+  const mobileModes = [
+    settings.studyGenEnabled && { mode: "study" as const, label: tx("Estudar") },
+    settings.exercisesEnabled && exercisesFeature.visible && { mode: "exercises" as const, label: tx("Exercícios") },
+    planFeature.visible && { mode: "plan" as const, label: tx("Roteiro") },
+    chatFeature.visible && { mode: "chat" as const, label: t("chatBuddy.short", "Perguntar") },
+  ].filter(Boolean) as { mode: MobileMode; label: string }[];
+
+  /** Novo estudo: volta para a tela vazia, sem passar pelo "voltar ao conteúdo". */
+  const startFresh = useCallback(() => {
+    studyBackRef.current = null;
+    setHasStudyBack(false);
+    setStudyContent(null);
+    setExerciseContent(null);
+    setPlanContent(null);
+    setCurrentTema("");
+    setCurrentPlanTema("");
+    setAiImages([]);
+    setWebImages([]);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const changeMobileMode = (m: MobileMode) => {
+    const gate = m === "exercises" ? exercisesFeature : m === "plan" ? planFeature : m === "chat" ? chatFeature : null;
+    (gate ? gate.guard(() => setMobileMode(m)) : () => setMobileMode(m))();
+  };
+
+  const submitMobile = (text: string) => {
+    const tema = text.trim();
+    if (!tema) return;
+    const clearDraft = () => { if (hasCredits) setMobileDraft(""); };
+    if (mobileMode === "exercises") {
+      exercisesFeature.guard(() => { clearDraft(); handleExerciseSubmit({ tema, nivel: "medio", quantidade: 5, dificuldade: "variado" }); })();
+    } else if (mobileMode === "plan") {
+      planFeature.guard(() => { clearDraft(); handlePlanSubmit({ tema, nivel: "medio", dias: 7, duvidas: "" }); })();
+    } else if (mobileMode === "chat") {
+      chatFeature.guard(() => navigate("/chat-buddy", { state: { draft: tema, autoSend: true } }))();
+    } else {
+      clearDraft();
+      handleSubmit({ tema, nivel: "medio", duvidas: "" });
+    }
+  };
+
+  const openHistoryEntry = useCallback(async (entry: RecentEntry) => {
+    const full = await fetchHistoryContent(entry.id);
+    if (entry.type === "chat") {
+      navigate("/chat-buddy", { state: { messages: full?.content?.messages || [], historyId: entry.id } });
+      return;
+    }
+    if (!full?.content) {
+      toast({ title: t("premium.error"), description: tx("Não foi possível abrir este item."), variant: "destructive" });
+      return;
+    }
+    startFresh();
+    if (full.type === "exercise") {
+      setExerciseContent(full.content);
+    } else if (full.content.planoEstudo) {
+      setPlanContent(full.content);
+      setCurrentPlanTema(full.topic);
+    } else {
+      setStudyContent(full.content);
+      setCurrentTema(full.topic);
+    }
+  }, [navigate, startFresh, t, toast]);
+
+  // A gaveta do Chat Buddy volta para cá pedindo um modo, um painel ou um item do histórico.
+  useEffect(() => {
+    const st = location.state as { mobileMode?: MobileMode; mobilePanel?: MobilePanel; openEntry?: RecentEntry } | null;
+    if (!st || !(st.mobileMode || st.mobilePanel || st.openEntry)) return;
+    if (st.mobileMode) setMobileMode(st.mobileMode);
+    if (st.mobilePanel) setMobilePanel(st.mobilePanel);
+    if (st.openEntry) void openHistoryEntry(st.openEntry);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate, openHistoryEntry]);
+
+  const practiceOnMobile = (tema: string) => {
+    setExercisePresetTema(tema);
+    setMobileMode("exercises");
+    setMobilePanel("form");
+  };
+
+  const mobileTitle = studyContent ? currentTema : planContent ? currentPlanTema : exerciseContent ? t("tabs.exercises") : "Learn Buddy";
+  const mobileGreeting = (() => {
+    const h = new Date().getHours();
+    return h < 5 ? "Estudando de madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  })();
+  const mobileChips = [t("home.chip1", "Fotossíntese"), t("home.chip2", "Revolução Francesa"), t("home.chip3", "Equação do 2º grau"), t("home.chip4", "Tabela periódica"), t("home.chip5", "Present Perfect")];
+  const mobilePlaceholder =
+    mobileMode === "chat" ? t("chatBuddy.placeholder", "Pergunte qualquer coisa…")
+    : mobileMode === "exercises" ? tx("Tema dos exercícios…")
+    : mobileMode === "plan" ? tx("Tema do roteiro…")
+    : tx("Digite um tema para estudar…");
+
   // SEO dinâmico: resultados de estudo viram páginas ricas e indexáveis
   const seoProps = (() => {
     const clean = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -759,7 +870,7 @@ const Index = () => {
     <div className="min-h-screen bg-background overflow-x-hidden">
       <SEO {...seoProps} />
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 hidden border-b border-border bg-background/80 backdrop-blur-md md:block">
         <div className="container mx-auto px-3 sm:px-4 py-2 sm:py-4 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
           <div className="flex items-center justify-between">
             <a
@@ -806,13 +917,57 @@ const Index = () => {
       {/* Floating Actions - Study Groups & Install */}
       {deferredReady && (
         <Suspense fallback={null}>
-          <FloatingActions showSideActions={Boolean(showingResult)} />
+          <FloatingActions showSideActions={Boolean(showingResult)} mobileDock={false} />
         </Suspense>
       )}
 
-      <main className="container mx-auto px-4 py-8 md:py-12 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
+      <MobileTopBar
+        title={mobileTitle}
+        onMenu={() => setDrawerOpen(true)}
+        onNew={startFresh}
+        newLabel={tx("Novo estudo")}
+        extra={!user ? (
+          <button type="button" onClick={() => navigate("/auth")} className="h-9 shrink-0 rounded-full bg-foreground px-3.5 text-[13px] font-semibold text-background">
+            {t("auth.login")}
+          </button>
+        ) : undefined}
+      />
+
+      <main className="container mx-auto px-3 py-4 sm:px-4 sm:py-8 md:py-12 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
         <AnimatePresence mode="wait">
-          {!showingResult ? (
+          {!showingResult && isMobile ? (
+            <motion.div
+              key="mobile-home"
+              variants={pageVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="mobile-home flex min-h-[calc(100dvh-5.5rem)] flex-col pb-44"
+            >
+              <div className="space-y-3 empty:hidden">
+                <Suspense fallback={null}><UpdateNoticeBanner /></Suspense>
+                <Suspense fallback={null}><EngineNoticeBanner /></Suspense>
+                <Suspense fallback={null}><BuddyGiftBanner /></Suspense>
+                <Suspense fallback={null}><EventBuddyBanner /></Suspense>
+              </div>
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 px-3 py-10 text-center">
+                <img src={learnBuddyLogo} alt="" width="56" height="56" className="h-14 w-14 rounded-2xl object-cover" />
+                <p className="text-sm text-muted-foreground">
+                  {user ? `${tx(mobileGreeting)}${firstName ? `, ${firstName}` : ""}` : tx("Grátis para começar · feito para estudantes")}
+                </p>
+                <h1 className="text-balance font-display text-[26px] font-semibold leading-tight text-foreground">
+                  {tx("O que vamos estudar hoje?")}
+                </h1>
+                <button
+                  type="button"
+                  onClick={() => setMobilePanel("today")}
+                  className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-3.5 py-1.5 text-[13px] font-medium text-foreground/80 active:bg-muted"
+                >
+                  <CalendarDays className="h-3.5 w-3.5" />{tx("Seu dia")}
+                </button>
+              </div>
+            </motion.div>
+          ) : !showingResult ? (
             <motion.div
               key="form-view"
               variants={pageVariants}
@@ -1232,8 +1387,100 @@ const Index = () => {
         )}
       </AnimatePresence>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-muted/30 py-6 mt-12">
+      {/* Celular: campo fixo, gaveta e folhas (no PC nada disso aparece) */}
+      {isMobile && !showingResult && (
+        <MobileComposer
+          value={mobileDraft}
+          onChange={setMobileDraft}
+          mode={mobileMode}
+          modes={mobileModes}
+          onModeChange={changeMobileMode}
+          onSubmit={submitMobile}
+          onOpenOptions={() => (mobileMode === "chat"
+            ? chatFeature.guard(() => navigate("/chat-buddy", { state: { draft: mobileDraft } }))()
+            : setMobilePanel("form"))}
+          placeholder={mobilePlaceholder}
+          suggestions={mobileChips}
+          busy={isLoading || isExerciseLoading || isPlanLoading}
+        />
+      )}
+      {isMobile && (
+        <MobileDrawer
+          open={drawerOpen}
+          onOpenChange={setDrawerOpen}
+          onNewStudy={() => { startFresh(); setMobileMode("study"); }}
+          onMode={(m) => { startFresh(); changeMobileMode(m); }}
+          onPanel={(p) => setMobilePanel(p)}
+          onOpenEntry={(entry) => void openHistoryEntry(entry)}
+        />
+      )}
+      {isMobile && (
+        <Sheet open={mobilePanel !== null} onOpenChange={(o) => { if (!o) setMobilePanel(null); }}>
+          <SheetContent side="bottom" className="max-h-[92dvh] overflow-y-auto rounded-t-[28px] border-t-0 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 md:hidden">
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-foreground/15" aria-hidden="true" />
+            <SheetTitle className="mb-3 text-left font-display text-lg">
+              {mobilePanel === "today" ? tx("Seu dia")
+                : mobilePanel === "history" ? t("tabs.history")
+                : mobilePanel === "account" ? t("tabs.account", "Conta")
+                : mobileModes.find((m) => m.mode === mobileMode)?.label ?? t("tabs.study")}
+            </SheetTitle>
+            <SheetDescription className="sr-only">{tx("Mais opções")}</SheetDescription>
+            <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
+              {mobilePanel === "today" ? (
+                <div className="space-y-6">
+                  <TodayPanel />
+                  <RewardedAdButton className="text-left" />
+                  <DailyReviewCard onReview={practiceOnMobile} />
+                  <ExamModeCard onTrain={practiceOnMobile} />
+                  <BuddysBanner />
+                  <StartGrid onPractice={() => { setMobileMode("exercises"); setMobilePanel("form"); }} />
+                  <PromoBanners />
+                  <FeatureCarousel />
+                  <ProHomePanel fallback={<PlanComparison />} />
+                  <SocialProof />
+                </div>
+              ) : mobilePanel === "history" ? (
+                <HistoryTab
+                  onViewStudy={(content, topic) => {
+                    setMobilePanel(null);
+                    startFresh();
+                    if (content?.planoEstudo) { setPlanContent(content); setCurrentPlanTema(topic); }
+                    else { setStudyContent(content); setCurrentTema(topic); }
+                  }}
+                  onViewExercise={(content) => { setMobilePanel(null); startFresh(); setExerciseContent(content); }}
+                />
+              ) : mobilePanel === "account" ? (
+                <AccountPanel onCreateExam={(d) => { setMobilePanel(null); return handleExerciseSubmit(d); }} isCreatingExam={isExerciseLoading} />
+              ) : mobilePanel === "form" ? (
+                mobileMode === "exercises" ? (
+                  <ExerciseForm
+                    key={exercisePresetTema ?? mobileDraft ?? "blank"}
+                    onSubmit={(d) => { setMobilePanel(null); setMobileDraft(""); return handleExerciseSubmit(d); }}
+                    isLoading={isExerciseLoading}
+                    presetTema={exercisePresetTema ?? (mobileDraft.trim() || undefined)}
+                  />
+                ) : mobileMode === "plan" ? (
+                  <StudyPlanForm
+                    onSubmit={(d) => { setMobilePanel(null); setMobileDraft(""); return handlePlanSubmit(d); }}
+                    isLoading={isPlanLoading}
+                    presetTema={mobileDraft.trim() || undefined}
+                  />
+                ) : (
+                  <StudyForm
+                    onSubmit={(d) => { setMobilePanel(null); setMobileDraft(""); return handleSubmit(d); }}
+                    isLoading={isLoading}
+                    presetTema={mobileDraft.trim() || presetTema}
+                    presetModoResumo={presetModoResumo}
+                  />
+                )
+              ) : null}
+            </Suspense>
+          </SheetContent>
+        </Sheet>
+      )}
+
+      {/* Footer (no celular os links ficam na gaveta) */}
+      <footer className="mt-12 hidden border-t border-border bg-muted/30 py-6 md:block">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground space-y-2 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
           <p>{t('footer.developed')}</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">

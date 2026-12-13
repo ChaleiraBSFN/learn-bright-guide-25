@@ -20,9 +20,11 @@ import { RewardShopModal } from '@/components/RewardShopModal';
 
 interface FloatingActionsProps {
   showSideActions?: boolean;
+  /** false: no celular a gaveta lateral substitui o dock (os diálogos continuam aqui). */
+  mobileDock?: boolean;
 }
 
-export const FloatingActions = ({ showSideActions = false }: FloatingActionsProps) => {
+export const FloatingActions = ({ showSideActions = false, mobileDock = true }: FloatingActionsProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { settings: siteSettings } = useSiteSettings();
@@ -69,6 +71,18 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
     window.addEventListener('open_reward_shop', onOpenShop);
     return () => window.removeEventListener('open_reward_shop', onOpenShop);
   }, [shopGate]);
+
+  // A gaveta do celular abre a trilha e o ranking por eventos, com as mesmas travas do painel admin.
+  useEffect(() => {
+    const onTrail = () => trailGate.guard(() => setShowTrail(true))();
+    const onRanking = () => rankingGate.guard(() => setShowRanking(true))();
+    window.addEventListener('open_progress_trail', onTrail);
+    window.addEventListener('open_ranking', onRanking);
+    return () => {
+      window.removeEventListener('open_progress_trail', onTrail);
+      window.removeEventListener('open_ranking', onRanking);
+    };
+  }, [trailGate, rankingGate]);
 
 
 
@@ -128,10 +142,11 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
 
   const showBottomDock = isMobile || !showSideActions;
   const dockHidden = showSideActions && collapsed;
+  const renderDock = showBottomDock && !(isMobile && !mobileDock);
 
   return (
     <>
-      {showBottomDock && (
+      {renderDock && (
         <div className="fixed inset-x-0 bottom-0 z-40 px-2.5 pb-[max(0.55rem,env(safe-area-inset-bottom))] sm:px-4 md:px-6" data-testid="actions-dock">
           <nav className={`ios-liquid-dock mx-auto ${dockHidden ? 'w-fit' : collapsed ? 'max-w-[430px] md:max-w-[650px]' : 'max-w-[430px] md:max-w-[760px]'}`} aria-label={t('common.actions', 'Ações')}>
             <div className="ios-liquid-dock__highlight" aria-hidden="true" />
