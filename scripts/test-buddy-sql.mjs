@@ -140,3 +140,20 @@ for (let i = 0; i < 300; i++) {
 assert.equal(tally.other, 0);
 console.log("Coroa Free (300):", tally);
 console.log("TODOS OS TESTES PASSARAM");
+
+// 14) chocar várias vezes seguidas não repete o mesmo Buddy dos 2 últimos ovos
+for (let trial = 0; trial < 15; trial++) {
+  const u = `33333333-3333-3333-3333-${String(trial).padStart(12, "0")}`;
+  await db.query(`INSERT INTO auth.users VALUES ($1)`, [u]);
+  const seq = [];
+  for (let k = 0; k < 6; k++) {
+    const sp = (await one(`SELECT buddy_pick_species($1, 'cristal', 'estrela', false) AS s`, [u])).s;
+    await db.query(`SELECT buddy_hatch_into($1, $2, 'estrela', 0, true)`, [u, sp]);
+    seq.push(sp);
+  }
+  for (let k = 1; k < seq.length; k++) {
+    assert.notEqual(seq[k], seq[k - 1], `repetiu seguido: ${seq.join(", ")}`);
+    if (k >= 2) assert.notEqual(seq[k], seq[k - 2], `repetiu um dos 2 últimos: ${seq.join(", ")}`);
+  }
+}
+console.log("sem repetição seguida: ok");

@@ -85,8 +85,10 @@ CREATE TABLE IF NOT EXISTS public.buddy_owned (
   use_shiny boolean NOT NULL DEFAULT false,
   mastery integer NOT NULL DEFAULT 0,
   hatched_at timestamptz NOT NULL DEFAULT now(),
+  last_hatched_at timestamptz NOT NULL DEFAULT now(), -- última vez que saiu do ovo (evita repetir em seguida)
   PRIMARY KEY (user_id, species_id)
 );
+ALTER TABLE public.buddy_owned ADD COLUMN IF NOT EXISTS last_hatched_at timestamptz NOT NULL DEFAULT now();
 
 CREATE TABLE IF NOT EXISTS public.buddy_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -162,7 +164,10 @@ DECLARE
   fm text;
   pick text;
   w numeric;
+  recent text[];
 BEGIN
+  -- Os 2 últimos Buddys chocados só voltam se não houver outra opção; repetidos pesam menos.
+  recent := ARRAY(SELECT species_id FROM buddy_owned WHERE user_id = _uid ORDER BY last_hatched_at DESC LIMIT 2);
   fam := CASE WHEN _family = ANY (base) THEN _family ELSE base[1 + floor(random() * 4)::int] END;
   IF _pro AND buddy_tier_min(_tier) >= 25 AND random() < 0.3 THEN fam := 'constelacao'; END IF;
 
@@ -184,7 +189,7 @@ BEGIN
     SELECT s.id INTO pick FROM buddy_species s
       LEFT JOIN buddy_owned o ON o.user_id = _uid AND o.species_id = s.id
       WHERE s.rarity = 'supremo' AND (NOT s.pro OR _pro) AND COALESCE(o.count, 0) < 3
-      ORDER BY -ln(1 - random()) / s.weight LIMIT 1;
+      ORDER BY (s.id = ANY (recent)), -ln(1 - random()) * (1 + 2 * COALESCE(o.count, 0)) / s.weight LIMIT 1;
     IF pick IS NOT NULL THEN RETURN pick; END IF;
   END IF;
 
@@ -197,7 +202,12 @@ BEGIN
       SELECT s.id, s.weight INTO pick, w FROM buddy_species s
         LEFT JOIN buddy_owned o ON o.user_id = _uid AND o.species_id = s.id
         WHERE s.family = fm AND s.rarity = rr AND (NOT s.pro OR _pro) AND COALESCE(o.count, 0) < 3
-        ORDER BY -ln(1 - random()) / s.weight LIMIT 1;
+        ORDER BY (s.id = ANY (recent)), -ln(1 - random()) * (1 + 2 * COALESCE(o.count, 0)) / s.weight LIMIT 1;
+      -- Se só sobrou um dos recentes nesta família, tenta a próxima família antes de repetir.
+      IF pick = ANY (recent) AND fm <> fams[array_length(fams, 1)] THEN
+        escaped := COALESCE(escaped, pick);
+        CONTINUE;
+      END IF;
       CONTINUE WHEN pick IS NULL;
       IF rr = 'supremo' OR buddy_rarity_idx(rr) <= floor_idx OR random() < w THEN RETURN pick; END IF;
       escaped := COALESCE(escaped, pick);
@@ -227,13 +237,14 @@ BEGIN
       shiny = shiny + CASE WHEN is_shiny THEN 1 ELSE 0 END,
       use_shiny = use_shiny OR is_shiny,
       ranked = ranked + CASE WHEN _ranked THEN 1 ELSE 0 END,
-      ranked_shiny = ranked_shiny + CASE WHEN _ranked AND is_shiny THEN 1 ELSE 0 END
+      ranked_shiny = ranked_shiny + CASE WHEN _ranked AND is_shiny THEN 1 ELSE 0 END,
+      last_hatched_at = clock_timestamp()
     WHERE user_id = _uid AND species_id = _sp
     RETURNING count INTO copies;
   ELSE
-    INSERT INTO buddy_owned (user_id, species_id, shiny, use_shiny, ranked, ranked_shiny)
+    INSERT INTO buddy_owned (user_id, species_id, shiny, use_shiny, ranked, ranked_shiny, last_hatched_at)
     VALUES (_uid, _sp, CASE WHEN is_shiny THEN 1 ELSE 0 END, is_shiny,
-            CASE WHEN _ranked THEN 1 ELSE 0 END, CASE WHEN _ranked AND is_shiny THEN 1 ELSE 0 END);
+            CASE WHEN _ranked THEN 1 ELSE 0 END, CASE WHEN _ranked AND is_shiny THEN 1 ELSE 0 END, clock_timestamp());
     copies := 1;
   END IF;
   UPDATE buddy_profiles SET
