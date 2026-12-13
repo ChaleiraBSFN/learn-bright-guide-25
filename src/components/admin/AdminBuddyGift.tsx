@@ -5,9 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { EggArt } from "@/components/buddys/BuddyArt";
-import { RARITY, SPECIES, TIERS, speciesById, type TierKey } from "@/lib/buddys";
+import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
+import { FAMILIES, RARITY, SPECIES, TIERS, speciesById, type Family, type TierKey } from "@/lib/buddys";
 import { adminCancelGift, adminListGifts, adminSaveGift, type GiftAdminList, type GiftCampaign, type GiftKind } from "@/lib/buddysServer";
 
 const ERRORS: Record<string, string> = {
@@ -37,6 +36,10 @@ function status(c: GiftCampaign, today: string) {
 }
 
 const FREE_SPECIES = SPECIES.filter((s) => !s.pro);
+// Agrupa por família (lê de FAMILIES/SPECIES, então famílias novas aparecem sozinhas).
+const FREE_BY_FAMILY = (Object.keys(FAMILIES) as Family[])
+  .map((f) => ({ family: f, list: FREE_SPECIES.filter((s) => s.family === f) }))
+  .filter((g) => g.list.length > 0);
 
 /**
  * Presente de Buddy para todas as contas: o admin escolhe o dia, e nesse dia cada conta resgata um Buddy.
@@ -126,20 +129,31 @@ export function AdminBuddyGift() {
       </div>
 
       {kind === "escolhido" && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label>Buddy do presente</Label>
-            <Select value={speciesId} onValueChange={setSpeciesId}>
-              <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
-              <SelectContent className="max-h-72">
-                {FREE_SPECIES.map((s) => <SelectItem key={s.id} value={s.id}>{s.name} · {RARITY[s.rarity].label}</SelectItem>)}
-              </SelectContent>
-            </Select>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label>Buddy do presente{speciesById(speciesId) ? `: ${speciesById(speciesId)?.name}` : ""}</Label>
+            <label className="flex items-center gap-3 rounded-xl bg-card/50 px-3 py-2 ring-1 ring-border/70">
+              <span className="text-sm font-medium">Mostrar o Buddy no anúncio</span>
+              <Switch checked={reveal} onCheckedChange={setReveal} />
+            </label>
           </div>
-          <label className="flex items-center justify-between gap-3 rounded-xl bg-card/50 p-3 ring-1 ring-border/70 sm:self-end">
-            <span className="text-sm font-medium">Mostrar o Buddy no anúncio</span>
-            <Switch checked={reveal} onCheckedChange={setReveal} />
-          </label>
+          <div className="max-h-[440px] space-y-3 overflow-y-auto rounded-2xl bg-background/30 p-2 ring-1 ring-border/60" data-testid="gift-species-picker">
+            {FREE_BY_FAMILY.map(({ family, list }) => (
+              <div key={family} className="space-y-1.5">
+                <p className="px-1 text-xs font-black uppercase tracking-wider" style={{ color: FAMILIES[family].color }}>{FAMILIES[family].label}</p>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
+                  {list.map((sp) => (
+                    <button key={sp.id} type="button" aria-pressed={speciesId === sp.id} title={sp.desc} onClick={() => setSpeciesId(sp.id)}
+                      className={`flex flex-col items-center rounded-2xl p-1.5 text-center ring-1 transition active:scale-95 ${speciesId === sp.id ? "bg-primary/15 ring-2 ring-primary" : "bg-card/50 ring-border/70 hover:bg-card"}`}>
+                      <BuddyArt species={sp} shiny={shiny} stage="filhote" size={56} still />
+                      <span className="w-full truncate text-[11px] font-bold">{sp.name}</span>
+                      <span className="text-[10px] font-semibold" style={{ color: RARITY[sp.rarity].color }}>{RARITY[sp.rarity].label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
