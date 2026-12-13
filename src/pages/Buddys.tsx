@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, BookOpen, ChevronRight, Crown, Egg, Flame, Gift, Info, Lock, Play, Sparkles, Star, Timer } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, Crown, Egg, Flame, Gift, Info, Lock, Medal, Play, Sparkles, Star, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -12,6 +12,9 @@ import { useBuddys } from "@/hooks/useBuddys";
 import { useSubscription } from "@/hooks/useSubscription";
 import { FAMILIES, MAX_COPIES, MIN_SESSION, RARITY, RARITY_PERKS, SPECIES, STAGES, TIERS, VERY_RARE_WEIGHT, activePerks, collectionBonus, perkLines, perksOf, setActiveBuddy, setShinyLook, speciesById, stageOf, type Family, type Perks, type Rarity, type Species } from "@/lib/buddys";
 import { tx } from "@/i18n/tx";
+import { setActiveServer, setShinyServer } from "@/lib/buddysServer";
+import { MASTERY_LEVELS, METAL_COLOR, masteryFrame, masteryOf } from "@/lib/buddyMastery";
+import { MasteryBadge, MasteryRing, MasteryTrack } from "@/components/buddys/MasteryTrack";
 import { toast } from "@/hooks/use-toast";
 
 const FAMILY_ORDER: Family[] = ["cristal", "folha", "pergaminho", "tinta", "constelacao"];
@@ -26,10 +29,13 @@ export default function Buddys() {
   const [open, setOpen] = useState<Species | null>(null);
   const [info, setInfo] = useState(false);
   const [infoTab, setInfoTab] = useState("ovos");
+  const [track, setTrack] = useState<Species | null>(null);
+  const openTrack = (sp: Species) => { setOpen(null); setTrack(sp); };
   const openGuide = (tab = "ovos") => { setInfoTab(tab); setInfo(true); };
   const choose = (sp: Species) => {
-    setActiveBuddy(uid, sp.id);
+    if (uid) void setActiveServer(uid, sp.id); else setActiveBuddy(uid, sp.id);
     setOpen(null);
+    setTrack(null);
     toast({ title: tx("{nome} agora é seu companheiro!").replace("{nome}", sp.name), description: tx("Os benefícios dele já estão valendo.") });
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
@@ -56,9 +62,12 @@ export default function Buddys() {
     const own = state.owned[s.id];
     const r = RARITY[s.rarity];
     const proLocked = !!s.pro && !isBuddy && !own;
+    const mLevel = own ? masteryOf(s, own.mastery ?? 0).level : 0;
+    const frame = masteryFrame(mLevel);
     return (
       <button key={s.id} type="button" onClick={() => (proLocked ? navigate("/pro") : setOpen(s))}
-        className={`group relative flex flex-col items-center rounded-2xl p-2 pb-3 text-center ring-1 transition active:scale-95 ${own ? "bg-card ring-foreground/10 hover:-translate-y-0.5" : "bg-card/40 ring-foreground/5"} ${s.id === state.active ? "ring-2 ring-primary" : ""} ${s.rarity === "supremo" && own ? "bg-gradient-to-b from-[#C026D3]/20 to-card" : ""}`}>
+        className={`group relative flex flex-col items-center rounded-2xl p-2 pb-3 text-center ring-1 transition active:scale-95 ${own ? "bg-card ring-foreground/10 hover:-translate-y-0.5" : "bg-card/40 ring-foreground/5"} ${s.id === state.active ? "ring-2 ring-primary" : ""} ${s.rarity === "supremo" && own ? "bg-gradient-to-b from-[#C026D3]/20 to-card" : ""}`}
+        style={frame ? { boxShadow: `inset 0 0 0 2px ${METAL_COLOR[frame]}` } : undefined}>
         <span className="absolute left-2 top-2 h-2 w-2 rounded-full" style={{ background: r.color }} title={tx(r.label)} />
         {s.pro && !own && <Lock className="absolute right-2 top-2 h-3.5 w-3.5 text-accent" />}
         {own && (own.shiny || 0) > 0 && <span className="absolute right-2 top-1.5 text-xs" title={tx("Brilhante")}>✨</span>}
@@ -66,6 +75,7 @@ export default function Buddys() {
         <span className={`mt-1 line-clamp-1 text-xs font-bold ${own ? "" : "text-muted-foreground"}`}>{own ? s.name : "???"}</span>
         {own && own.count > 1 && <span className={`absolute bottom-8 right-2 rounded-full px-1.5 text-[10px] font-bold ${own.count >= MAX_COPIES ? "bg-accent/25 text-accent" : "bg-foreground/10"}`}>×{own.count}</span>}
         {(s.weight ?? 1) <= VERY_RARE_WEIGHT && <span className="absolute bottom-8 left-2 text-[10px]" title={tx("Raríssimo")}>💎</span>}
+        {mLevel > 0 && <MasteryBadge level={mLevel} className="absolute left-1/2 top-1.5 -translate-x-1/2" />}
       </button>
     );
   };
@@ -87,7 +97,9 @@ export default function Buddys() {
         <motion.section {...fade(0)} className="tint-card relative flex flex-col items-center gap-4 p-5 sm:flex-row" style={{ ["--tint" as string]: "var(--primary)" }}>
           {active ? (
             <>
-              <BuddyArt species={active} stage={stage.key} shiny={!!activeOwn?.useShiny} size={140} />
+              <MasteryRing level={masteryOf(active, activeOwn?.mastery ?? 0).level} size={140}>
+                <BuddyArt species={active} stage={stage.key} shiny={!!activeOwn?.useShiny} size={140} />
+              </MasteryRing>
               <div className="w-full min-w-0 flex-1 space-y-1.5">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Seu companheiro")}</p>
                 <p className="font-display text-2xl font-black leading-tight">{active.name}{activeOwn?.useShiny ? " ✨" : ""}</p>
@@ -100,6 +112,22 @@ export default function Buddys() {
                     <p className="text-xs text-muted-foreground">{tx("Faltam {n} min de estudo para evoluir").replace("{n}", String(stage.next - activeXp))}</p>
                   </>
                 ) : <p className="text-xs font-semibold text-accent">{tx("Fase máxima! Um verdadeiro mestre.")}</p>}
+                {(() => {
+                  const m = masteryOf(active, activeOwn?.mastery ?? 0);
+                  return (
+                    <button type="button" onClick={() => setTrack(active)} className="flex w-full items-center gap-2 rounded-xl bg-foreground/5 px-3 py-2 text-left ring-1 ring-foreground/10 transition hover:ring-accent/50">
+                      <Medal className="h-4 w-4 shrink-0" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex justify-between text-xs font-bold">
+                          <span>{tx("Maestria")}: {m.current ? tx(m.current.name) : tx("Ainda sem nível")}</span>
+                          <span className="tabular-nums text-muted-foreground">{m.points}/{m.total}</span>
+                        </span>
+                        <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-foreground/10"><span className="block h-full rounded-full bg-gradient-to-r from-[#D08A4E] via-[#FBBF24] to-[#E879F9]" style={{ width: `${Math.round((m.points / m.total) * 100)}%` }} /></span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  );
+                })()}
                 <p className="pt-1 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Gift className="mr-1 inline h-3.5 w-3.5" />{tx("Benefícios ativos")}</p>
                 {perkChips(activePerks(state))}
                 {collectionBonus(state) > 0 && <p className="text-[11px] text-muted-foreground">{tx("Inclui +{n}% de XP pelo tamanho da coleção.").replace("{n}", String(collectionBonus(state)))}</p>}
@@ -160,10 +188,11 @@ export default function Buddys() {
         })}
 
         {/* Guia no fim da galeria */}
-        <section className="grid gap-3 sm:grid-cols-3">
+        <section className="grid gap-3 sm:grid-cols-2">
           {[
             { tab: "ovos", icon: Timer, t: tx("Um ovo para cada tempo"), d: tx("Quanto tempo estudar para cada ovo e as chances de cada raridade.") },
             { tab: "beneficios", icon: Gift, t: tx("Benefícios do companheiro"), d: tx("O que cada raridade dá: XP extra, dicas grátis, escudos e mais.") },
+            { tab: "maestria", icon: Medal, t: tx("Trilha de maestria"), d: tx("Os 10 níveis de cada Buddy, os prêmios e como chegar ao Top global.") },
             { tab: "regras", icon: BookOpen, t: tx("Regras da coleção"), d: tx("Matéria e família, versão Brilhante, evolução e limite de cópias.") },
           ].map(({ tab, icon: Icon, t, d }) => (
             <button key={tab} type="button" onClick={() => openGuide(tab)} className="group flex items-start gap-3 rounded-2xl bg-card/60 p-4 text-left ring-1 ring-foreground/10 transition hover:ring-primary/40">
@@ -190,7 +219,7 @@ export default function Buddys() {
         </aside>
 
         <p className="pb-4 text-center text-xs text-muted-foreground">
-          {tx("Sua coleção fica salva neste aparelho, nesta conta.")} · {tx("{n} ovos chocados · {m} min estudados com Buddys").replace("{n}", String(state.hatched)).replace("{m}", String(state.totalMinutes))} · {tx("Maior sessão: {n} min").replace("{n}", String(state.bestSession))} · ✨ {shinyCount}
+          {uid ? tx("Sua coleção fica salva na sua conta e aparece em qualquer aparelho.") : tx("Sem login, sua coleção fica só neste aparelho.")} · {tx("{n} ovos chocados · {m} min estudados com Buddys").replace("{n}", String(state.hatched)).replace("{m}", String(state.totalMinutes))} · {tx("Maior sessão: {n} min").replace("{n}", String(state.bestSession))} · ✨ {shinyCount}
         </p>
       </main>
 
@@ -201,11 +230,34 @@ export default function Buddys() {
             <SheetDescription>{tx("Estude com o cronômetro da rotina, choque ovos e monte sua coleção.")}</SheetDescription>
           </SheetHeader>
           <Tabs value={infoTab} onValueChange={setInfoTab} className="mt-4">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="ovos">{tx("Ovos")}</TabsTrigger>
               <TabsTrigger value="beneficios">{tx("Benefícios")}</TabsTrigger>
+              <TabsTrigger value="maestria">{tx("Maestria")}</TabsTrigger>
               <TabsTrigger value="regras">{tx("Regras")}</TabsTrigger>
             </TabsList>
+            <TabsContent value="maestria" className="mt-4">
+                <section className="space-y-3">
+                  <div>
+                    <h3 className="flex items-center gap-2 font-display text-lg font-black"><Medal className="h-5 w-5 text-accent" />{tx("Trilha de maestria")}</h3>
+                    <p className="text-sm text-muted-foreground">{tx("Cada Buddy tem a própria trilha. Estude com ele como companheiro: 1 ponto por minuto no cronômetro e 2 por resposta certa. Buddys mais raros têm trilhas mais longas.")}</p>
+                  </div>
+                  <ol className="space-y-1.5">
+                    {MASTERY_LEVELS.map((lv) => (
+                      <li key={lv.level} className="flex items-center gap-3 rounded-xl bg-card/60 px-3 py-2 ring-1 ring-foreground/10">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black" style={{ background: `${METAL_COLOR[lv.metal]}33`, color: METAL_COLOR[lv.metal] }}>{lv.level}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-bold" style={{ color: METAL_COLOR[lv.metal] }}>{tx(lv.name)}</span>
+                          <span className="block text-xs text-muted-foreground">{tx(lv.reward.text).replace("{nome}", tx("Buddy"))}</span>
+                        </span>
+                        <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{Math.round(lv.pct * 100)}%</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="text-xs text-muted-foreground">{tx("Pontos para completar: comum 600, raro 900, épico 1.400, lendário 2.000 e supremo 2.400. Completou? Você entra no Top global de Maestria do ranking.")}</p>
+                  {!uid && <p className="text-xs font-semibold text-accent">{tx("Entre na sua conta para a maestria contar e aparecer no ranking.")}</p>}
+                </section>
+            </TabsContent>
             <TabsContent value="ovos" className="mt-4">
                 {/* Ovos por tempo */}
                 <section className="space-y-3">
@@ -282,6 +334,9 @@ export default function Buddys() {
         </SheetContent>
       </Sheet>
 
+      <MasteryTrack species={track} own={track ? state.owned[track.id] : undefined} isActive={!!track && state.active === track.id}
+        signedIn={!!uid} onClose={() => setTrack(null)} onChoose={choose} />
+
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-h-[calc(100svh-1.5rem)] w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl p-5 text-center sm:max-w-sm">
           {open && (() => {
@@ -314,14 +369,30 @@ export default function Buddys() {
                         <span key={s.key} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${i <= st.index ? "bg-primary text-primary-foreground" : "bg-foreground/10 text-muted-foreground"}`}>{tx(s.label)}</span>
                       ))}
                     </div>
+                    {(() => {
+                      const m = masteryOf(open, own.mastery ?? 0);
+                      return (
+                        <button type="button" onClick={() => openTrack(open)} className="w-full space-y-1.5 rounded-2xl bg-gradient-to-r from-[#D08A4E]/15 via-[#FBBF24]/10 to-[#E879F9]/15 p-3 text-left ring-1 ring-[#FBBF24]/30 transition hover:ring-[#FBBF24]/60">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-sm font-black"><Medal className="h-4 w-4" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }} />{tx("Trilha de maestria")}</span>
+                            <span className="text-xs font-bold" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }}>{m.current ? tx(m.current.name) : tx("Ainda sem nível")}</span>
+                          </span>
+                          <span className="block h-1.5 overflow-hidden rounded-full bg-foreground/10"><span className="block h-full rounded-full bg-gradient-to-r from-[#D08A4E] via-[#FBBF24] to-[#E879F9]" style={{ width: `${Math.round((m.points / m.total) * 100)}%` }} /></span>
+                          <span className="flex items-center justify-between text-[11px] text-muted-foreground">
+                            <span className="tabular-nums">{tx("{n} de {t} pontos").replace("{n}", String(m.points)).replace("{t}", String(m.total))}</span>
+                            <span className="inline-flex items-center font-semibold text-primary">{tx("Ver trilha")}<ChevronRight className="h-3.5 w-3.5" /></span>
+                          </span>
+                        </button>
+                      );
+                    })()}
                     <p className="text-xs text-muted-foreground">{own.xp} XP · {tx("{n} de {t} cópias").replace("{n}", String(own.count)).replace("{t}", String(MAX_COPIES))}{own.shiny ? ` · ✨ ${own.shiny}` : ""}</p>
                     <div className="space-y-1.5 rounded-2xl bg-foreground/5 p-3">
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Visual")}</p>
                       {(own.shiny || 0) > 0 ? (
                         <>
                           <div className="flex justify-center gap-1.5">
-                            <Button size="sm" variant={own.useShiny ? "outline" : "hero"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, false)}>{tx("Normal")}</Button>
-                            <Button size="sm" variant={own.useShiny ? "hero" : "outline"} className="rounded-full" onClick={() => setShinyLook(uid, open.id, true)}>✨ {tx("Brilhante")}</Button>
+                            <Button size="sm" variant={own.useShiny ? "outline" : "hero"} className="rounded-full" onClick={() => (uid ? void setShinyServer(uid, open.id, false) : setShinyLook(uid, open.id, false))}>{tx("Normal")}</Button>
+                            <Button size="sm" variant={own.useShiny ? "hero" : "outline"} className="rounded-full" onClick={() => (uid ? void setShinyServer(uid, open.id, true) : setShinyLook(uid, open.id, true))}>✨ {tx("Brilhante")}</Button>
                           </div>
                           <p className="text-[11px] text-muted-foreground">{tx("Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +5% de XP.")}</p>
                         </>

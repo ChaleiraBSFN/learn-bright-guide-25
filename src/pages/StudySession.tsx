@@ -1,3 +1,5 @@
+import { figureToText, type QuestionFigure as QuestionFigureData } from "@/lib/questionFigure";
+import { QuestionFigure } from "@/components/session/QuestionFigure";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -20,7 +22,9 @@ import { tx } from "@/i18n/tx";
 import { trackMission } from "@/lib/missions";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useBuddys } from "@/hooks/useBuddys";
-import { activePerks, finishSession, MIN_SESSION, nextTier, speciesById, stageOf, tierFor, type StudyResult, type Tier, type TierKey } from "@/lib/buddys";
+import { activePerks, familyFor, finishSession, MIN_SESSION, nextTier, speciesById, stageOf, tierFor, type StudyResult, type Tier, type TierKey } from "@/lib/buddys";
+import { finishServerSession, startServerSession, type MasteryGain } from "@/lib/buddysServer";
+import { masteryOf } from "@/lib/buddyMastery";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
 import { HatchDialog } from "@/components/buddys/HatchDialog";
 
@@ -31,6 +35,7 @@ type Phase = "ready" | "running" | "paused" | "finished";
 interface QA {
   pergunta: string;
   dica: string;
+  figura?: QuestionFigureData | null;
   resposta?: string;
   avaliacao?: SessionEvaluation;
 }
@@ -59,6 +64,9 @@ const StudySession = () => {
   const [sessionEgg, setSessionEgg] = useState<{ tier: Tier | null; minutes: number } | null>(null);
   const creditedRef = useRef(0); // minutos desta sessão já entregues ao companheiro (evita contar 2x ao estender)
   const hatchedTierRef = useRef<TierKey | null>(null); // ovo que esta sessão já chocou
+  // Conta logada: o servidor cronometra a sessão, choca o ovo e soma a maestria.
+  const serverSessionRef = useRef<Promise<string | null> | null>(null);
+  const [masteryGain, setMasteryGain] = useState<MasteryGain | null>(null);
   // Benefícios do companheiro (valem só no jogo de estudo local)
   const perks = useMemo(() => activePerks(buddys), [buddys]);
   const [hintsUsed, setHintsUsed] = useState(0); // dicas abertas nesta sessão
@@ -94,7 +102,7 @@ const StudySession = () => {
   const [loadingQ, setLoadingQ] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [pendingNext, setPendingNext] = useState<{ pergunta: string; dica: string } | null>(null);
+  const [pendingNext, setPendingNext] = useState<{ pergunta: string; dica: string; figura?: QuestionFigureData | null } | null>(null);
   const [nextAt, setNextAt] = useState<number | null>(null); // em segundos decorridos
   const [xp, setXp] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -173,7 +181,7 @@ const StudySession = () => {
     setLoadingQ(true);
     try {
       const q = await fetchQuestion({ ...baseParams(), numero: 1, anteriores: [] });
-      setItems([{ pergunta: q.pergunta, dica: q.dica }]);
+      setItems([{ pergunta: q.pergunta, dica: q.dica, figura: q.figura }]);
       setTimeout(() => answerRef.current?.focus(), 150);
     } catch (e: any) {
       toast({ title: tx("Ops"), description: e.message, variant: "destructive" });
@@ -188,6 +196,8 @@ const StudySession = () => {
     elapsedBeforeRef.current = 0;
     creditedRef.current = 0;
     hatchedTierRef.current = null;
+    setMasteryGain(null);
+    serverSessionRef.current = buddyUid ? startServerSession().catch(() => null) : null;
     runStartRef.current = Date.now();
     setElapsed(0);
     setItems([]);
@@ -228,18 +238,50 @@ const StudySession = () => {
     trackMission("session");
     // Buddys: o tempo total da sessão escolhe o ovo; os minutos novos viram XP do companheiro
     const sessionMinutes = Math.floor(elapsedBeforeRef.current / 60);
-    const res = finishSession(buddyUid, {
+    const subjectOrTopic = `${routine?.subject || ""} ${topic}`;
+    setSessionEgg({ tier: tierFor(sessionMinutes), minutes: sessionMinutes });
+    const show = (res: StudyResult) => {
+      creditedRef.current += res.counted;
+      if (res.tier) hatchedTierRef.current = res.tier.key;
+      if (res.hatched || res.evolved) setBuddyResult(res);
+      else if (res.maxed) toast({ title: tx("Coleção completa para esse ovo!"), description: tx("Você já tem 3 cópias de todos os Buddys possíveis. Os minutos viraram XP para o seu companheiro.") });
+    };
+    const local = () => show(finishSession(buddyUid, {
       xpMinutes: sessionMinutes - creditedRef.current,
       sessionMinutes,
-      subjectOrTopic: `${routine?.subject || ""} ${topic}`,
+      subjectOrTopic,
       pro: isBuddy,
       alreadyTier: hatchedTierRef.current,
-    });
-    creditedRef.current += res.counted;
-    if (res.tier) hatchedTierRef.current = res.tier.key;
-    setSessionEgg({ tier: tierFor(sessionMinutes), minutes: sessionMinutes });
-    if (res.hatched || res.evolved) setBuddyResult(res);
-    else if (res.maxed) toast({ title: tx("Coleção completa para esse ovo!"), description: tx("Você já tem 3 cópias de todos os Buddys possíveis. Os minutos viraram XP para o seu companheiro.") });
+    }));
+    const pending = serverSessionRef.current;
+    if (!buddyUid || !pending) { local(); return; }
+    void (async () => {
+      const sid = await pending;
+      if (!sid) { local(); return; }
+      try {
+        const out = await finishServerSession(buddyUid, sid, { minutes: sessionMinutes, correct: correctCount, family: familyFor(subjectOrTopic) });
+        if (out.closed) {
+          toast({ title: tx("Sessão aberta em outra aba"), description: tx("Só a sessão mais recente conta para os Buddys. Esta não foi somada.") });
+          return;
+        }
+        show(out.result);
+        if (out.mastery) {
+          setMasteryGain((g) => (g && g.speciesId === out.mastery!.speciesId ? { ...out.mastery!, before: g.before, gained: g.gained + out.mastery!.gained } : out.mastery));
+          const sp = speciesById(out.mastery.speciesId);
+          const lvBefore = sp ? masteryOf(sp, out.mastery.before).level : 0;
+          const lvAfter = sp ? masteryOf(sp, out.mastery.after) : null;
+          if (sp && lvAfter && lvAfter.level > lvBefore && lvAfter.current) {
+            toast({
+              title: tx("Maestria: {nome} chegou a {nivel}!").replace("{nome}", sp.name).replace("{nivel}", tx(lvAfter.current.name)),
+              description: tx("Prêmio desbloqueado: {premio}").replace("{premio}", tx(lvAfter.current.reward.text).replace("{nome}", sp.name)),
+            });
+          }
+        }
+      } catch {
+        toast({ title: tx("Sem conexão com o servidor"), description: tx("Seu Buddy foi salvo só neste aparelho e esta sessão não conta para o ranking.") });
+        local();
+      }
+    })();
   }, [phase, topic, answeredCount, correctCount, xp, buddyUid, isBuddy, routine?.subject]);
 
   const addTime = (min: number) => {
@@ -254,7 +296,7 @@ const StudySession = () => {
 
   const releaseNext = () => {
     if (!pendingNext) return;
-    setItems((list) => [...list, { pergunta: pendingNext.pergunta, dica: pendingNext.dica }]);
+    setItems((list) => [...list, { pergunta: pendingNext.pergunta, dica: pendingNext.dica, figura: pendingNext.figura }]);
     setPendingNext(null);
     setNextAt(null);
     setAnswer("");
@@ -279,12 +321,12 @@ const StudySession = () => {
     fetchQuestion({ ...baseParams(), numero: items.length + 1, anteriores: items.map((q) => q.pergunta).slice(-12) })
       .catch(() => null)
       .then((q) => {
-        if (q) setPendingNext({ pergunta: q.pergunta, dica: q.dica });
+        if (q) setPendingNext({ pergunta: q.pergunta, dica: q.dica, figura: q.figura });
         else toast({ title: tx("Ops"), description: tx("Não consegui preparar a próxima pergunta agora. Finalize ou recomece a sessão."), variant: "destructive" });
       });
     try {
       const ev = await evaluateAnswer(
-        { ...baseParams(), numero: idx + 1, pergunta: current.pergunta, resposta },
+        { ...baseParams(), numero: idx + 1, pergunta: current.pergunta + figureToText(current.figura), resposta },
         { withNext: false },
       );
       const newCombo = ev.correta ? combo + 1 : 0;
@@ -467,6 +509,7 @@ const StudySession = () => {
                     )}
                   </div>
                   <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl">{current.pergunta}</h2>
+                {current.figura && <QuestionFigure figura={current.figura} />}
                   {showHint && current.dica && !current.resposta && (
                     <p className="rounded-xl bg-accent/10 px-3 py-2 text-sm text-foreground">💡 {current.dica}</p>
                   )}
@@ -546,7 +589,20 @@ const StudySession = () => {
                 <Stat icon={<Flame className="h-4 w-4 text-accent" />} value={streak} label="dias seguidos" />
               </div>
               <NestResult egg={sessionEgg} onOpen={() => navigate("/buddys")} />
-              {bonusXp > 0 && speciesById(buddys.active) && (
+              {masteryGain && speciesById(masteryGain.speciesId) && (() => {
+            const sp = speciesById(masteryGain.speciesId)!;
+            const m = masteryOf(sp, masteryGain.after);
+            return (
+              <div className="mx-auto w-full max-w-xs space-y-1 text-left">
+                <p className="flex items-center justify-between text-sm font-semibold">
+                  <span className="text-accent">{tx("+{n} de maestria com {nome}").replace("{n}", String(masteryGain.gained)).replace("{nome}", sp.name)}</span>
+                  <span className="text-xs text-muted-foreground">{m.current ? tx(m.current.name) : tx("Sem nível")}</span>
+                </p>
+                <div className="h-1.5 overflow-hidden rounded-full bg-foreground/10"><div className="h-full rounded-full bg-gradient-to-r from-accent to-primary" style={{ width: `${Math.round(m.progress * 100)}%` }} /></div>
+              </div>
+            );
+          })()}
+          {bonusXp > 0 && speciesById(buddys.active) && (
                 <p className="text-sm font-semibold text-secondary">{tx("Bônus do {nome}: +{n} XP").replace("{nome}", speciesById(buddys.active)!.name).replace("{n}", String(bonusXp))}</p>
               )}
               <p className="text-muted-foreground">
@@ -556,7 +612,7 @@ const StudySession = () => {
                 <Button variant="hero" onClick={() => addTime(10)} className="gap-2 rounded-full">
                   <Plus className="h-4 w-4" /> {tx("Mais 10 minutos")}
                 </Button>
-                <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); creditedRef.current = 0; hatchedTierRef.current = null; setSessionEgg(null); }} className="gap-2 rounded-full">
+                <Button variant="outline" onClick={() => { setPhase("ready"); setDurationSec(totalMinutes * 60); setElapsed(0); creditedRef.current = 0; hatchedTierRef.current = null; serverSessionRef.current = null; setMasteryGain(null); setSessionEgg(null); }} className="gap-2 rounded-full">
                   <RotateCcw className="h-4 w-4" /> {tx("Nova sessão")}
                 </Button>
                 <Button variant="ghost" onClick={() => navigate("/")} className="rounded-full">{tx("Voltar ao início")}</Button>
@@ -666,6 +722,19 @@ const Stat = ({ icon, value, label }: { icon: React.ReactNode; value: React.Reac
   </div>
 );
 
+/** Mostra a resposta em tópicos (linhas com "- " ou frases), em vez de um bloco corrido. */
+const AnswerTopics = ({ text }: { text: string }) => {
+  const byLine = text.split(/\n+/).map((l) => l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+  const items = byLine.length > 1 ? byLine : text.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])/).map((s) => s.trim()).filter(Boolean);
+  return (
+    <ul className="space-y-2 border-t border-secondary/20 px-4 pb-4 pt-3 text-[15px] leading-relaxed text-foreground/90">
+      {items.map((it, i) => (
+        <li key={i} className="flex gap-2.5"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />{it}</li>
+      ))}
+    </ul>
+  );
+};
+
 const Feedback = ({ qa }: { qa: QA }) => {
   const ev = qa.avaliacao!;
   return (
@@ -679,16 +748,23 @@ const Feedback = ({ qa }: { qa: QA }) => {
           <p className="text-sm leading-relaxed">{ev.feedback}</p>
         </div>
       </div>
+      {ev.respostaBreve && (
+        <div className="rounded-2xl border border-secondary/40 bg-secondary/10 px-4 py-3 text-sm">
+          <p className="mb-1 inline-flex items-center gap-1.5 font-bold text-secondary"><Lightbulb className="h-4 w-4" />{tx("Resposta breve")}</p>
+          <p className="text-[15px] font-semibold leading-relaxed text-foreground">{ev.respostaBreve}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{tx("Acertou o essencial? Já conta como acerto.")}</p>
+        </div>
+      )}
       {ev.respostaModelo && (
         <details open={ev.nota < 7} className="ideal-answer group rounded-2xl text-sm">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-bold text-foreground [&::-webkit-details-marker]:hidden">
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-secondary to-primary text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--secondary)/0.8)]">
               <Lightbulb className="h-4 w-4" />
             </span>
-            {tx("Resposta ideal")}
+            {tx(ev.respostaBreve ? "Resposta completa" : "Resposta ideal")}
             <ChevronDown className="ml-auto h-4 w-4 text-secondary transition-transform group-open:rotate-180" />
           </summary>
-          <p className="border-t border-secondary/20 px-4 pb-4 pt-3 text-[15px] leading-relaxed text-foreground/90">{ev.respostaModelo}</p>
+          <AnswerTopics text={ev.respostaModelo} />
         </details>
       )}
       {(ev.melhorar || (ev.conceitos && ev.conceitos.length > 0)) && (
@@ -710,19 +786,51 @@ const Feedback = ({ qa }: { qa: QA }) => {
   );
 };
 
-const PastQuestion = ({ qa, index }: { qa: QA; index: number }) => (
-  <motion.div
-    layout
-    initial={{ opacity: 0, height: 0 }}
-    animate={{ opacity: 1, height: "auto" }}
-    exit={{ opacity: 0, height: 0 }}
-    className="flex items-center gap-3 rounded-2xl border border-border/50 bg-card/30 px-4 py-2.5 text-sm"
-  >
-    {qa.avaliacao?.correta ? <CheckCircle2 className="h-4 w-4 shrink-0 text-secondary" /> : qa.avaliacao ? <XCircle className="h-4 w-4 shrink-0 text-accent" /> : <span className="h-4 w-4 shrink-0" />}
-    <span className="shrink-0 font-semibold text-muted-foreground">#{index}</span>
-    <span className="truncate">{qa.pergunta}</span>
-    {qa.avaliacao && <span className="ml-auto shrink-0 tabular-nums text-muted-foreground">{qa.avaliacao.nota}/10</span>}
-  </motion.div>
-);
+/** Pergunta já respondida: clique para rever a pergunta inteira, sua resposta e a correção. */
+const PastQuestion = ({ qa, index }: { qa: QA; index: number }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0 }}
+      className={`overflow-hidden rounded-2xl border bg-card/30 text-sm transition-colors ${open ? "border-primary/40" : "border-border/50 hover:border-foreground/20"}`}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-4 py-2.5 text-left"
+      >
+        {qa.avaliacao?.correta ? <CheckCircle2 className="h-4 w-4 shrink-0 text-secondary" /> : qa.avaliacao ? <XCircle className="h-4 w-4 shrink-0 text-accent" /> : <span className="h-4 w-4 shrink-0" />}
+        <span className="shrink-0 font-semibold text-muted-foreground">#{index}</span>
+        <span className={open ? "font-semibold" : "truncate"}>{qa.pergunta}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-2">
+          {qa.avaliacao ? <span className="tabular-nums text-muted-foreground">{qa.avaliacao.nota}/10</span> : qa.resposta ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" /> : null}
+          <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        </span>
+      </button>
+      {open && (
+        <div className="space-y-3 border-t border-border/50 px-4 pb-4 pt-3">
+          {qa.figura && <QuestionFigure figura={qa.figura} />}
+          {qa.avaliacao ? (
+            <Feedback qa={qa} />
+          ) : qa.resposta ? (
+            <>
+              <div className="flex gap-2 rounded-xl border border-primary/20 bg-primary/10 px-4 py-2.5">
+                <span className="shrink-0 font-bold text-primary">{tx("Sua resposta:")}</span>
+                <span className="text-foreground/85">{qa.resposta}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">{tx("Corrigindo…")}</p>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">{tx("Sem resposta.")}</p>
+          )}
+        </div>
+      )}
+    </motion.div>
+  );
+};
 
 export default StudySession;

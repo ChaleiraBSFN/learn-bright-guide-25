@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { BUDDYS_EVENT, loadBuddys, type BuddyState } from "@/lib/buddys";
+import { fetchServerBuddys } from "@/lib/buddysServer";
 
-/** Coleção de Buddys da conta atual (salva neste aparelho). */
+/**
+ * Coleção de Buddys da conta atual. Com login, a coleção vem do servidor (e fica copiada no aparelho);
+ * sem login, fica só neste aparelho.
+ */
 export function useBuddys() {
   const { user } = useAuth();
   const uid = user?.id ?? null;
@@ -10,6 +14,7 @@ export function useBuddys() {
   useEffect(() => {
     const sync = () => setState(loadBuddys(uid));
     sync();
+    if (uid) void fetchServerBuddys(uid);
     window.addEventListener(BUDDYS_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {

@@ -8,6 +8,7 @@ import { EggArt, BuddyArt } from "@/components/buddys/BuddyArt";
 import { HatchDialog } from "@/components/buddys/HatchDialog";
 import { useBuddys } from "@/hooks/useBuddys";
 import { FAMILIES, MAX_COPIES, RARITY, SPECIES, TIERS, adminHatch, type Family, type StudyResult, type TierKey } from "@/lib/buddys";
+import { adminHatchServer } from "@/lib/buddysServer";
 
 /**
  * Ferramenta do admin: choca qualquer ovo (ou um Buddy específico) na coleção deste aparelho.
@@ -23,8 +24,17 @@ export function AdminBuddyHatcher() {
   const [result, setResult] = useState<StudyResult | null>(null);
   const [msg, setMsg] = useState("");
 
-  const hatch = () => {
-    const res = adminHatch(uid, tier, { pro, shiny, speciesId: speciesId === "sorteio" ? undefined : speciesId, family: family === "auto" ? null : family });
+  const [busy, setBusy] = useState(false);
+  const hatch = async () => {
+    const opts = { pro, shiny, speciesId: speciesId === "sorteio" ? undefined : speciesId, family: family === "auto" ? null : family };
+    let res: StudyResult;
+    if (uid) {
+      // Com login: choca na coleção do servidor (o servidor confere se é admin; não conta no ranking).
+      setBusy(true);
+      try { res = await adminHatchServer(uid, tier, opts); }
+      catch (e) { setMsg(`Não deu para chocar no servidor: ${e instanceof Error ? e.message : "erro"}. Confira se a migração dos Buddys foi aplicada.`); return; }
+      finally { setBusy(false); }
+    } else res = adminHatch(uid, tier, opts);
     if (res.hatched) { setResult(res); setMsg(""); }
     else setMsg(speciesId === "sorteio" ? "Todos os Buddys possíveis para esse ovo já têm 3 cópias." : `Esse Buddy já tem ${MAX_COPIES} cópias — o limite.`);
   };
@@ -81,7 +91,7 @@ export function AdminBuddyHatcher() {
         </label>
       </div>
 
-      <Button variant="hero" className="gap-2 rounded-full" onClick={hatch}><Egg className="h-4 w-4" />Chocar ovo</Button>
+      <Button variant="hero" className="gap-2 rounded-full" onClick={() => void hatch()} disabled={busy}><Egg className="h-4 w-4" />{busy ? "Chocando…" : "Chocar ovo"}</Button>
       {msg && <p className="text-sm font-semibold text-destructive">{msg}</p>}
 
       <div>

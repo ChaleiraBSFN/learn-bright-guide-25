@@ -1,3 +1,4 @@
+import { masteryOf, masteryXpBonus } from "@/lib/buddyMastery";
 /**
  * Buddys: cada sessão de estudo com cronômetro choca um ovo, e o tempo da sessão decide o ovo
  * (10, 15, 25, 45, 60 min e o Supremo, para 2 h ou mais). Quanto mais tempo, mais raro o Buddy.
@@ -11,7 +12,8 @@
  * - O companheiro dá benefícios de estudo (XP extra, dicas grátis, escudos…), maiores quanto
  *   mais raro ele for.
  *
- * A coleção fica salva neste aparelho, por conta. Os benefícios valem só no jogo de estudo
+ * Contas logadas: a coleção fica no servidor (src/lib/buddysServer.ts) e este arquivo guarda só uma
+ * cópia no aparelho; visitantes sem conta usam a coleção local. Os benefícios valem só no jogo de estudo
  * local (XP, dicas, escudo de sequência, chance de Brilhante): nunca dão créditos, plano ou
  * permissões (o plano vem do servidor via useSubscription).
  */
@@ -185,7 +187,7 @@ export const RARITY_PERKS: Record<Rarity, Perks> = {
 const NO_PERKS: Perks = { xpPct: 0, freeHints: 0, missionPct: 0, extraShields: 0, shinyMult: 1 };
 
 /**
- * Benefícios de um Buddy: base da raridade + fase (Jovem +3% XP, Mestre +6% XP e +1 dica),
+ * Benefícios de um Buddy: base da raridade + fase (+ XP da trilha de maestria) (Jovem +3% XP, Mestre +6% XP e +1 dica),
  * +3% XP por cópia extra (até 3), +5% XP se estiver na versão Brilhante.
  */
 export function perksOf(sp: Species | undefined, own: OwnedBuddy | undefined): Perks {
@@ -196,6 +198,7 @@ export function perksOf(sp: Species | undefined, own: OwnedBuddy | undefined): P
   if (st === 2) p.freeHints += 1;
   p.xpPct += (Math.min(MAX_COPIES, own.count) - 1) * 3;
   if (own.useShiny) p.xpPct += 5;
+  p.xpPct += masteryXpBonus(masteryOf(sp, own.mastery ?? 0).level);
   return p;
 }
 
@@ -240,7 +243,19 @@ export function familyFor(subjectOrTopic = ""): Family | null {
   return null;
 }
 
-export interface OwnedBuddy { xp: number; count: number; hatchedAt: string; shiny?: number; useShiny?: boolean }
+export interface OwnedBuddy {
+  xp: number;
+  count: number;
+  hatchedAt: string;
+  shiny?: number;
+  useShiny?: boolean;
+  /** pontos da trilha de maestria (contados no servidor) */
+  mastery?: number;
+  /** cópias chocadas no servidor (as que contam no ranking) */
+  ranked?: number;
+  /** última vez que saiu do ovo (evita repetir o mesmo Buddy em seguida) */
+  lastAt?: string;
+}
 export interface BuddyState {
   owned: Record<string, OwnedBuddy>;
   active: string | null;
@@ -263,7 +278,7 @@ export function loadBuddys(uid?: string | null): BuddyState {
       const owned: Record<string, OwnedBuddy> = {};
       for (const [id, b] of Object.entries(raw.owned)) {
         if (!speciesById(id) || !b) continue;
-        owned[id] = { xp: num(b.xp), count: num(b.count, 1), hatchedAt: String(b.hatchedAt || ""), shiny: num(b.shiny), useShiny: !!b.useShiny && num(b.shiny) > 0 };
+        owned[id] = { xp: num(b.xp), count: Math.min(MAX_COPIES, num(b.count, 1)), hatchedAt: String(b.hatchedAt || ""), shiny: num(b.shiny), useShiny: !!b.useShiny && num(b.shiny) > 0, mastery: num(b.mastery), ranked: num(b.ranked) };
       }
       const byTier: Partial<Record<TierKey, number>> = {};
       for (const t of TIERS) if (raw.byTier?.[t.key]) byTier[t.key] = num(raw.byTier[t.key]);
@@ -279,6 +294,9 @@ export function loadBuddys(uid?: string | null): BuddyState {
   } catch { /* começa do zero */ }
   return empty();
 }
+
+/** Grava a coleção no aparelho (para contas logadas é a cópia do que está no servidor). */
+export function saveBuddys(uid: string | null | undefined, s: BuddyState) { save(uid, s); }
 
 function save(uid: string | null | undefined, s: BuddyState) {
   try { localStorage.setItem(keyFor(uid), JSON.stringify(s)); } catch { /* sem espaço */ }
@@ -315,12 +333,22 @@ function rollRarity(tier: Tier, pro: boolean): Rarity {
   return rarity;
 }
 
-function weightedPick(pool: Species[]): Species {
-  const total = pool.reduce((a, s) => a + (s.weight ?? 1), 0);
+function weightedPick(pool: Species[], owned: Record<string, OwnedBuddy> = {}, recent: string[] = []): Species {
+  // Os 2 últimos chocados só voltam se não houver outro; quem você já tem pesa menos.
+  const fresh = pool.filter((sp) => !recent.includes(sp.id));
+  const list = fresh.length ? fresh : pool;
+  const wt = (sp: Species) => (sp.weight ?? 1) / (1 + 2 * (owned[sp.id]?.count ?? 0));
+  const total = list.reduce((a, sp) => a + wt(sp), 0);
   let r = Math.random() * total;
-  for (const s of pool) { r -= s.weight ?? 1; if (r <= 0) return s; }
-  return pool[pool.length - 1];
+  for (const sp of list) { r -= wt(sp); if (r <= 0) return sp; }
+  return list[list.length - 1];
 }
+
+const recentHatches = (owned: Record<string, OwnedBuddy>) =>
+  Object.entries(owned)
+    .sort((a, b) => (b[1].lastAt || b[1].hatchedAt || "").localeCompare(a[1].lastAt || a[1].hatchedAt || ""))
+    .slice(0, 2)
+    .map(([id]) => id);
 
 /** Sorteia um Buddy respeitando família, raridade, peso e o limite de 3 cópias. null = tudo completo. */
 function pickSpecies(owned: Record<string, OwnedBuddy>, family: Family | null, tier: Tier, pro: boolean): Species | null {
@@ -332,12 +360,13 @@ function pickSpecies(owned: Record<string, OwnedBuddy>, family: Family | null, t
   const want = ORDER.indexOf(rarity);
   const byDistance = [...ORDER].sort((a, b) => Math.abs(ORDER.indexOf(a) - want) - Math.abs(ORDER.indexOf(b) - want) || ORDER.indexOf(a) - ORDER.indexOf(b));
   const free = (sp: Species) => (!sp.pro || pro) && (owned[sp.id]?.count ?? 0) < MAX_COPIES;
+  const recent = recentHatches(owned);
   // primeiro a família da matéria; se ela estiver completa nessa faixa, as outras famílias
   const families = [fam, ...base.filter((x) => x !== fam), ...(pro && fam !== "constelacao" ? (["constelacao"] as Family[]) : [])];
   // Ovo Supremo: todos os Supremos disputam juntos, pelo peso (o Cosmo é o mais difícil).
   if (rarity === "supremo") {
     const pool = SPECIES.filter((sp) => sp.rarity === "supremo" && free(sp));
-    if (pool.length) return weightedPick(pool);
+    if (pool.length) return weightedPick(pool, owned, recent);
   }
   // Raríssimos (peso < 1) "escapam": com chance 1 - peso o ovo choca um Buddy da raridade de baixo,
   // mas nunca abaixo da menor raridade que o ovo promete.
@@ -347,10 +376,12 @@ function pickSpecies(owned: Record<string, OwnedBuddy>, family: Family | null, t
   for (const r of byDistance) {
     if (r === "supremo" && rarity !== "supremo") continue; // Supremo só no ovo dele
     if (ORDER.indexOf(r) >= below) continue;
-    for (const fm of families) {
+    for (const [fi, fm] of families.entries()) {
       const pool = SPECIES.filter((sp) => sp.family === fm && sp.rarity === r && free(sp));
       if (!pool.length) continue;
-      const sp = weightedPick(pool);
+      const sp = weightedPick(pool, owned, recent);
+      // só sobrou um dos recentes nesta família: tenta a próxima antes de repetir
+      if (recent.includes(sp.id) && fi < families.length - 1) { escaped = escaped ?? sp; continue; }
       // no Ovo Supremo o peso só decide qual Supremo vem (nunca cai de raridade)
       if (r === "supremo" || ORDER.indexOf(r) <= floor || Math.random() < (sp.weight ?? 1)) return sp;
       escaped = escaped ?? sp;
@@ -365,8 +396,9 @@ function pickSpecies(owned: Record<string, OwnedBuddy>, family: Family | null, t
 function hatchInto(s: BuddyState, sp: Species, tier: Tier | null, shinyChance: number): NonNullable<StudyResult["hatched"]> {
   const shiny = Math.random() < shinyChance;
   const had = s.owned[sp.id];
-  if (had) { had.count = Math.min(MAX_COPIES, had.count + 1); had.xp += RARITY[sp.rarity].xpDup; if (shiny) { had.shiny = (had.shiny || 0) + 1; had.useShiny = true; } }
-  else s.owned[sp.id] = { xp: 0, count: 1, hatchedAt: new Date().toISOString(), shiny: shiny ? 1 : 0, useShiny: shiny };
+  const now = new Date().toISOString();
+  if (had) { had.lastAt = now; had.count = Math.min(MAX_COPIES, had.count + 1); had.xp += RARITY[sp.rarity].xpDup; if (shiny) { had.shiny = (had.shiny || 0) + 1; had.useShiny = true; } }
+  else s.owned[sp.id] = { xp: 0, count: 1, hatchedAt: now, lastAt: now, shiny: shiny ? 1 : 0, useShiny: shiny };
   if (!s.active) s.active = sp.id;
   s.hatched += 1;
   if (tier) s.byTier[tier.key] = (s.byTier[tier.key] || 0) + 1;

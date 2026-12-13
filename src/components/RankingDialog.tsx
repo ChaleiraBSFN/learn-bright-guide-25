@@ -1,7 +1,9 @@
 import { useState, useEffect, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Trophy, Crown, TrendingUp, X, Medal, Map as MapIcon, Check } from 'lucide-react';
+import { Trophy, Crown, TrendingUp, X, Medal, Map as MapIcon, Check, Egg } from 'lucide-react';
+import { BuddyRanking } from '@/components/buddys/BuddyRanking';
+import { tx } from '@/i18n/tx';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { loadUserCompletedAchievements } from '@/hooks/useAchievements';
@@ -93,7 +95,7 @@ export const RankingDialog = ({ open, onClose }: RankingDialogProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user]);
 
-  const [tab, setTab] = useState<'podium' | 'me' | 'map'>('podium');
+  const [tab, setTab] = useState<'podium' | 'buddys' | 'me' | 'map'>('podium');
   const myRank = useMemo(() => getRankForAchievements(myAchievements), [myAchievements]);
   const nextRank = useMemo(() => getNextRank(myRank), [myRank]);
   const progressToNext = useMemo(() => {
@@ -143,10 +145,10 @@ export const RankingDialog = ({ open, onClose }: RankingDialogProps) => {
             </div>
           )}
           <div className="mt-4 flex rounded-full bg-foreground/5 p-1">
-            {([['podium', Medal, t('ranking.globalTop', 'Top global')], ['me', TrendingUp, t('ranking.myRank', 'Meu nível')], ['map', MapIcon, t('ranking.rankMap', 'Níveis')]] as const).map(([k, Icon, label]) => (
+            {([['podium', Medal, t('ranking.globalTop', 'Top global')], ['buddys', Egg, tx('Buddys')], ['me', TrendingUp, t('ranking.myRank', 'Meu nível')], ['map', MapIcon, t('ranking.rankMap', 'Níveis')]] as const).map(([k, Icon, label]) => (
               <button key={k} type="button" onClick={() => setTab(k)}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-sm font-semibold transition-all ${tab === k ? 'bg-background text-foreground shadow' : 'text-muted-foreground hover:text-foreground'}`}>
-                <Icon className="h-4 w-4" />{label}
+                className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1 py-2 text-xs font-semibold transition-all sm:gap-1.5 sm:text-sm ${tab === k ? 'bg-background text-foreground shadow' : 'text-muted-foreground hover:text-foreground'}`}>
+                <Icon className={`h-4 w-4 shrink-0 ${tab === k ? "" : "hidden"}`} /><span className="truncate">{label}</span>
               </button>
             ))}
           </div>
@@ -200,6 +202,8 @@ export const RankingDialog = ({ open, onClose }: RankingDialogProps) => {
               </>
             )
           )}
+
+          {tab === 'buddys' && <BuddyRanking myId={user?.id ?? null} />}
 
           {tab === 'me' && (
             !user ? (
