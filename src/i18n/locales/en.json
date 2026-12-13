@@ -1918,6 +1918,8 @@
     "Voltar ao conteúdo de {tema}": "Back to {tema}",
     "Resposta breve": "Short answer",
     "Resposta completa": "Full answer",
-    "Acertou o essencial? Já conta como acerto.": "Got the essentials? That already counts as correct."
+    "Acertou o essencial? Já conta como acerto.": "Got the essentials? That already counts as correct.",
+    "Corrigindo…": "Grading…",
+    "Sem resposta.": "No answer."
   }
 }

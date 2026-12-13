@@ -1924,6 +1924,8 @@
     "Voltar ao conteúdo de {tema}": "返回{tema}",
     "Resposta breve": "简短答案",
     "Resposta completa": "完整答案",
-    "Acertou o essencial? Já conta como acerto.": "答对要点就算正确。"
+    "Acertou o essencial? Já conta como acerto.": "答对要点就算正确。",
+    "Corrigindo…": "批改中…",
+    "Sem resposta.": "未作答。"
   }
 }

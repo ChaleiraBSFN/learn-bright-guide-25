@@ -1924,6 +1924,8 @@
     "Voltar ao conteúdo de {tema}": "{tema}に戻る",
     "Resposta breve": "短い答え",
     "Resposta completa": "詳しい答え",
-    "Acertou o essencial? Já conta como acerto.": "要点が合っていれば正解です。"
+    "Acertou o essencial? Já conta como acerto.": "要点が合っていれば正解です。",
+    "Corrigindo…": "採点中…",
+    "Sem resposta.": "未回答。"
   }
 }

@@ -1928,6 +1928,8 @@
     "Voltar ao conteúdo de {tema}": "Назад к теме «{tema}»",
     "Resposta breve": "Краткий ответ",
     "Resposta completa": "Полный ответ",
-    "Acertou o essencial? Já conta como acerto.": "Уловил главное? Это уже засчитывается."
+    "Acertou o essencial? Já conta como acerto.": "Уловил главное? Это уже засчитывается.",
+    "Corrigindo…": "Проверяем…",
+    "Sem resposta.": "Нет ответа."
   }
 }
