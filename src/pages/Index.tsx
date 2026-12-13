@@ -810,7 +810,7 @@ const Index = () => {
               initial="initial"
               animate="animate"
               exit="exit"
-              className={`mx-auto space-y-8 ${introOpen ? "max-w-3xl xl:max-w-5xl" : "max-w-2xl lg:max-w-6xl 2xl:max-w-7xl min-[1800px]:max-w-[1600px] min-[2300px]:max-w-[2000px] min-[3000px]:max-w-[2600px]"}`}
+              className={`mx-auto space-y-8 ${introOpen ? "max-w-3xl xl:max-w-5xl 2xl:max-w-[1360px] min-[1800px]:max-w-[1520px] min-[2300px]:max-w-[1900px] min-[3000px]:max-w-[2500px]" : "max-w-2xl lg:max-w-6xl 2xl:max-w-7xl min-[1800px]:max-w-[1600px] min-[2300px]:max-w-[2000px] min-[3000px]:max-w-[2600px]"}`}
             >
               {/* Update Notice Banner */}
               <Suspense fallback={null}><UpdateNoticeBanner /></Suspense>

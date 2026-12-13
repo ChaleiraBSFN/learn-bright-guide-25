@@ -2021,6 +2021,8 @@
     "Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.": "いつもより時間がかかっています:AIが混み合っています。最大1分かかることがあります。キャンセルしてやり直すこともできます。",
     "Cancelar": "キャンセル",
     "Cancelado": "キャンセルしました",
-    "Geração cancelada.": "生成をキャンセルしました。"
+    "Geração cancelada.": "生成をキャンセルしました。",
+    "Qual gás as plantas liberam na fotossíntese?": "光合成で植物が放出する気体は？",
+    "Correto!": "正解！"
   }
 }

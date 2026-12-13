@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { TodayPanel } from "@/components/home/TodayPanel";
 import { StartGrid } from "@/components/home/StartGrid";
 import { BuddysBanner } from "@/components/buddys/BuddysBanner";
+import { IntroShowcase } from "@/components/home/IntroShowcase";
 import { RewardedAdButton } from "@/components/RewardedAdButton";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_SETTINGS, LEGACY_HOME_DEFAULTS } from "@/lib/siteSettings";
@@ -121,6 +122,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.35, ease: "easeOut" }}
       />
+      <IntroShowcase />
 
       {/* Input zooms in first (Gemini-style) */}
       <motion.form
@@ -202,7 +204,7 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
 
       {/* Texts, chips and actions fade in right after */}
       <motion.div
-        className="order-1 space-y-4"
+        className="order-1 space-y-4 2xl:max-w-3xl"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.3, ease: "easeOut" }}
@@ -247,14 +249,16 @@ export const IntroScreen = ({ onSubmitTopic, onExplore, onPractice }: IntroScree
       </motion.div>
 
       <motion.div
-        className="order-4 w-full"
+        className="order-4 w-full 2xl:grid 2xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] 2xl:items-stretch 2xl:gap-5"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.45, ease: "easeOut" }}
       >
-        {site.home.showTodayPanel && <TodayPanel />}
-        <RewardedAdButton className="mt-3 text-left" />
-        {site.home.showStartGrid && <BuddysBanner className="mt-4" />}
+        <div className="min-w-0">
+          {site.home.showTodayPanel && <TodayPanel />}
+          <RewardedAdButton className="mt-3 text-left" />
+        </div>
+        {site.home.showStartGrid && <BuddysBanner className="mt-4 2xl:mt-0 2xl:flex 2xl:flex-col 2xl:justify-center" />}
       </motion.div>
 
       <div className="order-5 w-full">
