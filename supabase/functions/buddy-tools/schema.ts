@@ -13,5 +13,5 @@ export const outputSchemas = {
   quiz: z.object({questions:z.array(z.object({question:short, options:z.array(short).length(4), correctIndex:z.number().int().min(0).max(3), explanation:short})).min(1).max(20)}),
   map: z.object({title:short, branches:z.array(z.object({title:short,points:z.array(short).min(1).max(5),example:short})).min(2).max(6)}),
   review: z.object({title:short,days:z.array(z.object({day:z.number().int().min(1).max(7),goal:short,tasks:z.array(short).min(1).max(4),check:short})).length(7)}),
-  mission: z.object({title:short,intro:short,scenes:z.array(z.object({situation:short,choices:z.array(short).length(3),correctIndex:z.number().int().min(0).max(2),feedback:short})).min(4).max(6),badge:short}),
+  mission: z.object({title:short,intro:short,scenes:z.array(z.object({situation:short,choices:z.array(short).length(3),correctIndex:z.number().int().min(0).max(2),feedback:short})).min(4).max(15),badge:short}),
 };

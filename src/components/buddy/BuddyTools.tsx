@@ -187,6 +187,11 @@ export const BuddyTools = () => {
               ))}
             </div>
           </div>
+          {tool === 'mission' && (
+            <p className="text-xs font-medium text-muted-foreground">
+              {level === 'basic' ? tx("5 capítulos · fácil · 3 vidas") : level === 'intermediate' ? tx("8 capítulos · médio · 4 vidas") : tx("12 capítulos ou mais · avançado · 5 vidas")}
+            </p>
+          )}
           {(tool === 'quiz' || tool === 'flashcards') && (
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-muted-foreground">{t('buddy.pro.count')}</span>
