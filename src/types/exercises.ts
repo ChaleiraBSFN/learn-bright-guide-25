@@ -6,6 +6,8 @@ export interface ExerciseObjective {
   alternativas: string[];
   resposta: string;
   respostaCompleta: string;
+  /** o essencial em 1 frase */
+  respostaBreve?: string;
   explicacao: string;
   dicaExtra?: string;
 }
@@ -16,6 +18,7 @@ export interface ExerciseSubjective {
   nivel: string;
   enunciado: string;
   respostaEsperada: string;
+  respostaBreve?: string;
   explicacao: string;
   criterios: string[];
 }

@@ -10,6 +10,8 @@ export interface SessionEvaluation {
   correta: boolean;
   feedback: string;
   respostaModelo: string;
+  /** o essencial em 1 frase; acertar isso já vale nota 7 ou mais */
+  respostaBreve?: string;
   proximaPergunta: string;
   proximaDica: string;
   /** Só vem para assinantes Pro (decidido no servidor). */
@@ -215,6 +217,7 @@ export async function evaluateAnswer(
       nota,
       correta: nota >= 7, // regra do site: nota 7 ou mais conta como acerto
       feedback: String(d.feedback || ""),
+      respostaBreve: d.respostaBreve ? String(d.respostaBreve).slice(0, 400) : undefined,
       respostaModelo: String(d.respostaModelo || ""),
       proximaPergunta: String(d.proximaPergunta || ""),
       proximaDica: String(d.proximaDica || ""),
@@ -232,7 +235,7 @@ export async function evaluateAnswer(
       body: JSON.stringify({
         pergunta: p.pergunta.slice(0, 2000),
         respostaUsuario: (p.resposta || "(em branco)").slice(0, 5000),
-        respostaEsperada: `Avalie pelo conhecimento correto sobre "${p.tema}" para o nível ${p.nivel}. Se envolver cálculo, confira a conta e o resultado.`,
+        respostaEsperada: `Avalie pelo conhecimento correto sobre "${p.tema}" para o nível ${p.nivel}. Se a resposta tiver a ideia central correta, mesmo curta e com palavras simples, dê nota 7 ou mais. Se envolver cálculo, confira a conta e o resultado.`,
         idioma: CORRECT_LANGS.includes(p.idioma) ? p.idioma : "pt-BR",
       }),
     });
@@ -244,8 +247,8 @@ export async function evaluateAnswer(
 
   const fb = await viaChat(
     `IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown, no formato ` +
-      `{"nota":0-10,"correta":true|false,"feedback":"2 a 3 frases","respostaModelo":"até 3 frases"${withNext ? ',"proximaPergunta":"...","proximaDica":"..."' : ""}}. ` +
-      `Corrija com gentileza a resposta de um estudante (nível ${p.nivel}) sobre "${p.tema}". ` +
+      `{"nota":0-10,"correta":true|false,"feedback":"2 a 3 frases","respostaBreve":"o essencial em 1 frase curta","respostaModelo":"resposta completa em até 4 frases"${withNext ? ',"proximaPergunta":"...","proximaDica":"..."' : ""}}. ` +
+      `Corrija com gentileza a resposta de um estudante (nível ${p.nivel}) sobre "${p.tema}". Se a resposta tiver a ideia central da resposta breve, mesmo simples, a nota é no mínimo 7. ` +
       `Pergunta: "${p.pergunta}". Resposta do estudante: "${p.resposta || "(em branco)"}". ` +
       (withNext ? `Depois crie a próxima pergunta (nº ${p.numero + 1}), um pouco mais difícil.` + avoidList(p.anteriores) : ""),
     p.idioma,

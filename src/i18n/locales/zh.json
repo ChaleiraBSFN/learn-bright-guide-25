@@ -1921,6 +1921,9 @@
     "Boa noite": "晚上好",
     "Estudando de madrugada": "深夜还在学习",
     "Voltar ao conteúdo": "返回内容",
-    "Voltar ao conteúdo de {tema}": "返回{tema}"
+    "Voltar ao conteúdo de {tema}": "返回{tema}",
+    "Resposta breve": "简短答案",
+    "Resposta completa": "完整答案",
+    "Acertou o essencial? Já conta como acerto.": "答对要点就算正确。"
   }
 }

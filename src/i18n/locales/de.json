@@ -1921,6 +1921,9 @@
     "Boa noite": "Guten Abend",
     "Estudando de madrugada": "Nachts am Lernen",
     "Voltar ao conteúdo": "Zurück zum Inhalt",
-    "Voltar ao conteúdo de {tema}": "Zurück zu {tema}"
+    "Voltar ao conteúdo de {tema}": "Zurück zu {tema}",
+    "Resposta breve": "Kurze Antwort",
+    "Resposta completa": "Vollständige Antwort",
+    "Acertou o essencial? Já conta como acerto.": "Das Wesentliche getroffen? Zählt schon als richtig."
   }
 }

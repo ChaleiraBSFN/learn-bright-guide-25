@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAchievements } from "@/hooks/useAchievements";
 import { ImagesSection } from "./sections/ImagesSection";
+import { AnswerTopics } from "./exercises/AnswerTopics";
 
 interface ExerciseResultProps {
   content: ExerciseContent;
@@ -300,7 +301,7 @@ function ObjectiveExercise({
             <CheckCircle className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-secondary text-sm">{t('exercises.correctAnswer')}:</p>
-              <p className="text-foreground text-sm">{ex.respostaCompleta}</p>
+              <AnswerTopics breve={ex.respostaBreve} text={ex.respostaCompleta} className="mt-1" />
             </div>
           </div>
           <div className="flex items-start gap-2">
@@ -432,7 +433,7 @@ function SubjectiveExercise({
               <BookOpen className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-primary text-sm">{t('exercises.correctAnswer')}:</p>
-                <p className="text-muted-foreground text-sm">{correction.correcao}</p>
+                <AnswerTopics text={correction.correcao} className="mt-1" />
               </div>
             </div>
           )}
@@ -470,7 +471,7 @@ function SubjectiveExercise({
             <BookOpen className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-primary text-sm">{t('exercises.expectedAnswer')}:</p>
-              <p className="text-muted-foreground text-sm">{ex.respostaEsperada}</p>
+              <AnswerTopics breve={ex.respostaBreve} text={ex.respostaEsperada} className="mt-1" />
             </div>
           </div>
           <div className="flex items-start gap-2">

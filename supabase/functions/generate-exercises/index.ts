@@ -223,17 +223,20 @@ Difficulty MUST strictly match this calibration.${primeBoost ? ' Because Prime i
 ${imageInstructions}
 ~60% multiple choice (tipo "objetiva"), ~40% open-ended (tipo "dissertativa"). Seed: ${seed}. User difficulty modifier: ${effectiveDificuldade}.
 
-JSON format:
-{"titulo":"string","descricao":"1 sentence","exercicios":[
-  {"tipo":"objetiva","numero":1,"nivel":"string","enunciado":"question","alternativas":["a) opt","b) opt","c) opt","d) opt"],"resposta":"a","respostaCompleta":"FULL step-by-step solution with calculations","explicacao":"why it works","dicaExtra":"tip"},
-  {"tipo":"dissertativa","numero":2,"nivel":"string","enunciado":"question","respostaEsperada":"complete model answer with reasoning + calculations","explicacao":"why it works","criterios":["c1","c2"]}
-],"resumoTema":"2 sentences"}
+ANSWER STYLE (CRITICAL — the reader is a student, not a professor):
+- "respostaBreve": the essential answer in ONE short sentence (max 25 words), the way a good student would write it on a test. For calculations: the final result with unit.
+- "respostaCompleta" / "respostaEsperada": 3 to 7 short TOPICS, one per line, each line starting with "- ". Plain words, no jargon (explain any technical term in parentheses). For calculations, one step per topic ("- Fórmula: ...", "- Substituindo: ...", "- Resultado: ..."). Max ~120 words in total.
+- NEVER think out loud, never restart, never write "vamos reinterpretar", "assumindo que", "no entanto, se..." or alternative scenarios. Solve it once, cleanly.
+- Every question MUST be self-consistent and solvable with the data given; if a scenario would be ambiguous or impossible, simplify the question before writing it.
+- "explicacao": 1 to 2 sentences on WHY, in simple words.
 
 JSON format:
 {"titulo":"string","descricao":"1 sentence","exercicios":[
-  {"tipo":"objetiva","numero":1,"nivel":"string","enunciado":"question","alternativas":["a) opt","b) opt","c) opt","d) opt"],"resposta":"a","respostaCompleta":"FULL step-by-step solution with calculations","explicacao":"why it works","dicaExtra":"tip"},
-  {"tipo":"dissertativa","numero":2,"nivel":"string","enunciado":"question","respostaEsperada":"complete model answer with reasoning + calculations","explicacao":"why it works","criterios":["c1","c2"]}
+  {"tipo":"objetiva","numero":1,"nivel":"string","enunciado":"question","alternativas":["a) opt","b) opt","c) opt","d) opt"],"resposta":"a","respostaBreve":"essential answer in 1 sentence","respostaCompleta":"- step 1\n- step 2\n- step 3","explicacao":"why it works","dicaExtra":"tip"},
+  {"tipo":"dissertativa","numero":2,"nivel":"string","enunciado":"question","respostaBreve":"essential answer in 1 sentence","respostaEsperada":"- topic 1\n- topic 2\n- topic 3","explicacao":"why it works","criterios":["c1","c2"]}
 ],"resumoTema":"2 sentences"}
+
+
 
 OUTPUT FORMATTING (MANDATORY — clean readable text, no garbage symbols):
 - Keep JSON keys in Portuguese.

@@ -1921,6 +1921,9 @@
     "Boa noite": "こんばんは",
     "Estudando de madrugada": "深夜まで勉強中",
     "Voltar ao conteúdo": "内容に戻る",
-    "Voltar ao conteúdo de {tema}": "{tema}に戻る"
+    "Voltar ao conteúdo de {tema}": "{tema}に戻る",
+    "Resposta breve": "短い答え",
+    "Resposta completa": "詳しい答え",
+    "Acertou o essencial? Já conta como acerto.": "要点が合っていれば正解です。"
   }
 }

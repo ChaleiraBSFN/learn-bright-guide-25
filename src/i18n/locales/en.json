@@ -1915,6 +1915,9 @@
     "Boa noite": "Good evening",
     "Estudando de madrugada": "Studying late at night",
     "Voltar ao conteúdo": "Back to the content",
-    "Voltar ao conteúdo de {tema}": "Back to {tema}"
+    "Voltar ao conteúdo de {tema}": "Back to {tema}",
+    "Resposta breve": "Short answer",
+    "Resposta completa": "Full answer",
+    "Acertou o essencial? Já conta como acerto.": "Got the essentials? That already counts as correct."
   }
 }

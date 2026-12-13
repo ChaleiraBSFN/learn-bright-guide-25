@@ -117,7 +117,7 @@ serve(async (req) => {
       prompt = `Você é o Learn Buddy, tutor que faz uma sessão de perguntas para um estudante de nível "${nivel}" sobre o tema "${contexto}".
 ${regrasPergunta}
 Responda em ${lang}, SOMENTE com JSON no formato:
-{"pergunta": "texto da pergunta", "dica": "dica curta de até 15 palavras que ajuda sem entregar a resposta"}`;
+{"pergunta": "texto da pergunta", "dica": "dica de até 20 palavras, específica desta pergunta e desta matéria: aponte por onde começar (a fórmula ou lei a usar, a palavra-chave, a comparação ou um exemplo do dia a dia que leva à resposta). Proibido dica genérica como 'pense no conceito', 'leia com atenção' ou repetir a pergunta. Não entregue a resposta."}`;
     } else {
       if (!pergunta) return json({ error: "Pergunta ausente." }, 400);
       prompt = `Você é o Learn Buddy, tutor caloroso e justo. Corrija a resposta de um estudante de nível "${nivel}" sobre "${contexto}".${exatas ? " Se a pergunta for de cálculo, confira a conta: resultado certo com raciocínio coerente vale nota alta; erro só de conta no fim, nota parcial. Na resposta ideal, mostre a conta resumida." : ""}
@@ -125,7 +125,12 @@ Responda em ${lang}, SOMENTE com JSON no formato:
 Pergunta: ${pergunta}
 Resposta do estudante: ${resposta?.trim() || "(em branco)"}
 
-Avalie o conteúdo, não a ortografia. Seja encorajador, específico e breve.${semProxima ? "" : `
+Avalie o conteúdo, não a ortografia. Seja encorajador, específico e breve.
+Regras de nota (valem para qualquer matéria):
+- Primeiro escreva a RESPOSTA BREVE: o essencial que responde a pergunta, em 1 frase curta (máx. 25 palavras), do jeito que um bom aluno diria numa prova.
+- Se a resposta do estudante tem a ideia central da resposta breve (mesmo com palavras simples, incompleta nos detalhes ou sem fórmula), ela está CERTA: nota mínima 7. Detalhes extras da resposta completa só levam de 7 para 10.
+- Nota abaixo de 7 só quando a ideia central está errada, ausente ou confusa.
+- No feedback, se estiver certa, diga que acertou o essencial e o que acrescentaria para ficar completa.${semProxima ? "" : `
 Depois crie a PRÓXIMA pergunta da sessão.
 ${regrasPergunta.replace(`nº ${numero}`, `nº ${numero + 1}`)}`}
 
@@ -134,11 +139,12 @@ Responda em ${lang}, SOMENTE com JSON no formato:
  "nota": número de 0 a 10,
  "correta": true se nota >= 7,
  "feedback": "2 a 3 frases: o que acertou, o que faltou ou errou",
- "respostaModelo": "resposta ideal em até 3 frases"${gate.pro ? `,
+ "respostaBreve": "o essencial em 1 frase curta (máx. 25 palavras)",
+ "respostaModelo": "resposta completa em 3 a 5 tópicos curtos, um por linha, cada um começando com '- '; linguagem simples de estudante, sem jargão (todo termo técnico vem explicado entre parênteses); inclua um exemplo do dia a dia ou a fórmula/conta resumida quando ajudar"${gate.pro ? `,
  "melhorar": "2 passos práticos e específicos para a resposta chegar a nota 10",
  "conceitos": ["até 3 conceitos-chave que a resposta ideal usa"]` : ""}${semProxima ? "" : `,
  "proximaPergunta": "texto da próxima pergunta",
- "proximaDica": "dica curta para a próxima pergunta"`}
+ "proximaDica": "dica de até 20 palavras, específica desta pergunta e desta matéria: aponte por onde começar (a fórmula ou lei a usar, a palavra-chave, a comparação ou um exemplo do dia a dia que leva à resposta). Proibido dica genérica como 'pense no conceito', 'leia com atenção' ou repetir a pergunta. Não entregue a resposta."`}
 }`;
     }
 
@@ -146,7 +152,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
       models: ["gemini-2.5-flash-lite", "gemini-2.5-flash"],
       keys,
       prompt,
-      maxTokens: action === "question" ? 300 : (semProxima ? 450 : 800) + (gate.pro ? 250 : 0),
+      maxTokens: action === "question" ? 320 : (semProxima ? 550 : 900) + (gate.pro ? 250 : 0),
       temperature: action === "question" ? 0.9 : 0.4,
       jsonMode: true,
       timeoutMs: 14_000,
@@ -173,6 +179,7 @@ Responda em ${lang}, SOMENTE com JSON no formato:
       nota,
       correta: nota >= 7, // nota 7 ou mais conta como acerto
       feedback: String(data.feedback || ""),
+      respostaBreve: String(data.respostaBreve || "").slice(0, 400),
       respostaModelo: String(data.respostaModelo || ""),
       proximaPergunta: String(data.proximaPergunta || ""),
       proximaDica: String(data.proximaDica || ""),

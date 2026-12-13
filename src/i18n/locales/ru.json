@@ -1925,6 +1925,9 @@
     "Boa noite": "Добрый вечер",
     "Estudando de madrugada": "Учишься поздно ночью",
     "Voltar ao conteúdo": "Назад к материалу",
-    "Voltar ao conteúdo de {tema}": "Назад к теме «{tema}»"
+    "Voltar ao conteúdo de {tema}": "Назад к теме «{tema}»",
+    "Resposta breve": "Краткий ответ",
+    "Resposta completa": "Полный ответ",
+    "Acertou o essencial? Já conta como acerto.": "Уловил главное? Это уже засчитывается."
   }
 }
