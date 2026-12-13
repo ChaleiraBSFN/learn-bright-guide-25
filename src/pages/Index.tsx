@@ -40,6 +40,7 @@ const StudyPlanForm = lazy(() => import("@/components/StudyPlanForm").then((m) =
 const FeatureCarousel = lazy(() => import("@/components/FeatureCarousel").then((m) => ({ default: m.FeatureCarousel })));
 const PromoBanners = lazy(() => import("@/components/PromoBanners").then((m) => ({ default: m.PromoBanners })));
 const EngineNoticeBanner = lazy(() => import("@/components/EngineNoticeBanner").then((m) => ({ default: m.EngineNoticeBanner })));
+const BuddyGiftBanner = lazy(() => import("@/components/buddys/BuddyGiftBanner").then((m) => ({ default: m.BuddyGiftBanner })));
 const UpdateNoticeBanner = lazy(() => import("@/components/UpdateNoticeBanner").then((m) => ({ default: m.UpdateNoticeBanner })));
 const AdSenseSlot = lazy(() => import("@/components/AdSenseSlot").then((m) => ({ default: m.AdSenseSlot })));
 const ProHomePanel = lazy(() => import("@/components/buddy/ProHomePanel").then((m) => ({ default: m.ProHomePanel })));
@@ -817,6 +818,9 @@ const Index = () => {
 
               {/* Engine Notice Banner */}
               <Suspense fallback={null}><EngineNoticeBanner /></Suspense>
+
+              {/* Presente de Buddy para todos (o servidor decide o dia) */}
+              <Suspense fallback={null}><BuddyGiftBanner /></Suspense>
 
               {introOpen ? (
                 <>

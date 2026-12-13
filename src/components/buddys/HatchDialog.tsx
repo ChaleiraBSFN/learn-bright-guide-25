@@ -9,8 +9,8 @@ import { tx } from "@/i18n/tx";
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => i);
 
-/** Nascimento (ou evolução) de um Buddy: ovo balança, racha e o Buddy aparece. */
-export function HatchDialog({ result, onClose }: { result: StudyResult | null; onClose: () => void }) {
+/** Nascimento (ou evolução) de um Buddy: ovo balança, racha e o Buddy aparece. Com `gift`, é o presente da equipe. */
+export function HatchDialog({ result, onClose, gift }: { result: StudyResult | null; onClose: () => void; gift?: { message: string | null } }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   const open = !!(result && (result.hatched || result.evolved));
@@ -65,6 +65,10 @@ export function HatchDialog({ result, onClose }: { result: StudyResult | null; o
             </span>
             {shiny && <span className="ml-1.5 inline-block rounded-full bg-[#FDE047]/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-[#FDE047]">✨ {tx("Brilhante")}</span>}
             {result.tier && <p className="text-xs font-semibold text-muted-foreground">{tx(result.tier.label)} · {result.tier.min >= 120 ? tx("2 h ou mais") : `${result.tier.min} min`}</p>}
+            {gift && (
+              <p className="text-sm font-black text-primary">🎁 {tx("Presente da equipe Learn Buddy")}</p>
+            )}
+            {gift?.message && <p className="text-sm italic text-muted-foreground">“{gift.message}”</p>}
             <DialogTitle className="font-display text-2xl font-black">{title}</DialogTitle>
             <p className="font-display text-3xl font-black" style={{ color: FAMILIES[sp.family].color }}>{sp.name}</p>
             <DialogDescription className="text-sm">{tx(sp.desc)}</DialogDescription>
@@ -89,7 +93,7 @@ export function HatchDialog({ result, onClose }: { result: StudyResult | null; o
         ) : (
           <div className="space-y-1">
             <DialogTitle className="font-display text-2xl font-black">{tx("O ovo está chocando…")}</DialogTitle>
-            <DialogDescription>{tx("Seus minutos de estudo deram resultado!")}</DialogDescription>
+            <DialogDescription>{gift ? tx("Um presente chegou para você!") : tx("Seus minutos de estudo deram resultado!")}</DialogDescription>
           </div>
         )}
       </DialogContent>
