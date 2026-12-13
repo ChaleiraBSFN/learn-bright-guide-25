@@ -1,3 +1,4 @@
+import { SmartText } from "@/components/exercises/AnswerTopics";
 import { useTranslation } from "react-i18next";
 import { Camera, CheckCircle2, BookOpen, Lightbulb } from "lucide-react";
 import {
@@ -99,7 +100,7 @@ export function ImageAnalysisSection({ data }: ImageAnalysisSectionProps) {
                           <Lightbulb className="inline h-3.5 w-3.5 mr-1" />
                           {t('result.explanation', 'Explicação')}:
                         </p>
-                        <p className="text-sm text-foreground">{ex.explicacao}</p>
+                        <SmartText text={ex.explicacao} className="text-sm text-foreground" />
                       </div>
                     </div>
                   </div>

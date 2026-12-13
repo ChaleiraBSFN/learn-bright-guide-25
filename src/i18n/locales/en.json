@@ -2011,6 +2011,10 @@
     "Insígnia:": "Badge:",
     "{hits} de {total} capítulos certos": "{hits} of {total} chapters right",
     "vida restante": "life left",
-    "vidas restantes": "lives left"
+    "vidas restantes": "lives left",
+    "Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.": "This is taking longer than usual: the AI is busy. It may take up to 1 minute, or cancel and try again.",
+    "Cancelar": "Cancel",
+    "Cancelado": "Cancelled",
+    "Geração cancelada.": "Generation cancelled."
   }
 }

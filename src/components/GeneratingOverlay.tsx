@@ -1,10 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { BookOpen, Dumbbell, CheckCircle2 } from "lucide-react";
+import { BookOpen, Dumbbell, CheckCircle2, X } from "lucide-react";
+import { tx } from "@/i18n/tx";
 import { useEffect, useState } from "react";
 
 interface GeneratingOverlayProps {
   type: "study" | "exercise";
   isFinishing?: boolean;
+  /** Cancela a geração em andamento (o aluno nunca fica preso na espera). */
+  onCancel?: () => void;
 }
 
 /** Etapas mostradas enquanto o conteúdo é gerado. */
@@ -19,12 +22,19 @@ const STEPS = [
  * Overlay de geração com barra Liquid Glass preenchendo até 100%.
  * Usa apenas CSS + um timer leve, para não pesar em celulares simples.
  */
-export function GeneratingOverlay({ type, isFinishing }: GeneratingOverlayProps) {
+export function GeneratingOverlay({ type, isFinishing, onCancel }: GeneratingOverlayProps) {
   const { t } = useTranslation();
   const isStudy = type === "study";
   const Icon = isStudy ? BookOpen : Dumbbell;
 
   const [progress, setProgress] = useState(4);
+  const [elapsed, setElapsed] = useState(0);
+
+  // Conta o tempo de espera: mostra "Cancelar" e avisa quando demora mais que o normal.
+  useEffect(() => {
+    const id = window.setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Avisa os botões flutuantes para recolherem durante a geração
   useEffect(() => {
@@ -113,12 +123,20 @@ export function GeneratingOverlay({ type, isFinishing }: GeneratingOverlayProps)
           </div>
 
           {!isFinishing && (
-            <p className="max-w-xs text-center text-[11px] leading-snug text-muted-foreground">
-              {t(
-                "generating.complexityHint",
-                "Pode demorar alguns segundos devido à geração de conteúdos complexos, imagens, diagramas e detalhes personalizados."
-              )}
+            <p className="max-w-xs text-center text-[11px] leading-snug text-muted-foreground" aria-live="polite">
+              {elapsed >= 25
+                ? tx("Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.")
+                : t(
+                    "generating.complexityHint",
+                    "Pode demorar alguns segundos devido à geração de conteúdos complexos, imagens, diagramas e detalhes personalizados."
+                  )}
             </p>
+          )}
+          {!isFinishing && onCancel && elapsed >= 6 && (
+            <button type="button" onClick={onCancel}
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/15 transition hover:text-foreground active:scale-95">
+              <X className="h-3.5 w-3.5" />{tx("Cancelar")}
+            </button>
           )}
         </div>
       </div>

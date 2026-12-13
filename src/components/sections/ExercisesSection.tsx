@@ -1,3 +1,5 @@
+import { prettyMath } from "@/lib/prettyMath";
+import { SmartText } from "@/components/exercises/AnswerTopics";
 import { useTranslation } from "react-i18next";
 import { PenTool, CheckCircle } from "lucide-react";
 import { useState } from "react";
@@ -95,15 +97,15 @@ export function ExercisesSection({ data }: ExercisesSectionProps) {
                   {getLevelTranslation(exercicio.nivel)}
                 </span>
               </div>
-              <p className="font-medium text-foreground text-sm md:text-base">{exercicio.pergunta}</p>
+              <p className="font-medium text-foreground text-sm md:text-base">{prettyMath(exercicio.pergunta)}</p>
               
               {revealed[index] ? (
                 <div className="space-y-2 pt-2 border-t border-border">
                   <div className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold text-secondary">{exercicio.resposta}</p>
-                      <p className="text-sm text-muted-foreground mt-1">{exercicio.explicacao}</p>
+                      <p className="font-semibold text-secondary">{prettyMath(exercicio.resposta)}</p>
+                      <SmartText text={exercicio.explicacao} className="text-sm text-muted-foreground mt-1" />
                     </div>
                   </div>
                 </div>

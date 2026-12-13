@@ -1,3 +1,4 @@
+import { prettyMath } from "@/lib/prettyMath";
 import { figureToText, type QuestionFigure as QuestionFigureData } from "@/lib/questionFigure";
 import { QuestionFigure } from "@/components/session/QuestionFigure";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -508,7 +509,7 @@ const StudySession = () => {
                       </button>
                     )}
                   </div>
-                  <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl">{current.pergunta}</h2>
+                  <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl">{prettyMath(current.pergunta)}</h2>
                 {current.figura && <QuestionFigure figura={current.figura} />}
                   {showHint && current.dica && !current.resposta && (
                     <p className="rounded-xl bg-accent/10 px-3 py-2 text-sm text-foreground">💡 {current.dica}</p>
@@ -724,8 +725,8 @@ const Stat = ({ icon, value, label }: { icon: React.ReactNode; value: React.Reac
 
 /** Mostra a resposta em tópicos (linhas com "- " ou frases), em vez de um bloco corrido. */
 const AnswerTopics = ({ text }: { text: string }) => {
-  const byLine = text.split(/\n+/).map((l) => l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").trim()).filter(Boolean);
-  const items = byLine.length > 1 ? byLine : text.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])/).map((s) => s.trim()).filter(Boolean);
+  const byLine = prettyMath(text).split(/\n+/).map((l) => l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+  const items = byLine.length > 1 ? byLine : prettyMath(text).split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])/).map((s) => s.trim()).filter(Boolean);
   return (
     <ul className="space-y-2 border-t border-secondary/20 px-4 pb-4 pt-3 text-[15px] leading-relaxed text-foreground/90">
       {items.map((it, i) => (
@@ -745,13 +746,13 @@ const Feedback = ({ qa }: { qa: QA }) => {
           <p className="font-display font-bold">
             {ev.correta ? "Boa!" : "Quase lá"} <span className="tabular-nums text-muted-foreground">· nota {ev.nota}/10</span>
           </p>
-          <p className="text-sm leading-relaxed">{ev.feedback}</p>
+          <p className="text-sm leading-relaxed">{prettyMath(ev.feedback)}</p>
         </div>
       </div>
       {ev.respostaBreve && (
         <div className="rounded-2xl border border-secondary/40 bg-secondary/10 px-4 py-3 text-sm">
           <p className="mb-1 inline-flex items-center gap-1.5 font-bold text-secondary"><Lightbulb className="h-4 w-4" />{tx("Resposta breve")}</p>
-          <p className="text-[15px] font-semibold leading-relaxed text-foreground">{ev.respostaBreve}</p>
+          <p className="text-[15px] font-semibold leading-relaxed text-foreground">{prettyMath(ev.respostaBreve)}</p>
           <p className="mt-1 text-xs text-muted-foreground">{tx("Acertou o essencial? Já conta como acerto.")}</p>
         </div>
       )}
@@ -805,7 +806,7 @@ const PastQuestion = ({ qa, index }: { qa: QA; index: number }) => {
       >
         {qa.avaliacao?.correta ? <CheckCircle2 className="h-4 w-4 shrink-0 text-secondary" /> : qa.avaliacao ? <XCircle className="h-4 w-4 shrink-0 text-accent" /> : <span className="h-4 w-4 shrink-0" />}
         <span className="shrink-0 font-semibold text-muted-foreground">#{index}</span>
-        <span className={open ? "font-semibold" : "truncate"}>{qa.pergunta}</span>
+        <span className={open ? "font-semibold" : "truncate"}>{prettyMath(qa.pergunta)}</span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {qa.avaliacao ? <span className="tabular-nums text-muted-foreground">{qa.avaliacao.nota}/10</span> : qa.resposta ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" /> : null}
           <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />

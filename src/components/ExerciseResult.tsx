@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAchievements } from "@/hooks/useAchievements";
 import { ImagesSection } from "./sections/ImagesSection";
-import { AnswerTopics } from "./exercises/AnswerTopics";
+import { AnswerTopics, SmartText } from "./exercises/AnswerTopics";
+import { prettyMath } from "@/lib/prettyMath";
 
 interface ExerciseResultProps {
   content: ExerciseContent;
@@ -260,7 +261,7 @@ function ObjectiveExercise({
       </div>
 
       <p className="font-medium text-foreground text-sm md:text-base leading-relaxed">
-        {ex.enunciado}
+        {prettyMath(ex.enunciado)}
       </p>
 
       <div className="space-y-2">
@@ -285,7 +286,7 @@ function ObjectiveExercise({
               disabled={isRevealed}
               className={`w-full text-left p-3 rounded-xl transition-all text-sm md:text-base ${altClass}`}
             >
-              {alt}
+              {prettyMath(alt)}
             </button>
           );
         })}
@@ -308,7 +309,7 @@ function ObjectiveExercise({
             <BookOpen className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-primary text-sm">{t('exercises.explanation')}:</p>
-              <p className="text-muted-foreground text-sm">{ex.explicacao}</p>
+              <SmartText text={ex.explicacao} className="text-muted-foreground text-sm" />
             </div>
           </div>
           {ex.dicaExtra && (
@@ -371,7 +372,7 @@ function SubjectiveExercise({
       </div>
 
       <p className="font-medium text-foreground text-sm md:text-base leading-relaxed">
-        {ex.enunciado}
+        {prettyMath(ex.enunciado)}
       </p>
 
       {!isRevealed ? (
@@ -478,7 +479,7 @@ function SubjectiveExercise({
             <Lightbulb className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-accent text-sm">{t('exercises.explanation')}:</p>
-              <p className="text-muted-foreground text-sm">{ex.explicacao}</p>
+              <SmartText text={ex.explicacao} className="text-muted-foreground text-sm" />
             </div>
           </div>
         </div>

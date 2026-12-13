@@ -2017,6 +2017,10 @@
     "Insígnia:": "Distintivo:",
     "{hits} de {total} capítulos certos": "{hits} capitoli giusti su {total}",
     "vida restante": "vita rimasta",
-    "vidas restantes": "vite rimaste"
+    "vidas restantes": "vite rimaste",
+    "Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.": "Ci sta mettendo più del solito: l'IA è occupata. Può richiedere fino a 1 minuto, oppure annulla e riprova.",
+    "Cancelar": "Annulla",
+    "Cancelado": "Annullato",
+    "Geração cancelada.": "Generazione annullata."
   }
 }

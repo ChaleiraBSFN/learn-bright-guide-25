@@ -1,4 +1,5 @@
 import React from "react";
+import { prettyMath } from "@/lib/prettyMath";
 
 /**
  * Lightweight markdown-ish renderer specialized for AI explanations.
@@ -31,7 +32,7 @@ interface Props {
 
 function sanitizeAiText(input: string): string {
   if (!input) return "";
-  let s = input;
+  let s = prettyMath(input);
   // Remove LaTeX delimiters left over from the AI
   s = s.replace(/\\\(|\\\)|\\\[|\\\]/g, "");
   s = s.replace(/\${1,2}/g, "");

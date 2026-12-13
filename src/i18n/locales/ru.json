@@ -2021,6 +2021,10 @@
     "Insígnia:": "Значок:",
     "{hits} de {total} capítulos certos": "Верно: {hits} из {total} глав",
     "vida restante": "жизнь осталась",
-    "vidas restantes": "жизней осталось"
+    "vidas restantes": "жизней осталось",
+    "Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.": "Это дольше обычного: ИИ занят. Может занять до 1 минуты — или отмени и попробуй снова.",
+    "Cancelar": "Отмена",
+    "Cancelado": "Отменено",
+    "Geração cancelada.": "Генерация отменена."
   }
 }

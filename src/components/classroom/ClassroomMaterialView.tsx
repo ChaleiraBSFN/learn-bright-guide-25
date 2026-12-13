@@ -1,3 +1,4 @@
+import { SmartText } from "@/components/exercises/AnswerTopics";
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StudyResult } from '@/components/StudyResult';
@@ -140,7 +141,7 @@ export function ClassroomMaterialView({ material, answerable, submitting, submit
                 <strong className="text-foreground">{t('classroom.correctAnswer', 'Resposta')}: </strong>
                 {ex.tipo === 'objetiva' ? ex.respostaCompleta || ex.resposta : ex.respostaEsperada}
               </p>
-              {ex.explicacao && <p>{ex.explicacao}</p>}
+              <SmartText text={ex.explicacao} />
             </div>
           )}
         </div>

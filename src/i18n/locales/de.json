@@ -2017,6 +2017,10 @@
     "Insígnia:": "Abzeichen:",
     "{hits} de {total} capítulos certos": "{hits} von {total} Kapiteln richtig",
     "vida restante": "Leben übrig",
-    "vidas restantes": "Leben übrig"
+    "vidas restantes": "Leben übrig",
+    "Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.": "Das dauert länger als üblich: Die KI ist ausgelastet. Es kann bis zu 1 Minute dauern, oder brich ab und versuche es erneut.",
+    "Cancelar": "Abbrechen",
+    "Cancelado": "Abgebrochen",
+    "Geração cancelada.": "Erstellung abgebrochen."
   }
 }

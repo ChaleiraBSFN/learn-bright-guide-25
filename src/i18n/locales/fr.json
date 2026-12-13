@@ -2017,6 +2017,10 @@
     "Insígnia:": "Badge :",
     "{hits} de {total} capítulos certos": "{hits} chapitres réussis sur {total}",
     "vida restante": "vie restante",
-    "vidas restantes": "vies restantes"
+    "vidas restantes": "vies restantes",
+    "Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.": "C'est plus long que d'habitude : l'IA est occupée. Cela peut prendre jusqu'à 1 minute, ou annule et réessaie.",
+    "Cancelar": "Annuler",
+    "Cancelado": "Annulé",
+    "Geração cancelada.": "Génération annulée."
   }
 }

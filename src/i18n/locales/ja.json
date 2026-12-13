@@ -2017,6 +2017,10 @@
     "Insígnia:": "バッジ:",
     "{hits} de {total} capítulos certos": "{total}章中{hits}章正解",
     "vida restante": "ライフ残り",
-    "vidas restantes": "ライフ残り"
+    "vidas restantes": "ライフ残り",
+    "Está demorando mais que o normal: a IA está ocupada. Pode levar até 1 minuto, ou cancele e tente de novo.": "いつもより時間がかかっています:AIが混み合っています。最大1分かかることがあります。キャンセルしてやり直すこともできます。",
+    "Cancelar": "キャンセル",
+    "Cancelado": "キャンセルしました",
+    "Geração cancelada.": "生成をキャンセルしました。"
   }
 }

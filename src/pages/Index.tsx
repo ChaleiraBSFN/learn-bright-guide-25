@@ -201,6 +201,11 @@ const Index = () => {
   const { hasCredits, consumeCredit } = useCredits();
   const [isTranslating, setIsTranslating] = useState(false);
   const contentLanguageRef = useRef(i18n.language);
+  // Geração em andamento: permite cancelar pela tela de espera.
+  const genAbortRef = useRef<{ controller: AbortController; byUser: boolean } | null>(null);
+  const cancelGeneration = useCallback(() => {
+    if (genAbortRef.current) { genAbortRef.current.byUser = true; genAbortRef.current.controller.abort(); }
+  }, []);
 
   // Sync settings when Admin alters them across tabs
   useEffect(() => {
@@ -353,6 +358,7 @@ const Index = () => {
       }
 
       const controller = new AbortController();
+      genAbortRef.current = { controller, byUser: false };
       const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 min timeout
 
       const response = await fetch(
@@ -432,9 +438,9 @@ const Index = () => {
     } catch (error) {
       console.error("Error generating study content:", error);
       const message = error instanceof Error
-        ? (error.name === 'AbortError' ? 'A conexão demorou muito. Verifique sua internet e tente novamente.' : error.message)
+        ? (error.name === 'AbortError' ? (genAbortRef.current?.byUser ? tx('Geração cancelada.') : 'A conexão demorou muito. Verifique sua internet e tente novamente.') : error.message)
         : "Não foi possível gerar o material.";
-      toast({ title: "Erro", description: message, variant: "destructive" });
+      toast(genAbortRef.current?.byUser ? { title: tx("Cancelado"), description: message } : { title: "Erro", description: message, variant: "destructive" });
       setStudyContent(null);
     } finally {
       setIsLoading(false);
@@ -502,6 +508,7 @@ const Index = () => {
       }
 
       const controller = new AbortController();
+      genAbortRef.current = { controller, byUser: false };
       const timeoutId = setTimeout(() => controller.abort(), 120000);
 
       const response = await fetch(
@@ -565,9 +572,9 @@ const Index = () => {
     } catch (error) {
       console.error("Error generating exercises:", error);
       const message = error instanceof Error
-        ? (error.name === 'AbortError' ? 'A conexão demorou muito. Verifique sua internet e tente novamente.' : error.message)
+        ? (error.name === 'AbortError' ? (genAbortRef.current?.byUser ? tx('Geração cancelada.') : 'A conexão demorou muito. Verifique sua internet e tente novamente.') : error.message)
         : "Não foi possível gerar os exercícios.";
-      toast({ title: "Erro", description: message, variant: "destructive" });
+      toast(genAbortRef.current?.byUser ? { title: tx("Cancelado"), description: message } : { title: "Erro", description: message, variant: "destructive" });
       setExerciseContent(null);
       if (studyBackRef.current) backToStudy(); // falhou: volta para o conteúdo em vez da página inicial
     } finally {
@@ -593,6 +600,7 @@ const Index = () => {
       }
 
       const controller = new AbortController();
+      genAbortRef.current = { controller, byUser: false };
       const timeoutId = setTimeout(() => controller.abort(), 120000);
 
       const response = await fetch(
@@ -640,9 +648,9 @@ const Index = () => {
     } catch (error) {
       console.error("Error generating plan:", error);
       const message = error instanceof Error
-        ? (error.name === 'AbortError' ? 'A conexão demorou muito. Verifique sua internet e tente novamente.' : error.message)
+        ? (error.name === 'AbortError' ? (genAbortRef.current?.byUser ? tx('Geração cancelada.') : 'A conexão demorou muito. Verifique sua internet e tente novamente.') : error.message)
         : "Não foi possível gerar o roteiro.";
-      toast({ title: "Erro", description: message, variant: "destructive" });
+      toast(genAbortRef.current?.byUser ? { title: tx("Cancelado"), description: message } : { title: "Erro", description: message, variant: "destructive" });
       setPlanContent(null);
     } finally {
       setIsPlanLoading(false);
@@ -1093,21 +1101,21 @@ const Index = () => {
       <AnimatePresence>
         {isLoading && (
           <Suspense fallback={null}>
-            <GeneratingOverlay type="study" isFinishing={isFinishingStudy} />
+            <GeneratingOverlay type="study" isFinishing={isFinishingStudy} onCancel={cancelGeneration} />
           </Suspense>
         )}
       </AnimatePresence>
       <AnimatePresence>
         {isPlanLoading && (
           <Suspense fallback={null}>
-            <GeneratingOverlay type="study" isFinishing={isFinishingPlan} />
+            <GeneratingOverlay type="study" isFinishing={isFinishingPlan} onCancel={cancelGeneration} />
           </Suspense>
         )}
       </AnimatePresence>
       <AnimatePresence>
         {isExerciseLoading && (
           <Suspense fallback={null}>
-            <GeneratingOverlay type="exercise" isFinishing={isFinishingExercise} />
+            <GeneratingOverlay type="exercise" isFinishing={isFinishingExercise} onCancel={cancelGeneration} />
           </Suspense>
         )}
       </AnimatePresence>
