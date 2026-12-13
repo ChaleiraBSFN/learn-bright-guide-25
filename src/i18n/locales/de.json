@@ -2105,6 +2105,14 @@
     "Tema dos exercícios…": "Thema der Übungen…",
     "Tema do roteiro…": "Thema des Lernplans…",
     "Digite um tema para estudar…": "Gib ein Thema zum Lernen ein…",
-    "O que vamos estudar hoje?": "Was lernen wir heute?"
+    "O que vamos estudar hoje?": "Was lernen wir heute?",
+    "{evento}: resgate o {nome} de presente!": "{evento}: Hol dir {nome} als Geschenk!",
+    "{nome} já está na sua coleção. Boas festas!": "{nome} ist schon in deiner Sammlung. Schöne Feiertage!",
+    "É só resgatar, sem precisar estudar. Um por conta, só até {data}.": "Einfach abholen, ohne zu lernen. Einer pro Konto, nur bis {data}.",
+    "Crie sua conta e resgate sem precisar estudar. Só até {data}.": "Erstelle dein Konto und hol ihn dir, ohne zu lernen. Nur bis {data}.",
+    "Resgatado ✓": "Abgeholt ✓",
+    "Resgatar o {nome}": "{nome} abholen",
+    "Você já resgatou o Buddy deste evento.": "Du hast den Buddy dieses Events schon abgeholt.",
+    "O resgate deste evento não está disponível agora.": "Das Abholen für dieses Event ist gerade nicht verfügbar."
   }
 }

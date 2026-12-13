@@ -2105,6 +2105,14 @@
     "Tema dos exercícios…": "练习主题…",
     "Tema do roteiro…": "计划主题…",
     "Digite um tema para estudar…": "输入要学习的主题…",
-    "O que vamos estudar hoje?": "今天学什么？"
+    "O que vamos estudar hoje?": "今天学什么？",
+    "{evento}: resgate o {nome} de presente!": "{evento}：领取 {nome} 作为礼物！",
+    "{nome} já está na sua coleção. Boas festas!": "{nome} 已经在你的收藏里了。节日快乐！",
+    "É só resgatar, sem precisar estudar. Um por conta, só até {data}.": "直接领取，无需学习。每个账号一个，截至 {data}。",
+    "Crie sua conta e resgate sem precisar estudar. Só até {data}.": "创建账号即可领取，无需学习。截至 {data}。",
+    "Resgatado ✓": "已领取 ✓",
+    "Resgatar o {nome}": "领取 {nome}",
+    "Você já resgatou o Buddy deste evento.": "你已经领取过这个活动的 Buddy。",
+    "O resgate deste evento não está disponível agora.": "该活动目前无法领取。"
   }
 }

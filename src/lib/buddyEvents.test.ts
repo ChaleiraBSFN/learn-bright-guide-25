@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeEvents, brasiliaToday, easterDate, nextWindow, rollEventSpecies } from "./buddyEvents.ts";
+import { activeEvents, brasiliaToday, easterDate, eventCta, nextWindow, rollEventSpecies } from "./buddyEvents.ts";
 
 const keys = (day: string) => activeEvents(day).map((e) => e.key).sort();
 
@@ -76,4 +76,15 @@ test("brasiliaToday uses the Sao Paulo calendar day", () => {
   // 02:00 UTC de 14/12 ainda é 13/12 em Brasília (UTC-3)
   assert.equal(brasiliaToday(new Date("2026-12-14T02:00:00Z")), "2026-12-13");
   assert.equal(brasiliaToday(new Date("2026-12-14T04:00:00Z")), "2026-12-14");
+});
+
+test("eventCta picks the banner button", () => {
+  const base = { claimFree: true, claimed: false, loggedIn: true, copies: 0, routineOn: true };
+  assert.equal(eventCta(base), "claim");
+  assert.equal(eventCta({ ...base, copies: 3 }), "claim");
+  assert.equal(eventCta({ ...base, claimed: true }), "claimed");
+  assert.equal(eventCta({ ...base, loggedIn: false }), "signup");
+  assert.equal(eventCta({ ...base, claimFree: false }), "study");
+  assert.equal(eventCta({ ...base, claimFree: false, copies: 3 }), "collection");
+  assert.equal(eventCta({ ...base, claimFree: false, routineOn: false }), "collection");
 });

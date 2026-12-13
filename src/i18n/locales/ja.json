@@ -2105,6 +2105,14 @@
     "Tema dos exercícios…": "練習問題のテーマ…",
     "Tema do roteiro…": "学習プランのテーマ…",
     "Digite um tema para estudar…": "学習したいテーマを入力…",
-    "O que vamos estudar hoje?": "今日は何を勉強する？"
+    "O que vamos estudar hoje?": "今日は何を勉強する？",
+    "{evento}: resgate o {nome} de presente!": "{evento}：{nome}をプレゼントで受け取ろう！",
+    "{nome} já está na sua coleção. Boas festas!": "{nome}はもうコレクションにいます。楽しい休日を！",
+    "É só resgatar, sem precisar estudar. Um por conta, só até {data}.": "勉強しなくても受け取るだけ。1アカウント1体、{data}まで。",
+    "Crie sua conta e resgate sem precisar estudar. Só até {data}.": "アカウントを作って、勉強なしで受け取ろう。{data}まで。",
+    "Resgatado ✓": "受け取り済み ✓",
+    "Resgatar o {nome}": "{nome}を受け取る",
+    "Você já resgatou o Buddy deste evento.": "このイベントのBuddyはもう受け取りました。",
+    "O resgate deste evento não está disponível agora.": "このイベントの受け取りは今はできません。"
   }
 }

@@ -2099,6 +2099,14 @@
     "Tema dos exercícios…": "Tema de los ejercicios…",
     "Tema do roteiro…": "Tema del plan…",
     "Digite um tema para estudar…": "Escribe un tema para estudiar…",
-    "O que vamos estudar hoje?": "¿Qué vamos a estudiar hoy?"
+    "O que vamos estudar hoje?": "¿Qué vamos a estudiar hoy?",
+    "{evento}: resgate o {nome} de presente!": "{evento}: ¡reclama a {nome} de regalo!",
+    "{nome} já está na sua coleção. Boas festas!": "{nome} ya está en tu colección. ¡Felices fiestas!",
+    "É só resgatar, sem precisar estudar. Um por conta, só até {data}.": "Solo reclámalo, sin necesidad de estudiar. Uno por cuenta, solo hasta {data}.",
+    "Crie sua conta e resgate sem precisar estudar. Só até {data}.": "Crea tu cuenta y reclámalo sin necesidad de estudiar. Solo hasta {data}.",
+    "Resgatado ✓": "Reclamado ✓",
+    "Resgatar o {nome}": "Reclamar a {nome}",
+    "Você já resgatou o Buddy deste evento.": "Ya reclamaste el Buddy de este evento.",
+    "O resgate deste evento não está disponível agora.": "El canje de este evento no está disponible ahora."
   }
 }

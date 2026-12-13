@@ -99,3 +99,17 @@ export function brasiliaToday(now: Date = new Date()): string {
 
 /** "25/12" a partir de YYYY-MM-DD. */
 export const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+
+export type EventCta = "claim" | "claimed" | "signup" | "study" | "collection";
+
+/**
+ * Botão do anúncio do evento. No modo resgate (ajuste do admin) cada conta resgata uma vez por ano
+ * sem estudar; fora dele, o Buddy só sai nos ovos. Quem confere tudo de novo é o servidor.
+ */
+export function eventCta(o: { claimFree: boolean; claimed: boolean; loggedIn: boolean; copies: number; routineOn: boolean }): EventCta {
+  if (o.claimFree) {
+    if (!o.loggedIn) return "signup";
+    return o.claimed ? "claimed" : "claim";
+  }
+  return o.routineOn && o.copies < 3 ? "study" : "collection";
+}

@@ -2099,6 +2099,14 @@
     "Tema dos exercícios…": "Exercise topic…",
     "Tema do roteiro…": "Plan topic…",
     "Digite um tema para estudar…": "Type a topic to study…",
-    "O que vamos estudar hoje?": "What are we studying today?"
+    "O que vamos estudar hoje?": "What are we studying today?",
+    "{evento}: resgate o {nome} de presente!": "{evento}: claim {nome} as a gift!",
+    "{nome} já está na sua coleção. Boas festas!": "{nome} is already in your collection. Happy holidays!",
+    "É só resgatar, sem precisar estudar. Um por conta, só até {data}.": "Just claim it, no studying needed. One per account, only until {data}.",
+    "Crie sua conta e resgate sem precisar estudar. Só até {data}.": "Create your account and claim it, no studying needed. Only until {data}.",
+    "Resgatado ✓": "Claimed ✓",
+    "Resgatar o {nome}": "Claim {nome}",
+    "Você já resgatou o Buddy deste evento.": "You already claimed this event's Buddy.",
+    "O resgate deste evento não está disponível agora.": "This event's claim isn't available right now."
   }
 }

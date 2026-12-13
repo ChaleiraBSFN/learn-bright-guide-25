@@ -2109,6 +2109,14 @@
     "Tema dos exercícios…": "Тема упражнений…",
     "Tema do roteiro…": "Тема плана…",
     "Digite um tema para estudar…": "Введите тему для изучения…",
-    "O que vamos estudar hoje?": "Что будем изучать сегодня?"
+    "O que vamos estudar hoje?": "Что будем изучать сегодня?",
+    "{evento}: resgate o {nome} de presente!": "{evento}: забери {nome} в подарок!",
+    "{nome} já está na sua coleção. Boas festas!": "{nome} уже в твоей коллекции. С праздником!",
+    "É só resgatar, sem precisar estudar. Um por conta, só até {data}.": "Просто забери, учиться не нужно. Один на аккаунт, только до {data}.",
+    "Crie sua conta e resgate sem precisar estudar. Só até {data}.": "Создай аккаунт и забери без учёбы. Только до {data}.",
+    "Resgatado ✓": "Получено ✓",
+    "Resgatar o {nome}": "Забрать {nome}",
+    "Você já resgatou o Buddy deste evento.": "Ты уже забрал Buddy этого события.",
+    "O resgate deste evento não está disponível agora.": "Получение по этому событию сейчас недоступно."
   }
 }

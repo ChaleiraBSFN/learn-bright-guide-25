@@ -2105,6 +2105,14 @@
     "Tema dos exercícios…": "Sujet des exercices…",
     "Tema do roteiro…": "Sujet du plan…",
     "Digite um tema para estudar…": "Tape un sujet à étudier…",
-    "O que vamos estudar hoje?": "Qu'est-ce qu'on étudie aujourd'hui ?"
+    "O que vamos estudar hoje?": "Qu'est-ce qu'on étudie aujourd'hui ?",
+    "{evento}: resgate o {nome} de presente!": "{evento} : récupère {nome} en cadeau !",
+    "{nome} já está na sua coleção. Boas festas!": "{nome} est déjà dans ta collection. Bonnes fêtes !",
+    "É só resgatar, sem precisar estudar. Um por conta, só até {data}.": "Récupère-le simplement, sans étudier. Un par compte, jusqu'au {data} seulement.",
+    "Crie sua conta e resgate sem precisar estudar. Só até {data}.": "Crée ton compte et récupère-le sans étudier. Jusqu'au {data} seulement.",
+    "Resgatado ✓": "Récupéré ✓",
+    "Resgatar o {nome}": "Récupérer {nome}",
+    "Você já resgatou o Buddy deste evento.": "Tu as déjà récupéré le Buddy de cet événement.",
+    "O resgate deste evento não está disponível agora.": "La récupération de cet événement n'est pas disponible pour le moment."
   }
 }

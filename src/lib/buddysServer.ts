@@ -3,6 +3,7 @@ import {
   MAX_COPIES, TIERS, loadBuddys, saveBuddys, speciesById, tierByKey,
   type BuddyState, type Family, type OwnedBuddy, type StudyResult, type TierKey,
 } from "@/lib/buddys";
+import { eventByKey, type EventKey } from "@/lib/buddyEvents";
 
 /**
  * Coleção de Buddys no servidor (contas logadas). O servidor cronometra a sessão, sorteia o ovo e
@@ -339,4 +340,80 @@ export async function adminCancelGift(id: string): Promise<GiftAdminList> {
   const { data, error } = await rpc("buddy_gift_admin_cancel", { _id: id });
   if (error) throw new Error(error.message);
   return toAdminList(data);
+}
+// ---------- Buddys de evento: resgate e ajustes do admin ----------
+export interface EventSetting {
+  key: EventKey;
+  enabled: boolean;
+  claimFree: boolean;
+  title: string | null;
+  message: string | null;
+  claimed: boolean;
+  claimedSpecies: string | null;
+  claimedShiny: boolean;
+  claims: number;
+}
+export interface EventAdminList { today: string; active: string[]; items: EventSetting[] }
+export interface EventInput { key: EventKey; enabled: boolean; claimFree: boolean; title: string; message: string }
+
+function toEventSettings(list: unknown): EventSetting[] {
+  return (Array.isArray(list) ? list : [])
+    .filter((x: Record<string, unknown>) => typeof x?.key === "string" && !!eventByKey(x.key as EventKey))
+    .map((x: Record<string, unknown>) => ({
+      key: x.key as EventKey,
+      enabled: x.enabled !== false,
+      claimFree: !!x.claimFree,
+      title: strOrNull(x.title),
+      message: strOrNull(x.message),
+      claimed: !!x.claimed,
+      claimedSpecies: strOrNull(x.claimedSpecies),
+      claimedShiny: !!x.claimedShiny,
+      claims: n(x.claims),
+    }));
+}
+
+/** Ajustes públicos dos eventos (ligado, modo resgate, texto do anúncio) e o que a conta já resgatou. */
+export async function loadEventSettings(): Promise<EventSetting[] | null> {
+  const { data, error } = await rpc("get_buddy_events");
+  if (error) {
+    console.warn("Ajustes dos eventos indisponíveis", error.message);
+    return null;
+  }
+  return toEventSettings((data as { events?: unknown } | null)?.events);
+}
+
+/** Resgata o Buddy do evento sem estudar; o servidor confere a época, o modo e um por conta por ano. */
+export async function claimEvent(uid: string, key: EventKey): Promise<{ result: StudyResult | null; already: boolean }> {
+  const { data, error } = await rpc("buddy_event_claim", { _event: key });
+  if (error) throw new Error(error.message.includes("no_event_claim") ? "no_event_claim" : error.message);
+  const r = (data ?? {}) as RawFinish & { already?: boolean };
+  if (r.state) apply(uid, r.state);
+  return { result: r.hatched ? toResult(r) : null, already: !!r.already };
+}
+
+function toEventAdmin(data: unknown): EventAdminList {
+  const r = (data ?? {}) as { today?: unknown; active?: unknown; events?: unknown };
+  return {
+    today: isDay(r.today) ? r.today : "",
+    active: Array.isArray(r.active) ? r.active.filter((x): x is string => typeof x === "string") : [],
+    items: toEventSettings(r.events),
+  };
+}
+
+export async function adminListEvents(): Promise<EventAdminList> {
+  const { data, error } = await rpc("buddy_event_admin_list");
+  if (error) throw new Error(error.message);
+  return toEventAdmin(data);
+}
+
+export async function adminSaveEvent(input: EventInput): Promise<EventAdminList> {
+  const { data, error } = await rpc("buddy_event_admin_save", {
+    _event: input.key,
+    _enabled: input.enabled,
+    _claim_free: input.claimFree,
+    _title: input.title.trim().slice(0, 120),
+    _message: input.message.trim().slice(0, 200),
+  });
+  if (error) throw new Error(error.message);
+  return toEventAdmin(data);
 }

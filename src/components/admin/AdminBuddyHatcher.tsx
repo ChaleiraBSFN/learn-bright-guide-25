@@ -11,6 +11,7 @@ import { FAMILIES, MAX_COPIES, RARITY, SPECIES, TIERS, adminHatch, type Family, 
 import { adminHatchServer } from "@/lib/buddysServer";
 import { isServerMissing } from "@/lib/serverMissing";
 import { AdminBuddyGift } from "@/components/admin/AdminBuddyGift";
+import { AdminBuddyEvents } from "@/components/admin/AdminBuddyEvents";
 
 /**
  * Ferramenta do admin: choca qualquer ovo (ou um Buddy específico) na coleção deste aparelho.
@@ -52,6 +53,7 @@ export function AdminBuddyHatcher() {
 
   return (
     <div className="space-y-5">
+      <AdminBuddyEvents />
       <AdminBuddyGift />
 
       <h3 className="pt-2 font-display text-lg font-black">Chocar ovos de teste</h3>
