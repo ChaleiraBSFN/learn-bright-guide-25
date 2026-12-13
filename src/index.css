@@ -764,6 +764,14 @@ html[data-expanded="true"] .lb-expand-container {
     scrollbar-width: none;
   }
   .workspace-tabs::-webkit-scrollbar { display: none; }
+  /* Home no PC: sem revisão nem modo prova, o cartão do dia fica ao lado do topo
+     e o espaço de estudo ocupa a largura toda, para não sobrar vazio à direita. */
+  .side-extra:empty { display: none; }
+  @media (min-width: 1024px) {
+    .home-grid:has(.side-extra:empty) > aside { grid-row: 1 / span 1; }
+    .home-grid:has(.side-extra:empty) > .home-hero { align-self: center; }
+    .home-grid:has(.side-extra:empty) > .home-work { grid-column: 1 / -1; }
+  }
   .workspace-tab {
     @apply inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-muted-foreground transition-all sm:flex-1 sm:justify-center;
   }

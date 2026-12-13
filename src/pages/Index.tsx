@@ -830,8 +830,8 @@ const Index = () => {
 
               ) : (
               <>
-              <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] min-[1800px]:grid-cols-[minmax(0,1fr)_440px] min-[2300px]:grid-cols-[minmax(0,1fr)_500px] min-[3000px]:grid-cols-[minmax(0,1fr)_620px] min-[1800px]:gap-x-14 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
-              <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
+              <div className="home-grid flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] min-[1800px]:grid-cols-[minmax(0,1fr)_440px] min-[2300px]:grid-cols-[minmax(0,1fr)_500px] min-[3000px]:grid-cols-[minmax(0,1fr)_620px] min-[1800px]:gap-x-14 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
+              <div className="home-hero min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
               {/* Promo Banners (admin-managed) */}
               {deferredReady && <Suspense fallback={null}><PromoBanners /></Suspense>}
 
@@ -854,6 +854,8 @@ const Index = () => {
               )}
 
 
+              {/* Revisão e modo prova: quando os dois estão vazios, o espaço de estudo ocupa a largura toda (ver .home-grid) */}
+              <div className="side-extra space-y-8 lg:space-y-6">
               {/* Revisão espaçada */}
               <Suspense fallback={null}>
                 <DailyReviewCard
@@ -873,10 +875,11 @@ const Index = () => {
                   }}
                 />
               </Suspense>
+              </div>
 
               </aside>
 
-              <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+              <div className="home-work min-w-0 lg:col-start-1 lg:row-start-2">
               {/* Tabs */}
               <Tabs id="study-workspace" value={activeTab} onValueChange={(v) => (v === "pro" ? navigate("/pro") : setActiveTab(v))} className="w-full scroll-mt-24">
                 <div className="mb-3 flex items-end justify-between gap-3">
