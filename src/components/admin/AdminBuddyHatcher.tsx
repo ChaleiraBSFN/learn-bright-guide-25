@@ -9,6 +9,7 @@ import { HatchDialog } from "@/components/buddys/HatchDialog";
 import { useBuddys } from "@/hooks/useBuddys";
 import { FAMILIES, MAX_COPIES, RARITY, SPECIES, TIERS, adminHatch, type Family, type StudyResult, type TierKey } from "@/lib/buddys";
 import { adminHatchServer } from "@/lib/buddysServer";
+import { isServerMissing } from "@/lib/serverMissing";
 import { AdminBuddyGift } from "@/components/admin/AdminBuddyGift";
 
 /**
@@ -29,14 +30,23 @@ export function AdminBuddyHatcher() {
   const hatch = async () => {
     const opts = { pro, shiny, speciesId: speciesId === "sorteio" ? undefined : speciesId, family: family === "auto" ? null : family };
     let res: StudyResult;
+    let localOnly = !uid;
     if (uid) {
       // Com login: choca na coleção do servidor (o servidor confere se é admin; não conta no ranking).
       setBusy(true);
       try { res = await adminHatchServer(uid, tier, opts); }
-      catch (e) { setMsg(`Não deu para chocar no servidor: ${e instanceof Error ? e.message : "erro"}. Confira se a migração dos Buddys foi aplicada.`); return; }
+      catch (e) {
+        // Banco dos Buddys ainda sem a atualização: choca na coleção deste aparelho, como sem login.
+        if (!isServerMissing(e)) { setMsg("Não deu para chocar agora. Tente de novo em instantes."); return; }
+        res = adminHatch(uid, tier, opts);
+        localOnly = true;
+      }
       finally { setBusy(false); }
     } else res = adminHatch(uid, tier, opts);
-    if (res.hatched) { setResult(res); setMsg(""); }
+    if (res.hatched) {
+      setResult(res);
+      setMsg(uid && localOnly ? "Chocado só neste aparelho: a atualização do banco dos Buddys (20261212150000_buddy_server_mastery.sql) ainda não foi aplicada no site." : "");
+    }
     else setMsg(speciesId === "sorteio" ? "Todos os Buddys possíveis para esse ovo já têm 3 cópias." : `Esse Buddy já tem ${MAX_COPIES} cópias — o limite.`);
   };
 

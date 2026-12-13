@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
 import { FAMILIES, RARITY, SPECIES, TIERS, speciesById, type Family, type TierKey } from "@/lib/buddys";
+import { isServerMissing } from "@/lib/serverMissing";
 import { adminCancelGift, adminListGifts, adminSaveGift, type GiftAdminList, type GiftCampaign, type GiftKind } from "@/lib/buddysServer";
 
 const ERRORS: Record<string, string> = {
@@ -20,7 +21,7 @@ const ERRORS: Record<string, string> = {
 const explain = (e: unknown) => {
   const m = e instanceof Error ? e.message : "";
   const key = Object.keys(ERRORS).find((k) => m.includes(k));
-  return key ? ERRORS[key] : "Não deu para falar com o servidor. Confira se a migração do presente (20261213120000_buddy_gift.sql) foi aplicada.";
+  return key ? ERRORS[key] : "Não deu para falar com o servidor agora. Tente de novo em instantes.";
 };
 
 const fmtDay = (day: string) => {
@@ -50,6 +51,7 @@ export function AdminBuddyGift() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [missing, setMissing] = useState(false);
 
   const [day, setDay] = useState("");
   const [kind, setKind] = useState<GiftKind>("surpresa");
@@ -60,8 +62,8 @@ export function AdminBuddyGift() {
   const [message, setMessage] = useState("");
 
   const load = useCallback(async () => {
-    try { setList(await adminListGifts()); setError(""); }
-    catch (e) { setError(explain(e)); }
+    try { setList(await adminListGifts()); setError(""); setMissing(false); }
+    catch (e) { if (isServerMissing(e)) setMissing(true); else setError(explain(e)); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -169,7 +171,17 @@ export function AdminBuddyGift() {
       </div>
 
       {pending && <p className="text-xs font-semibold text-muted-foreground">Ao agendar, o presente marcado para {fmtDay(pending.day)} é substituído (um presente que já está acontecendo hoje continua, a menos que o novo seja para hoje).</p>}
-      <Button variant="hero" className="gap-2 rounded-full" onClick={() => void save()} disabled={busy}><Gift className="h-4 w-4" />{busy ? "Salvando…" : "Agendar presente"}</Button>
+      <Button variant="hero" className="gap-2 rounded-full" onClick={() => void save()} disabled={busy || missing}><Gift className="h-4 w-4" />{busy ? "Salvando…" : "Agendar presente"}</Button>
+      {missing && (
+        <div data-testid="gift-needs-db" className="space-y-1.5 rounded-2xl bg-amber-500/10 p-3 text-sm ring-1 ring-amber-500/40">
+          <p className="font-bold">Falta ativar o presente no banco do site</p>
+          <p className="text-muted-foreground">
+            No Lovable, abra Cloud → Database → Manage → SQL editor e rode, nesta ordem, o conteúdo de
+            {" "}<code className="font-mono text-xs">supabase/migrations/20261212150000_buddy_server_mastery.sql</code> e de
+            {" "}<code className="font-mono text-xs">supabase/migrations/20261213120000_buddy_gift.sql</code>. Depois recarregue esta página.
+          </p>
+        </div>
+      )}
       {notice && <p className="text-sm font-semibold text-secondary">{notice}</p>}
       {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
 
