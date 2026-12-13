@@ -245,7 +245,35 @@ function MissionsStrip({ side = false }: { side?: boolean }) {
         <p className="inline-flex items-center gap-1.5 text-sm font-bold"><Target className="h-4 w-4 text-primary" />{tx("Missões de hoje")}</p>
         <span className="text-xs font-semibold tabular-nums text-muted-foreground">{doneCount}/{missions.length}</span>
       </div>
-      <ul className={`grid gap-2 sm:grid-cols-3 ${side ? "lg:grid-cols-1" : ""}`}>
+      {side && (
+        <ul className="hidden divide-y divide-foreground/10 lg:block">
+          {missions.map((m) => {
+            const xpv = Math.round(m.xp * (1 + bonus / 100));
+            return (
+              <li key={m.id} className="flex items-center gap-3 py-2">
+                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${m.claimed ? "bg-secondary text-secondary-foreground" : "ring-1 ring-foreground/20"}`}>{m.claimed && <Check className="h-3 w-3" />}</span>
+                <div className="min-w-0 flex-1">
+                  <p className={`truncate text-sm ${m.claimed ? "text-muted-foreground line-through" : "font-medium"}`}>{tx(m.title)}</p>
+                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-foreground/10">
+                    <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-[width] duration-500" style={{ width: `${(m.progress / m.goal) * 100}%` }} />
+                  </div>
+                </div>
+                {m.claimed ? (
+                  <span className="shrink-0 text-xs font-bold text-secondary">{justClaimed === m.id ? `+${claimedXp} XP!` : "✓"}</span>
+                ) : m.done ? (
+                  <button type="button" onClick={() => { const got = claimMission(m.id, bonus); if (got) { setClaimedXp(got); setJustClaimed(m.id); } }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-accent-foreground transition active:scale-95">
+                    <Gift className="h-3.5 w-3.5" />+{xpv}
+                  </button>
+                ) : (
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{m.progress}/{m.goal} · +{xpv} XP</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <ul className={`grid gap-2 sm:grid-cols-3 ${side ? "lg:hidden" : ""}`}>
         {missions.map((m) => (
           <li key={m.id} className={`rounded-2xl p-3 ring-1 transition-colors ${m.claimed ? "bg-secondary/10 ring-secondary/30" : "bg-background/50 ring-foreground/10"}`}>
             <p className="text-sm font-semibold leading-snug">{tx(m.title)}</p>

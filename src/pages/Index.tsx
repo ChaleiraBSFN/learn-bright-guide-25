@@ -822,7 +822,7 @@ const Index = () => {
 
               ) : (
               <>
-              <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:items-start lg:gap-x-10">
+              <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
               <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
               {/* Promo Banners (admin-managed) */}
               {deferredReady && <Suspense fallback={null}><PromoBanners /></Suspense>}
@@ -836,11 +836,13 @@ const Index = () => {
               {/* Progresso do dia: sequência, meta e rotina */}
               <TodayPanel side />
 
-              {/* Prova social */}
+              {/* Prova social (no PC fica fora da coluna lateral, para não poluir) */}
               {deferredReady && (
-                <Suspense fallback={null}>
-                  <SocialProof />
-                </Suspense>
+                <div className="lg:hidden">
+                  <Suspense fallback={null}>
+                    <SocialProof />
+                  </Suspense>
+                </div>
               )}
 
 
