@@ -125,11 +125,11 @@ export function TodayPanel({ compact = false, side = false }: { compact?: boolea
         {/* Rotina + semana */}
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-0 flex-1">
+            <div className={`min-w-0 flex-1 ${side ? "lg:basis-full" : ""}`}>
               <p className="truncate font-semibold">{tx(status.title)}</p>
               <p className="text-sm text-muted-foreground">{tx(status.text)}</p>
             </div>
-            <div className="flex gap-2">
+            <div className={`flex gap-2 ${side ? "lg:w-full" : ""}`}>
               {routine && (
                 <button
                   type="button"
@@ -143,7 +143,7 @@ export function TodayPanel({ compact = false, side = false }: { compact?: boolea
               <button
                 type="button"
                 onClick={() => (routine ? navigate("/rotina") : setSetupOpen(true))}
-                className="liquid-btn inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 text-sm font-bold text-primary-foreground"
+                className={`liquid-btn inline-flex h-10 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 text-sm font-bold text-primary-foreground ${side ? "lg:flex-1" : ""}`}
               >
                 {routine ? <Play className="h-4 w-4" /> : <CalendarCheck className="h-4 w-4" />}
                 {tx(routine ? (doneToday ? "Sessão extra" : "Começar sessão") : "Criar rotina")}

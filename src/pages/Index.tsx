@@ -892,7 +892,7 @@ const Index = () => {
                     <MessageCircle className="h-3.5 w-3.5" /> {t("workspace.chat", "Prefere conversar?")}
                   </button>
                 </div>
-                <TabsList className="workspace-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl p-1.5">
+                <TabsList className="workspace-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl p-1.5 lg:[&>*]:gap-1.5 lg:[&>*]:px-2 lg:[&>*]:text-[13px] 2xl:[&>*]:px-3 2xl:[&>*]:text-sm">
                   {settings.studyGenEnabled && (
                     <TabsTrigger value="study" className="workspace-tab"><BookOpen className="h-4 w-4" /><span>{t('tabs.study')}</span></TabsTrigger>
                   )}

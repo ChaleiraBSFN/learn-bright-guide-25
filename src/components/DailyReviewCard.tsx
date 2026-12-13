@@ -49,7 +49,7 @@ export default function DailyReviewCard({ onReview }: Props) {
         </div>
         {streak > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-3 py-1 text-sm font-bold text-accent"><Flame className="h-4 w-4" />{t("dailyReview.streak", { count: streak })}</span>}
       </div>
-      {due.length > 0 && <ul className="grid gap-2 sm:grid-cols-2">
+      {due.length > 0 && <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
         {shown.map(item => (
           <li key={item.topic} className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-background/40 p-3">
             <div className="min-w-0 flex-1"><p className="truncate font-bold">{item.topic}</p><p className="text-xs text-muted-foreground">{t("dailyReview.studiedAgo", { count: item.days })}</p></div>

@@ -60,11 +60,13 @@ export const Hero = ({ onPickTopic }: HeroProps) => {
         {t("hero.title")} <span className="gradient-text inline-block">{t("hero.titleHighlight")}</span>
       </h1>
       <p className="mx-auto max-w-xl text-balance text-sm text-muted-foreground md:text-lg">{t("hero.description")}</p>
-      <ul className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-semibold text-foreground/85 md:text-sm">
-        {perks.map(({ icon: Icon, label }) => (
-          <li key={label} className="inline-flex items-center gap-1.5"><Icon className="h-4 w-4 text-primary" />{label}</li>
-        ))}
-      </ul>
+      {!user && (
+        <ul className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-semibold text-foreground/85 md:text-sm">
+          {perks.map(({ icon: Icon, label }) => (
+            <li key={label} className="inline-flex items-center gap-1.5"><Icon className="h-4 w-4 text-primary" />{label}</li>
+          ))}
+        </ul>
+      )}
 
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
         <span className="w-full text-xs font-semibold text-muted-foreground sm:w-auto">{tx("Experimente:")}</span>
