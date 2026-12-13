@@ -1,7 +1,7 @@
 {
   "name": "learn-buddy-desktop",
   "productName": "Learn Buddy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Learn Buddy para PC — estude com IA",
   "main": "main.js",
   "author": "Learn Buddy",
@@ -13,16 +13,19 @@
   "build": {
     "appId": "br.com.studdybuddy.desktop",
     "productName": "Learn Buddy",
-    "files": ["main.js", "preload.js", "offline.html", "build/icon.png"],
+    "files": ["main.js", "preload.js", "offline.html", "build/icon.png", "build/icon.ico"],
+    "afterPack": "./after-pack.cjs",
     "directories": { "output": "release", "buildResources": "build" },
-    "win": { "icon": "build/icon.png", "signAndEditExecutable": false, "target": ["nsis"], "artifactName": "LearnBuddy-Setup.exe" },
+    "win": { "icon": "build/icon.ico", "signAndEditExecutable": false, "target": ["nsis"], "artifactName": "LearnBuddy-Setup.exe" },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Learn Buddy"
+      "shortcutName": "Learn Buddy",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     }
   },
   "devDependencies": {
