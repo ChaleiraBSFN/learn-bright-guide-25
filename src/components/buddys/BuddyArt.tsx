@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { eventAura, eventBehind, eventBody, eventHead, isEventFeature } from "@/components/buddys/eventArt";
 import { FAMILIES, tierByKey, type Family, type Feature, type Species, type StageKey, type TierKey } from "@/lib/buddys";
 
 const INK = "#1E293B";
@@ -74,6 +75,7 @@ const PATTERNS: Pattern[] = ["lisa", "pintas", "listras"];
 const FACE_BY_FEATURE: Partial<Record<Feature, Face>> = {
   flame: "furioso", lava: "furioso", helmet: "bravinho", crown: "confiante", halo: "calmo",
   glasses: "serio", hourglass: "serio", headphones: "radiante", bow: "fofo", star: "radiante",
+  santa: "radiante", fireworks: "surpreso", carnival: "travesso", bunny: "fofo", junina: "feliz", balloons: "radiante", witch: "travesso", cake: "fofo",
 };
 
 function hash(s: string) {
@@ -94,13 +96,13 @@ export function personalityOf(sp: Species) {
 }
 
 /** Acessórios que não ocupam o topo da cabeça. */
-const NON_TOP: Feature[] = ["glasses", "compass", "scroll", "letter", "sun", "galaxy", "stars", "scarf", "wings", "book", "ring", "bubble", "quill"];
+const NON_TOP: Feature[] = ["carnival", "glasses", "compass", "scroll", "letter", "sun", "galaxy", "stars", "scarf", "wings", "book", "ring", "bubble", "quill"];
 /** Acessórios que ficam na barriga (aí a barriga fica lisa). */
 const ON_BELLY: Feature[] = ["compass", "scroll", "letter", "sun", "galaxy", "stars", "scarf"];
 /** Acessórios que cobrem a cabeça (aí não há orelhas). */
 /** Acessórios do topo da cabeça: acompanham a altura do corpo. */
 const ON_TOP: Feature[] = ["orbit", "antenna", "crystal", "apple", "halo", "sprout", "mushroom", "drop", "lava", "flowers", "nemes", "laurel", "helmet", "hourglass", "crown", "flame", "cap", "star", "bow", "comet", "moon", "beret"];
-const HEADWEAR: Feature[] = ["helmet", "nemes", "mushroom", "cap", "headphones", "beret", "owl", "crystal", "laurel", "flowers"];
+const HEADWEAR: Feature[] = ["santa", "fireworks", "bunny", "junina", "balloons", "witch", "cake", "helmet", "nemes", "mushroom", "cap", "headphones", "beret", "owl", "crystal", "laurel", "flowers"];
 
 /** Desenho da família na barriga. */
 function bellyMark(f: Family, color: string): ReactNode {
@@ -266,8 +268,10 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
   const [c1, c2] = locked ? ["#334155", "#1E293B"] : shiny ? [hueShift(species.colors[0], 150), hueShift(species.colors[1], 150)] : species.colors;
   const line = locked ? "#0F172A" : darken(c2, 0.38);
   const scale = stage === "filhote" ? 0.8 : stage === "jovem" ? 0.92 : 1;
-  const showFeature = !locked && (stage !== "filhote" || species.feature === "glasses" || supremo);
-  const aura = !locked && (stage === "mestre" || supremo);
+  // Buddy de evento: acessório desde Filhote e aura própria do evento
+  const ev = !locked && !!species.event && isEventFeature(species.feature);
+  const showFeature = !locked && (stage !== "filhote" || species.feature === "glasses" || supremo || ev);
+  const aura = !locked && !ev && (stage === "mestre" || supremo);
   const famColor = FAMILIES[species.family].color;
   const pers = personalityOf(species);
   const shape = SHAPES[pers.shape];
@@ -303,7 +307,16 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
           <stop offset="1" stopColor="#000" stopOpacity="0" />
         </radialGradient>
         <clipPath id={`c${uid}`}><path d={shape.d} /></clipPath>
+        {ev && (
+          <radialGradient id={`ev${uid}`} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#FDE68A" stopOpacity="0.6" />
+            <stop offset="0.6" stopColor={famColor} stopOpacity="0.25" />
+            <stop offset="1" stopColor={famColor} stopOpacity="0" />
+          </radialGradient>
+        )}
       </defs>
+
+      {ev && eventAura(species.feature, uid, still)}
 
       {aura && (
         <g className={still ? "" : "buddy-aura"}>
@@ -339,7 +352,7 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
         )}
         {/* sombra */}
         <ellipse cx="60" cy="108" rx="32" ry="5.5" fill={`url(#h${uid})`} />
-        {showFeature && behind(species.feature, c2)}
+        {showFeature && (ev ? eventBehind(species.feature, shape.arm, still) : behind(species.feature, c2))}
         {/* orelhas e braços (atrás do corpo) */}
         {earsArt(ears, shape.top, shape.ear, c1, line, locked ? "#1E293B" : lighten("#FB7185", 0.35))}
         <g fill={`url(#l${uid})`} stroke={line} strokeWidth="2">
@@ -379,8 +392,14 @@ export function BuddyArt({ species, stage = "jovem", locked = false, size = 120,
           </g>
         )}
         {locked && <text x="60" y="82" textAnchor="middle" fontSize="26" fontWeight="900" fill="#64748B">?</text>}
-        {showFeature && (
+        {showFeature && !ev && (
           <g transform={ON_TOP.includes(species.feature) ? `translate(0 ${topShift})` : undefined}>{front(species.feature, c1, c2)}</g>
+        )}
+        {ev && (
+          <g>
+            {eventBody(species.feature, shape.arm, still)}
+            <g transform={`translate(0 ${topShift})`}>{eventHead(species.feature, still)}</g>
+          </g>
         )}
       </g>
     </svg>

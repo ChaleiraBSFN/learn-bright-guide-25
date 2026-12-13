@@ -879,3 +879,20 @@ html[data-expanded="true"] .lb-expand-container {
 @keyframes buddy-spin { to { transform: rotate(360deg); } }
 .buddy-spin { animation: buddy-spin 12s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .buddy-spin { animation: none; } }
+/* Buddys de evento: neve/confete caindo, fogos, balanço, morcegos, chamas e hélice */
+@keyframes event-fall { 0% { transform: translateY(-6px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes event-burst { 0%, 100% { transform: scale(0.6); opacity: 0.35; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes event-sway { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-2px); } }
+@keyframes event-flap { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(0.45) translateY(-2px); } }
+@keyframes event-flicker { 0%, 100% { transform: scale(1, 1); opacity: 1; } 50% { transform: scale(0.85, 1.15); opacity: 0.8; } }
+@keyframes event-spin { to { transform: rotate(360deg); } }
+.event-fall { animation: event-fall 5s linear infinite; }
+.event-burst, .event-sway, .event-flap, .event-flicker { transform-box: fill-box; transform-origin: center; }
+.event-burst { animation: event-burst 2.2s ease-in-out infinite; }
+.event-sway { animation: event-sway 3s ease-in-out infinite; }
+.event-flap { animation: event-flap 0.9s ease-in-out infinite; }
+.event-flicker { animation: event-flicker 0.8s ease-in-out infinite; }
+.event-spin { animation: event-spin 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .event-fall, .event-burst, .event-sway, .event-flap, .event-flicker, .event-spin { animation: none; }
+}
