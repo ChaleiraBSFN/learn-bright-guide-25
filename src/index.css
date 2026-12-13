@@ -148,6 +148,13 @@
     width: 100%;
     max-width: 100vw;
   }
+  /* Telas muito grandes: a interface cresce junto para não sobrar espaço vazio. */
+  @media (min-width: 2300px) {
+    html { font-size: 112.5%; }
+  }
+  @media (min-width: 3000px) {
+    html { font-size: 125%; }
+  }
 
   body {
     width: 100%;

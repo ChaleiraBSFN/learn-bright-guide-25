@@ -751,7 +751,7 @@ const Index = () => {
       <SEO {...seoProps} />
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto px-3 sm:px-4 py-2 sm:py-4">
+        <div className="container mx-auto px-3 sm:px-4 py-2 sm:py-4 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
           <div className="flex items-center justify-between">
             <a
               href="/"
@@ -801,7 +801,7 @@ const Index = () => {
         </Suspense>
       )}
 
-      <main className="container mx-auto px-4 py-8 md:py-12">
+      <main className="container mx-auto px-4 py-8 md:py-12 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
         <AnimatePresence mode="wait">
           {!showingResult ? (
             <motion.div
@@ -810,7 +810,7 @@ const Index = () => {
               initial="initial"
               animate="animate"
               exit="exit"
-              className={`mx-auto space-y-8 ${introOpen ? "max-w-3xl xl:max-w-5xl" : "max-w-2xl lg:max-w-6xl 2xl:max-w-7xl"}`}
+              className={`mx-auto space-y-8 ${introOpen ? "max-w-3xl xl:max-w-5xl" : "max-w-2xl lg:max-w-6xl 2xl:max-w-7xl min-[1800px]:max-w-[1600px] min-[2300px]:max-w-[2000px] min-[3000px]:max-w-[2600px]"}`}
             >
               {/* Update Notice Banner */}
               <Suspense fallback={null}><UpdateNoticeBanner /></Suspense>
@@ -830,7 +830,7 @@ const Index = () => {
 
               ) : (
               <>
-              <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
+              <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] min-[1800px]:grid-cols-[minmax(0,1fr)_440px] min-[2300px]:grid-cols-[minmax(0,1fr)_500px] min-[3000px]:grid-cols-[minmax(0,1fr)_620px] min-[1800px]:gap-x-14 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
               <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
               {/* Promo Banners (admin-managed) */}
               {deferredReady && <Suspense fallback={null}><PromoBanners /></Suspense>}
@@ -1215,7 +1215,7 @@ const Index = () => {
 
       {/* Footer */}
       <footer className="border-t border-border bg-muted/30 py-6 mt-12">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground space-y-2">
+        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground space-y-2 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
           <p>{t('footer.developed')}</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <Link to="/privacy" className="text-primary hover:underline font-medium">
