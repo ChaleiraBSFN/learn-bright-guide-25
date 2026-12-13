@@ -22,10 +22,13 @@ CREATE INDEX IF NOT EXISTS buddy_gift_campaigns_day_idx ON public.buddy_gift_cam
 CREATE TABLE IF NOT EXISTS public.buddy_gift_claims (
   campaign_id uuid NOT NULL REFERENCES public.buddy_gift_campaigns(id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  -- Um resgate por conta por DIA de presente, mesmo que o admin substitua a campanha desse dia.
+  gift_day date NOT NULL,
   species_id text,
   shiny boolean NOT NULL DEFAULT false,
   claimed_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (campaign_id, user_id)
+  PRIMARY KEY (campaign_id, user_id),
+  UNIQUE (gift_day, user_id)
 );
 
 -- Sem políticas: só as funções abaixo leem e escrevem.
@@ -52,7 +55,7 @@ BEGIN
     ORDER BY gift_day, created_at DESC LIMIT 1;
   IF NOT FOUND THEN RETURN NULL; END IF;
   IF uid IS NOT NULL THEN
-    SELECT * INTO cl FROM buddy_gift_claims WHERE campaign_id = c.id AND user_id = uid;
+    SELECT * INTO cl FROM buddy_gift_claims WHERE gift_day = c.gift_day AND user_id = uid;
   END IF;
   RETURN jsonb_build_object(
     'id', c.id,
@@ -88,10 +91,10 @@ BEGIN
   IF NOT FOUND THEN RAISE EXCEPTION 'no_gift_today'; END IF;
 
   INSERT INTO buddy_profiles (user_id) VALUES (uid) ON CONFLICT DO NOTHING;
-  INSERT INTO buddy_gift_claims (campaign_id, user_id) VALUES (c.id, uid) ON CONFLICT DO NOTHING;
+  INSERT INTO buddy_gift_claims (campaign_id, user_id, gift_day) VALUES (c.id, uid, c.gift_day) ON CONFLICT DO NOTHING;
   GET DIAGNOSTICS inserted = ROW_COUNT;
   IF inserted = 0 THEN
-    SELECT * INTO cl FROM buddy_gift_claims WHERE campaign_id = c.id AND user_id = uid;
+    SELECT * INTO cl FROM buddy_gift_claims WHERE gift_day = c.gift_day AND user_id = uid;
     RETURN jsonb_build_object('hatched', NULL, 'already', true, 'maxed', false, 'tier', c.tier,
       'species', cl.species_id, 'shiny', cl.shiny, 'state', buddy_state_json(uid));
   END IF;
