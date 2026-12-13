@@ -1,4 +1,5 @@
 import { masteryOf, masteryXpBonus } from "@/lib/buddyMastery";
+import { brasiliaToday, rollEventSpecies, type EventKey } from "@/lib/buddyEvents";
 /**
  * Buddys: cada sessão de estudo com cronômetro choca um ovo, e o tempo da sessão decide o ovo
  * (10, 15, 25, 45, 60 min e o Supremo, para 2 h ou mais). Quanto mais tempo, mais raro o Buddy.
@@ -7,6 +8,8 @@ import { masteryOf, masteryXpBonus } from "@/lib/buddyMastery";
  * - Todo Buddy pode nascer na variante Brilhante (cores especiais e brilho).
  * - O Buddy companheiro ganha 1 XP por minuto estudado e evolui: Filhote → Jovem → Mestre.
  * - Assinantes Pro chocam também a família Constelação, têm mais chance de raros e de Brilhantes.
+ * - Buddys de evento (família Evento): na época de cada evento, cada ovo tem uma chance extra de
+ *   chocar o Buddy daquele evento (src/lib/buddyEvents.ts). Fora da época eles não saem no sorteio.
  *
  * - Cada Buddy pode vir no máximo 3 vezes (MAX_COPIES); depois disso o ovo choca outro.
  * - O companheiro dá benefícios de estudo (XP extra, dicas grátis, escudos…), maiores quanto
@@ -18,7 +21,7 @@ import { masteryOf, masteryXpBonus } from "@/lib/buddyMastery";
  * permissões (o plano vem do servidor via useSubscription).
  */
 
-export type Family = "cristal" | "folha" | "pergaminho" | "tinta" | "constelacao";
+export type Family = "cristal" | "folha" | "pergaminho" | "tinta" | "constelacao" | "evento";
 export type Rarity = "comum" | "raro" | "epico" | "lendario" | "supremo";
 export type Feature =
   | "glasses" | "orbit" | "antenna" | "crystal" | "apple" | "ring" | "halo"
@@ -26,7 +29,9 @@ export type Feature =
   | "scroll" | "owl" | "nemes" | "laurel" | "helmet" | "hourglass"
   | "quill" | "letter" | "bubble" | "beret" | "book"
   | "stars" | "comet" | "moon" | "sun" | "galaxy" | "crown" | "flame"
-  | "cap" | "headphones" | "star" | "bow" | "scarf";
+  | "cap" | "headphones" | "star" | "bow" | "scarf"
+  // Buddys de evento
+  | "santa" | "fireworks" | "carnival" | "bunny" | "junina" | "balloons" | "witch" | "cake";
 
 export interface Species {
   id: string;
@@ -40,6 +45,8 @@ export interface Species {
   pro?: boolean;
   /** peso no sorteio dentro da raridade (padrão 1; menor = mais difícil de achar) */
   weight?: number;
+  /** Buddy de evento: só sai chocando na época desse evento */
+  event?: EventKey;
 }
 
 /** No máximo 3 cópias de cada Buddy; depois disso o ovo choca outro. */
@@ -94,6 +101,7 @@ export const FAMILIES: Record<Family, { label: string; hint: string; color: stri
   pergaminho: { label: "Pergaminho", hint: "História, Filosofia, Sociologia", color: "#FBBF24" },
   tinta: { label: "Tinta", hint: "Português, Inglês, Redação", color: "#F472B6" },
   constelacao: { label: "Constelação", hint: "Exclusiva do Pro · qualquer matéria", color: "#A78BFA" },
+  evento: { label: "Evento", hint: "Só na época de cada evento", color: "#F59E0B" },
 };
 
 export const RARITY: Record<Rarity, { label: string; color: string; xpDup: number }> = {
@@ -156,6 +164,15 @@ export const SPECIES: Species[] = [
   { id: "yggdra", name: "Yggdra", family: "folha", rarity: "supremo", colors: ["#BBF7D0", "#15803D"], feature: "flowers", desc: "A árvore da vida em forma de Buddy. Nasce de sessões de 2 horas ou mais." },
   { id: "imperador", name: "Imperador", family: "pergaminho", rarity: "supremo", colors: ["#FDE68A", "#B45309"], feature: "crown", desc: "Governou todos os impérios da história. Só se curva a quem estuda 2 horas." },
   { id: "musa", name: "Musa", family: "tinta", rarity: "supremo", colors: ["#FBCFE8", "#BE185D"], feature: "quill", desc: "Inspiração de todos os poetas. Escreve o seu nome nas estrelas depois de 2 horas de estudo.", weight: 0.8 },
+  // Evento — só na época de cada data especial (Lendários)
+  { id: "noelino", name: "Noelino", family: "evento", rarity: "lendario", colors: ["#FECACA", "#DC2626"], feature: "santa", event: "natal", desc: "Entrega presentes de conhecimento e deixa neve onde passa. Só aparece no Natal." },
+  { id: "fogueto", name: "Fogueto", family: "evento", rarity: "lendario", colors: ["#FEF3C7", "#CA8A04"], feature: "fireworks", event: "ano-novo", desc: "Estoura fogos a cada meta cumprida. Chega na virada do ano." },
+  { id: "confetino", name: "Confetino", family: "evento", rarity: "lendario", colors: ["#F5D0FE", "#C026D3"], feature: "carnival", event: "carnaval", desc: "Samba entre um exercício e outro e joga confete nas respostas certas. Só no Carnaval." },
+  { id: "bolinho", name: "Bolinho", family: "evento", rarity: "lendario", colors: ["#EDE9FE", "#7C3AED"], feature: "cake", event: "aniversario", desc: "Nasceu no aniversário do Learn Buddy e sopra uma velinha por dia de estudo." },
+  { id: "pascoalino", name: "Pascoalino", family: "evento", rarity: "lendario", colors: ["#FCE7F3", "#DB2777"], feature: "bunny", event: "pascoa", desc: "Esconde ovos de chocolate atrás das matérias difíceis. Só na Páscoa." },
+  { id: "caipirito", name: "Caipirito", family: "evento", rarity: "lendario", colors: ["#FED7AA", "#C2410C"], feature: "junina", event: "junina", desc: "Dança quadrilha com a tabuada e adora pé de moleque. Aparece em junho." },
+  { id: "pirulito", name: "Pirulito", family: "evento", rarity: "lendario", colors: ["#BAE6FD", "#0284C7"], feature: "balloons", event: "criancas", desc: "Transforma estudo em brincadeira e solta balões a cada acerto. Só no Dia das Crianças." },
+  { id: "aboboro", name: "Abóboro", family: "evento", rarity: "lendario", colors: ["#FDBA74", "#C2410C"], feature: "witch", event: "halloween", desc: "Assusta as distrações e ilumina a noite de estudo com sua abóbora. Só no Halloween." },
   { id: "cosmo", name: "Cosmo Supremo", family: "constelacao", rarity: "supremo", colors: ["#E9D5FF", "#6D28D9"], feature: "galaxy", desc: "Contém todas as estrelas do céu. O Buddy mais raro do Learn Buddy.", pro: true, weight: 0.25 },
 ];
 
@@ -447,7 +464,10 @@ export function finishSession(
   let hatched: StudyResult["hatched"] = null;
   let maxed = false;
   if (tier && (!prev || tier.min > prev.min)) {
-    const sp = pickSpecies(s.owned, familyFor(opts.subjectOrTopic), tier, opts.pro);
+    // Na época de um evento, o ovo pode virar o Buddy desse evento antes do sorteio normal.
+    const counts = Object.fromEntries(Object.entries(s.owned).map(([id, o]) => [id, o.count]));
+    const eventSp = speciesById(rollEventSpecies(counts, tier.key, brasiliaToday()));
+    const sp = eventSp ?? pickSpecies(s.owned, familyFor(opts.subjectOrTopic), tier, opts.pro);
     if (sp) hatched = hatchInto(s, sp, tier, shinyBase(opts.pro) * activePerks(s).shinyMult);
     else if (s.active && s.owned[s.active]) { maxed = true; s.owned[s.active].xp += 50; }
   }
