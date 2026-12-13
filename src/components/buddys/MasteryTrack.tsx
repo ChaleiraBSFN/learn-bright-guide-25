@@ -80,7 +80,7 @@ export function MasteryTrack({ species, own, isActive, signedIn, onClose, onChoo
                 <div className="min-w-0 flex-1 text-left">
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Trilha de maestria")}</p>
                   <DialogTitle className="font-display text-2xl font-black leading-tight">{sp.name}</DialogTitle>
-                  <DialogDescription className="text-sm font-semibold" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }}>
+                  <DialogDescription className="lb-ink text-sm font-semibold" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }}>
                     {m.current ? tx(m.current.name) : tx("Ainda sem nível")}
                     {title && <span className="font-normal text-muted-foreground"> · {tx(title).replace("{nome}", sp.name)}</span>}
                   </DialogDescription>
@@ -118,7 +118,7 @@ export function MasteryTrack({ species, own, isActive, signedIn, onClose, onChoo
                     <div className={`min-w-0 flex-1 rounded-2xl p-3 ring-1 ${current ? "bg-card ring-2" : got ? "bg-card/70 ring-foreground/10" : "bg-card/30 ring-foreground/5"}`}
                       style={current ? { boxShadow: `inset 0 0 0 1px ${c}` } : undefined}>
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-display text-sm font-black" style={{ color: got || current ? c : undefined }}>{tx(lv.name)}</p>
+                        <p className="lb-ink font-display text-sm font-black" style={{ color: got || current ? c : undefined }}>{tx(lv.name)}</p>
                         <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{got ? tx("Conquistado") : tx("{n} pts").replace("{n}", String(need))}</span>
                       </div>
                       <p className={`mt-1 flex items-start gap-1.5 text-xs ${got ? "text-foreground" : "text-muted-foreground"}`}>

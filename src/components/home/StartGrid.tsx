@@ -165,13 +165,13 @@ export function StartGrid({ onPractice }: Props) {
               tile.featured ? "col-span-2 sm:row-span-2 sm:min-h-[276px] sm:p-6" : tile.wide ? "col-span-2" : ""
             }`}
           >
-            <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-gradient-to-br ${tile.gradient} opacity-80 transition-opacity duration-300 group-hover:opacity-100`} />
+            <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-gradient-to-br ${tile.gradient} opacity-40 transition-opacity duration-300 group-hover:opacity-60 dark:opacity-80 dark:group-hover:opacity-100`} />
             {tile.badge && (
               <span className="absolute right-3 top-3 rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground backdrop-blur">
                 {tx(tile.badge)}
               </span>
             )}
-            <span className={`mb-auto grid place-items-center rounded-2xl bg-background/50 text-foreground shadow-inner backdrop-blur ${tile.featured ? "h-14 w-14" : "h-10 w-10"}`}>
+            <span className={`mb-auto grid place-items-center rounded-2xl bg-card text-foreground shadow-sm ring-1 ring-foreground/5 backdrop-blur dark:bg-background/50 dark:shadow-inner dark:ring-0 ${tile.featured ? "h-14 w-14" : "h-10 w-10"}`}>
               <Icon className={tile.featured ? "h-7 w-7" : "h-5 w-5"} />
             </span>
             <span className={`mt-3 block font-display font-bold leading-tight text-foreground ${tile.featured ? "text-2xl sm:text-3xl" : "text-sm sm:text-base"}`}>

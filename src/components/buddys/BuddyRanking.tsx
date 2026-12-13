@@ -111,7 +111,7 @@ export function BuddyRanking({ myId }: { myId: string | null }) {
                   {art(u, 34)}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{u.name}{mine && <span className="ml-1.5 text-xs text-primary">({tx("você")})</span>}</p>
-                    <p className="truncate text-[11px]" style={{ color: sp && board === "raros" ? RARITY[sp.rarity].color : undefined }}>{u.sub}</p>
+                    <p className="lb-ink truncate text-[11px]" style={{ color: sp && board === "raros" ? RARITY[sp.rarity].color : undefined }}>{u.sub}</p>
                   </div>
                   <span className="font-display text-sm font-bold tabular-nums">{u.main}</span>
                 </li>

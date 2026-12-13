@@ -57,7 +57,7 @@ export function BuddysBanner({ className = "" }: { className?: string }) {
           </motion.div>
         </AnimatePresence>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-black uppercase tracking-wider" style={{ color: t.colors[1] }}>
+          <p className="lb-ink text-xs font-black uppercase tracking-wider" style={{ color: t.colors[1] }}>
             {tx("Novo · Buddys")} · {t.min >= 120 ? tx("2 h ou mais") : `${t.min} min`}
           </p>
           <h3 className="font-display text-xl font-black leading-tight sm:text-2xl">
@@ -65,7 +65,7 @@ export function BuddysBanner({ className = "" }: { className?: string }) {
           </h3>
           <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{tx(t.desc)}</p>
           <p className="mt-1 text-xs font-semibold">
-            {tx("Exemplo:")} {sp.name} <span style={{ color: RARITY[sp.rarity].color }}>· {tx(RARITY[sp.rarity].label)}</span>{SAMPLE[t.key].shiny ? ` · ✨ ${tx("Brilhante")}` : ""}
+            {tx("Exemplo:")} {sp.name} <span className="lb-ink" style={{ color: RARITY[sp.rarity].color }}>· {tx(RARITY[sp.rarity].label)}</span>{SAMPLE[t.key].shiny ? ` · ✨ ${tx("Brilhante")}` : ""}
           </p>
         </div>
       </div>

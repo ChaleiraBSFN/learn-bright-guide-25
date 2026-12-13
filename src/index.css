@@ -8,42 +8,43 @@
 
 @layer base {
   :root {
-    /* Cores principais - tons educacionais (light theme suave com contornos visíveis) */
-    --background: 36 30% 90%;
+    /* Modo claro: fundo cinza-gelo neutro, cartões brancos, texto escuro.
+       Secundárias e destaques um pouco mais fortes para ler bem sobre branco (>= 4.5:1). */
+    --background: 220 20% 97%;
     --foreground: 222 47% 11%;
 
-    --card: 40 35% 95%;
+    --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
 
-    --popover: 40 35% 95%;
+    --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
     /* Azul profundo - foco e aprendizado */
-    --primary: 217 91% 40%;
+    --primary: 217 91% 42%;
     --primary-foreground: 0 0% 100%;
 
     /* Verde-água - crescimento */
-    --secondary: 168 76% 42%;
+    --secondary: 170 80% 32%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 220 16% 94%;
+    --muted-foreground: 218 15% 36%;
 
     /* Âmbar - conquistas */
-    --accent: 38 92% 50%;
+    --accent: 30 95% 42%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 222 47% 25%;
-    --input: 222 47% 25%;
-    --ring: 217 91% 40%;
+    --border: 220 14% 87%;
+    --input: 220 13% 80%;
+    --ring: 217 91% 42%;
 
     /* Verde-água premium (Plano Buddy) */
-    --buddy: 172 82% 40%;
+    --buddy: 173 84% 30%;
     --buddy-foreground: 0 0% 100%;
-    --buddy-soft: 172 70% 92%;
+    --buddy-soft: 172 60% 93%;
 
     --radius: 0.75rem;
 
@@ -54,10 +55,10 @@
     --gradient-accent: linear-gradient(135deg, hsl(38 92% 50%), hsl(38 92% 60%));
     --gradient-hero: linear-gradient(135deg, hsl(217 91% 40%) 0%, hsl(168 76% 42%) 50%, hsl(38 92% 50%) 100%);
     
-    --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.12);
-    --shadow-md: 0 4px 8px -1px rgb(15 23 42 / 0.18), 0 2px 4px -2px rgb(15 23 42 / 0.14);
-    --shadow-lg: 0 12px 20px -3px rgb(15 23 42 / 0.22), 0 4px 8px -4px rgb(15 23 42 / 0.16);
-    --shadow-xl: 0 24px 32px -5px rgb(15 23 42 / 0.28), 0 10px 14px -6px rgb(15 23 42 / 0.18);
+    --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+    --shadow-md: 0 4px 10px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+    --shadow-lg: 0 10px 24px -8px rgb(15 23 42 / 0.10), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+    --shadow-xl: 0 20px 36px -12px rgb(15 23 42 / 0.14), 0 4px 10px -4px rgb(15 23 42 / 0.06);
     --shadow-glow: 0 0 40px -10px hsl(217 91% 40% / 0.4);
 
     /* Sidebar tokens */
@@ -119,6 +120,11 @@
     --buddy-foreground: 222 47% 6%;
     --buddy-soft: 172 40% 18%;
 
+    /* Sombras fortes do escuro (o claro usa as suaves de :root) */
+    --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.12);
+    --shadow-md: 0 4px 8px -1px rgb(15 23 42 / 0.18), 0 2px 4px -2px rgb(15 23 42 / 0.14);
+    --shadow-lg: 0 12px 20px -3px rgb(15 23 42 / 0.22), 0 4px 8px -4px rgb(15 23 42 / 0.16);
+    --shadow-xl: 0 24px 32px -5px rgb(15 23 42 / 0.28), 0 10px 14px -6px rgb(15 23 42 / 0.18);
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;

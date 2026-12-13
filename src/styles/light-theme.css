@@ -1,0 +1,183 @@
+/* ===== Modo claro =====
+   Os utilitários de vidro, sombras e tintas de index.css foram pensados para o fundo escuro:
+   sobre branco viram manchas pastel e sombras pretas. Aqui o claro ganha superfícies brancas
+   sólidas, contorno cinza fino e sombras neutras suaves. Tudo fica sob html:not(.dark),
+   então o modo escuro não muda. Carregado depois de index.css (ver main.tsx). */
+
+/* Brilho do topo: só um véu de azul e verde, sem o âmbar que sujava o fundo. */
+html:not(.dark) .hero-aurora {
+  background:
+    radial-gradient(50% 60% at 30% 40%, hsl(var(--primary) / 0.09) 0%, transparent 75%),
+    radial-gradient(50% 60% at 70% 35%, hsl(var(--secondary) / 0.07) 0%, transparent 75%);
+}
+
+/* Título em degradê: azul para verde, sem o âmbar que ficava oliva sobre branco. */
+html:not(.dark) .gradient-text {
+  background-image: linear-gradient(100deg, hsl(var(--primary)) 0%, hsl(199 89% 38%) 45%, hsl(var(--secondary)) 100%);
+}
+
+/* Superfícies "vidro": brancas, com contorno e sombra leves. */
+html:not(.dark) .liquid-glass,
+html:not(.dark) .depth-card {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card)) !important;
+  box-shadow: var(--shadow-md);
+}
+html:not(.dark) .depth-card:hover {
+  border-color: hsl(var(--primary) / 0.35);
+  box-shadow: 0 16px 32px -18px hsl(var(--primary) / 0.28), var(--shadow-sm);
+}
+html:not(.dark) .liquid-glass-soft,
+html:not(.dark) .chip-glass {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card)) !important;
+  box-shadow: var(--shadow-sm);
+}
+html:not(.dark) .liquid-glass-soft:hover,
+html:not(.dark) .chip-glass:hover {
+  border-color: hsl(var(--primary) / 0.4);
+  background: hsl(var(--primary) / 0.05) !important;
+}
+html:not(.dark) .chip-glass[data-selected="true"] {
+  border-color: hsl(var(--primary) / 0.55);
+  background: hsl(var(--primary) / 0.08) !important;
+  box-shadow: 0 8px 20px -14px hsl(var(--primary) / 0.6);
+}
+
+/* Botões com profundidade: sombra azul curta, sem a sombra preta pesada. */
+html:not(.dark) .liquid-btn {
+  box-shadow: 0 8px 18px -12px hsl(var(--primary) / 0.55), 0 1px 2px hsl(222 47% 11% / 0.08);
+}
+html:not(.dark) .liquid-btn:hover {
+  box-shadow: 0 14px 26px -14px hsl(var(--primary) / 0.6), 0 2px 4px hsl(222 47% 11% / 0.08);
+}
+html:not(.dark) .liquid-btn:active {
+  box-shadow: 0 1px 3px hsl(222 47% 11% / 0.12) inset;
+}
+html:not(.dark) .liquid-btn::after {
+  background: linear-gradient(120deg, transparent 20%, hsl(0 0% 100% / 0.35) 50%, transparent 80%);
+}
+
+/* Dock inferior: vidro branco bem visível sobre o fundo claro. */
+html:not(.dark) .ios-liquid-dock {
+  background: hsl(0 0% 100% / 0.9);
+  box-shadow:
+    inset 0 0 0 1px hsl(var(--border)),
+    0 18px 40px -18px hsl(222 47% 11% / 0.22),
+    0 4px 12px -6px hsl(222 47% 11% / 0.1);
+}
+html:not(.dark) .ios-liquid-dock::before {
+  background: linear-gradient(135deg, hsl(var(--primary) / 0.25), transparent 40%, transparent 60%, hsl(var(--secondary) / 0.25));
+}
+html:not(.dark) .ios-liquid-dock::after,
+html:not(.dark) .ios-liquid-dock__highlight {
+  display: none;
+}
+html:not(.dark) .ios-liquid-dock .ios-liquid-dock__item:hover,
+html:not(.dark) .ios-liquid-dock .ios-liquid-dock__item:focus-visible {
+  background: hsl(var(--primary) / 0.07);
+  box-shadow: none;
+}
+html:not(.dark) .ios-liquid-dock .ios-liquid-dock__item:active {
+  background: hsl(var(--primary) / 0.12);
+}
+html:not(.dark) .ios-liquid-dock__icon {
+  background: hsl(var(--muted));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+}
+html:not(.dark) .ios-liquid-dock__toggle {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-sm);
+}
+
+/* Barra de progresso: trilho cinza claro, sem a sombra interna escura. */
+html:not(.dark) .glass-progress-track {
+  border-color: hsl(var(--border));
+  background: hsl(var(--muted));
+  box-shadow: inset 0 1px 2px hsl(222 47% 11% / 0.08);
+}
+html:not(.dark) .glass-progress-fill {
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.35), 0 0 10px -4px hsl(var(--primary) / 0.5);
+}
+
+/* Espaço de estudo da página inicial. */
+html:not(.dark) .workspace-tabs {
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--border)), var(--shadow-sm);
+}
+html:not(.dark) .workspace-tab:hover {
+  background: hsl(var(--muted));
+}
+html:not(.dark) .workspace-tab[data-state="active"] {
+  box-shadow: 0 6px 16px -10px hsl(var(--primary) / 0.8);
+}
+html:not(.dark) .workspace-panel {
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--border)), var(--shadow-lg);
+}
+
+/* Cartões com tinta: base branca, só um toque da cor no canto e no contorno. */
+html:not(.dark) .tint-card {
+  background: linear-gradient(150deg, hsl(var(--tint, var(--primary)) / 0.07), hsl(var(--card)) 55%);
+  box-shadow: inset 0 0 0 1px hsl(var(--tint, var(--primary)) / 0.2), var(--shadow-md);
+}
+html:not(.dark) .tint-icon {
+  box-shadow: 0 6px 14px -8px hsl(var(--tint, var(--primary)) / 0.8);
+}
+html:not(.dark) .solid-card {
+  box-shadow: inset 0 0 0 1px hsl(var(--border)), var(--shadow-sm);
+}
+html:not(.dark) .lb-pill {
+  background: hsl(var(--tint, var(--primary)) / 0.08);
+}
+
+/* Conteúdo gerado (estudo, exercícios): mesmo tratamento dos cartões com tinta. */
+html:not(.dark) .lb-expand-container :is(.section-card, .card-elevated),
+html:not(.dark) .lb-gen :is(.section-card, .card-elevated) {
+  background: linear-gradient(150deg, hsl(var(--tint, var(--primary)) / 0.06), hsl(var(--card)) 55%);
+  box-shadow: inset 0 0 0 1px hsl(var(--tint, var(--primary)) / 0.18), var(--shadow-md);
+}
+html:not(.dark) .chalkboard {
+  box-shadow: inset 0 0 50px hsl(var(--board-chalk) / 0.035), var(--shadow-lg);
+}
+
+/* Chat. */
+html:not(.dark) .chat-composer {
+  box-shadow: inset 0 0 0 1px hsl(var(--input)), 0 10px 28px -18px hsl(222 47% 11% / 0.25);
+}
+html:not(.dark) .chat-composer:focus-within {
+  box-shadow: inset 0 0 0 1.5px hsl(var(--primary) / 0.7), 0 10px 28px -16px hsl(var(--primary) / 0.35);
+}
+
+/* Rotina e missões. */
+html:not(.dark) .ideal-answer {
+  background: linear-gradient(135deg, hsl(var(--secondary) / 0.07), hsl(var(--primary) / 0.04) 60%), hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--secondary) / 0.35), var(--shadow-sm);
+}
+html:not(.dark) .mission-stage {
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--buddy) / 0.3), var(--shadow-lg);
+}
+
+/* Página Pro: dourado em toques, não em manchas. */
+html:not(.dark) .pro-orb--gold { background: radial-gradient(closest-side, hsl(var(--accent) / 0.1), transparent); }
+html:not(.dark) .pro-orb--teal { background: radial-gradient(closest-side, hsl(var(--buddy) / 0.08), transparent); }
+html:not(.dark) .pro-orb--blue { background: radial-gradient(closest-side, hsl(var(--primary) / 0.07), transparent); }
+html:not(.dark) .pro-card {
+  background:
+    radial-gradient(120% 80% at 20% 0%, hsl(var(--accent) / 0.1), transparent 60%),
+    radial-gradient(100% 70% at 100% 100%, hsl(var(--buddy) / 0.08), transparent 60%),
+    hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--accent) / 0.3), 0 30px 60px -30px hsl(var(--accent) / 0.35);
+}
+html:not(.dark) .pro-final {
+  background: radial-gradient(80% 120% at 50% 0%, hsl(var(--accent) / 0.1), transparent 60%), hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--accent) / 0.3), var(--shadow-md);
+}
+
+/* Texto com cor de dados (famílias, raridades, metais): as cores são tons 400, feitos para o
+   fundo escuro. No claro, escurece a própria cor para manter o tom e ler bem sobre branco. */
+html:not(.dark) .lb-ink[style*="color"] {
+  filter: brightness(0.62) saturate(1.2);
+}

@@ -363,7 +363,7 @@ export const ProgressTrail = ({ open, onClose }: ProgressTrailProps) => {
                               <span className={`text-xs font-bold tabular-nums ${isCompleted ? 'text-muted-foreground line-through' : 'text-accent'}`}>+{node.creditReward}</span>
                             </span>
                             <span className={`text-sm font-semibold leading-snug ${isLocked && !isCompleted ? 'text-muted-foreground' : ''}`}>{getNodeText(node).title}</span>
-                            {isNext && <span className="text-[11px] font-bold" style={{ color: `hsl(${tint})` }}>● {t('trail.inProgress', 'Em andamento')}</span>}
+                            {isNext && <span className="lb-ink text-[11px] font-bold" style={{ color: `hsl(${tint})` }}>● {t('trail.inProgress', 'Em andamento')}</span>}
                           </button>
                         );
                       })}

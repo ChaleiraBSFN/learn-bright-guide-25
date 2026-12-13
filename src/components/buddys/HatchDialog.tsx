@@ -72,7 +72,7 @@ export function HatchDialog({ result, onClose, gift }: { result: StudyResult | n
             )}
             {gift?.message && <p className="text-sm italic text-muted-foreground">“{gift.message}”</p>}
             <DialogTitle className="font-display text-2xl font-black">{title}</DialogTitle>
-            <p className="font-display text-3xl font-black" style={{ color: FAMILIES[sp.family].color }}>{sp.name}</p>
+            <p className="lb-ink font-display text-3xl font-black" style={{ color: FAMILIES[sp.family].color }}>{sp.name}</p>
             <DialogDescription className="text-sm">{tx(sp.desc)}</DialogDescription>
             {result.evolved && result.hatched && (
               <p className="text-sm font-semibold text-secondary">{tx("E seu companheiro {nome} virou {fase}!").replace("{nome}", result.evolved.species.name).replace("{fase}", tx(result.evolved.stage))}</p>

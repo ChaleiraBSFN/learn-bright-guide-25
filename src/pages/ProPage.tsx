@@ -196,7 +196,7 @@ const ProPage = () => {
                   onClick={() => openTool(f.tool)}
                   className={`depth-card group relative isolate flex min-h-[170px] flex-col items-start overflow-hidden p-5 text-left ${f.span ?? ""}`}
                 >
-                  <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-gradient-to-br ${f.tint} opacity-70 transition-opacity group-hover:opacity-100`} />
+                  <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-gradient-to-br ${f.tint} opacity-35 transition-opacity group-hover:opacity-55 dark:opacity-70 dark:group-hover:opacity-100`} />
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-background/50 backdrop-blur"><Icon className="h-5 w-5" /></span>
                   <span className="mt-auto pt-4 font-display text-lg font-bold">{tx(f.title)}</span>
                   <span className="mt-1 text-sm text-muted-foreground">{tx(f.desc)}</span>

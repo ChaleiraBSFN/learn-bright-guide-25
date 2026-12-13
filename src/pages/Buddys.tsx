@@ -133,7 +133,7 @@ export default function Buddys() {
               <div className="w-full min-w-0 flex-1 space-y-1.5">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tx("Seu companheiro")}</p>
                 <p className="font-display text-2xl font-black leading-tight">{active.name}{activeOwn?.useShiny ? " ✨" : ""}</p>
-                <p className="text-sm font-semibold"><Star className="mr-1 inline h-4 w-4 text-accent" />{tx(stage.label)} · <span style={{ color: RARITY[active.rarity].color }}>{tx(RARITY[active.rarity].label)}</span></p>
+                <p className="text-sm font-semibold"><Star className="mr-1 inline h-4 w-4 text-accent" />{tx(stage.label)} · <span className="lb-ink" style={{ color: RARITY[active.rarity].color }}>{tx(RARITY[active.rarity].label)}</span></p>
                 {stage.next ? (
                   <>
                     <div className="h-2 overflow-hidden rounded-full bg-foreground/10">
@@ -224,7 +224,7 @@ export default function Buddys() {
             <motion.section key={f} {...fade(0.14 + fi * 0.04)} className="space-y-3">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-xl font-black" style={{ color: FAMILIES[f].color }}>
+                  <h2 className="lb-ink font-display text-xl font-black" style={{ color: FAMILIES[f].color }}>
                     {f === "constelacao" && <Crown className="mr-1.5 inline h-5 w-5" />}{tx(FAMILIES[f].label)}
                   </h2>
                   <p className="text-xs text-muted-foreground">{tx(FAMILIES[f].hint)}</p>
@@ -287,7 +287,7 @@ export default function Buddys() {
                       <li key={lv.level} className="flex items-center gap-3 rounded-xl bg-card/60 px-3 py-2 ring-1 ring-foreground/10">
                         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black" style={{ background: `${METAL_COLOR[lv.metal]}33`, color: METAL_COLOR[lv.metal] }}>{lv.level}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-bold" style={{ color: METAL_COLOR[lv.metal] }}>{tx(lv.name)}</span>
+                          <span className="lb-ink block text-sm font-bold" style={{ color: METAL_COLOR[lv.metal] }}>{tx(lv.name)}</span>
                           <span className="block text-xs text-muted-foreground">{tx(lv.reward.text).replace("{nome}", tx("Buddy"))}</span>
                         </span>
                         <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{Math.round(lv.pct * 100)}%</span>
@@ -314,7 +314,7 @@ export default function Buddys() {
                           {sup && <span className="absolute -top-2 rounded-full bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{tx("Máximo")}</span>}
                           <EggArt tier={t.key} size={78} />
                           <p className="font-display text-base font-black leading-tight">{timeLabel(t.min)}</p>
-                          <p className="text-xs font-bold" style={{ color: t.colors[1] }}>{tx(t.label)}</p>
+                          <p className="lb-ink text-xs font-bold" style={{ color: t.colors[1] }}>{tx(t.label)}</p>
                           <div className="mt-1.5 flex flex-wrap justify-center gap-1">
                             {(Object.entries(t.odds) as Array<[Rarity, number]>).map(([r, p]) => (
                               <span key={r} className="rounded-full px-1.5 py-0.5 text-[10px] font-bold" style={{ background: `${RARITY[r].color}22`, color: RARITY[r].color }}>{tx(RARITY[r].label)} {p}%</span>
@@ -345,7 +345,7 @@ export default function Buddys() {
                   <div className="grid grid-cols-2 gap-2">
                     {rarityOrder.map((r) => (
                       <div key={r} className="rounded-2xl bg-card/60 p-3 ring-1" style={{ borderColor: RARITY[r].color, boxShadow: `inset 0 0 0 1px ${RARITY[r].color}40` }}>
-                        <p className="mb-1.5 text-sm font-black" style={{ color: RARITY[r].color }}>{tx(RARITY[r].label)}</p>
+                        <p className="lb-ink mb-1.5 text-sm font-black" style={{ color: RARITY[r].color }}>{tx(RARITY[r].label)}</p>
                         <ul className="space-y-1 text-xs text-foreground/85">
                           {perkLines(RARITY_PERKS[r]).map((l) => <li key={l.key}>• {tx(l.text).replace("{n}", String(l.value))}</li>)}
                         </ul>
@@ -420,7 +420,7 @@ export default function Buddys() {
                         <button type="button" onClick={() => openTrack(open)} className="w-full space-y-1.5 rounded-2xl bg-gradient-to-r from-[#D08A4E]/15 via-[#FBBF24]/10 to-[#E879F9]/15 p-3 text-left ring-1 ring-[#FBBF24]/30 transition hover:ring-[#FBBF24]/60">
                           <span className="flex items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1.5 text-sm font-black"><Medal className="h-4 w-4" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }} />{tx("Trilha de maestria")}</span>
-                            <span className="text-xs font-bold" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }}>{m.current ? tx(m.current.name) : tx("Ainda sem nível")}</span>
+                            <span className="lb-ink text-xs font-bold" style={{ color: m.current ? METAL_COLOR[m.current.metal] : undefined }}>{m.current ? tx(m.current.name) : tx("Ainda sem nível")}</span>
                           </span>
                           <span className="block h-1.5 overflow-hidden rounded-full bg-foreground/10"><span className="block h-full rounded-full bg-gradient-to-r from-[#D08A4E] via-[#FBBF24] to-[#E879F9]" style={{ width: `${Math.round((m.points / m.total) * 100)}%` }} /></span>
                           <span className="flex items-center justify-between text-[11px] text-muted-foreground">

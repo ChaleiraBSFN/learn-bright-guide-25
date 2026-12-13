@@ -142,14 +142,14 @@ export function AdminBuddyGift() {
           <div className="max-h-[440px] space-y-3 overflow-y-auto rounded-2xl bg-background/30 p-2 ring-1 ring-border/60" data-testid="gift-species-picker">
             {FREE_BY_FAMILY.map(({ family, list }) => (
               <div key={family} className="space-y-1.5">
-                <p className="px-1 text-xs font-black uppercase tracking-wider" style={{ color: FAMILIES[family].color }}>{FAMILIES[family].label}</p>
+                <p className="lb-ink px-1 text-xs font-black uppercase tracking-wider" style={{ color: FAMILIES[family].color }}>{FAMILIES[family].label}</p>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
                   {list.map((sp) => (
                     <button key={sp.id} type="button" aria-pressed={speciesId === sp.id} title={sp.desc} onClick={() => setSpeciesId(sp.id)}
                       className={`flex flex-col items-center rounded-2xl p-1.5 text-center ring-1 transition active:scale-95 ${speciesId === sp.id ? "bg-primary/15 ring-2 ring-primary" : "bg-card/50 ring-border/70 hover:bg-card"}`}>
                       <BuddyArt species={sp} shiny={shiny} stage="filhote" size={56} still />
                       <span className="w-full truncate text-[11px] font-bold">{sp.name}</span>
-                      <span className="text-[10px] font-semibold" style={{ color: RARITY[sp.rarity].color }}>{RARITY[sp.rarity].label}</span>
+                      <span className="lb-ink text-[10px] font-semibold" style={{ color: RARITY[sp.rarity].color }}>{RARITY[sp.rarity].label}</span>
                     </button>
                   ))}
                 </div>
