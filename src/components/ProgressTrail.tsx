@@ -13,6 +13,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { useCredits } from '@/hooks/useCredits';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { tx } from '@/i18n/tx';
 import { useAchievementData, availableIcons, TrailNodeDef, loadUserCompletedAchievements } from '@/hooks/useAchievements';
 
 const typeGradient: Record<string, string> = {
@@ -202,9 +203,9 @@ export const ProgressTrail = ({ open, onClose }: ProgressTrailProps) => {
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
-      <DialogContent className="flex max-h-[92dvh] w-[96vw] max-w-2xl flex-col gap-0 overflow-hidden rounded-3xl border-foreground/10 bg-background p-0 [&>button.absolute]:right-5 [&>button.absolute]:top-5 [&>button.absolute]:z-10">
-        <div className="flex-1 overflow-y-auto overscroll-contain">
-          <DialogHeader className="space-y-0 px-5 pb-4 pt-5 text-left"
+      <DialogContent className="flex max-h-[92dvh] w-[96vw] max-w-2xl flex-col gap-0 overflow-hidden rounded-3xl lg:h-[88dvh] lg:max-w-5xl xl:max-w-6xl min-[1800px]:max-w-7xl border-foreground/10 bg-background p-0 [&>button.absolute]:right-5 [&>button.absolute]:top-5 [&>button.absolute]:z-10">
+        <div className="flex-1 overflow-y-auto overscroll-contain lg:grid lg:min-h-0 lg:grid-cols-[minmax(340px,400px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+          <DialogHeader className="space-y-0 px-5 pb-4 pt-5 text-left lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-foreground/10 lg:pb-6"
             style={{ background: `linear-gradient(160deg, hsl(${accent} / 0.22), hsl(${accent2} / 0.06) 55%, transparent)` }}>
             <DialogTitle className="sr-only">{t('trail.title', 'Trilha de Conquistas')}</DialogTitle>
             <DialogDescription className="sr-only">{t('trail.description', 'Sua trilha de conquistas e progresso')}</DialogDescription>
@@ -256,9 +257,30 @@ export const ProgressTrail = ({ open, onClose }: ProgressTrailProps) => {
                 </button>
               ))}
             </div>
+            <nav aria-label={tx('Capítulos')} className="mt-5 hidden space-y-0.5 lg:block">
+              <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{tx('Capítulos')}</p>
+              {chapters.map((ch, ci) => {
+                const done = ch.nodes.filter((n) => completedSet.has(n.id)).length;
+                const complete = done === ch.nodes.length;
+                const future = ci > currentChapterIdx;
+                const tint = CH_TINTS[ci % CH_TINTS.length];
+                return (
+                  <button key={ch.key} type="button"
+                    onClick={() => { setOpenChapters((p) => ({ ...p, [ch.key]: true })); window.setTimeout(() => document.getElementById(`trail-ch-${ch.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-foreground/5 ${ci === currentChapterIdx ? 'bg-foreground/5' : ''} ${future ? 'opacity-60' : ''}`}>
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm" style={{ background: `hsl(${tint} / 0.18)` }}>
+                      {complete ? <Check className="h-4 w-4" style={{ color: `hsl(${tint})` }} strokeWidth={3} /> : future ? <Lock className="h-3.5 w-3.5 text-muted-foreground" /> : ch.emoji}
+                    </span>
+                    <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${ch.textColor}`}>{ch.title}</span>
+                    <span className="h-1 w-12 shrink-0 overflow-hidden rounded-full bg-foreground/10"><span className="block h-full rounded-full" style={{ width: `${(done / ch.nodes.length) * 100}%`, background: `hsl(${tint})` }} /></span>
+                    <span className="w-9 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{done}/{ch.nodes.length}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </DialogHeader>
 
-          <div className="space-y-3 px-4 pb-6 pt-2 sm:px-5">
+          <div className="space-y-3 px-4 pb-6 pt-2 sm:px-5 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pt-5">
             {!user && (
               <div className="flex items-center gap-2 rounded-2xl bg-primary/10 p-3 text-sm ring-1 ring-primary/30">
                 <Info className="h-4 w-4 shrink-0 text-primary" /> {t('trail.loginToSave', 'Faça login para salvar seu progresso!')}
@@ -296,7 +318,7 @@ export const ProgressTrail = ({ open, onClose }: ProgressTrailProps) => {
               const open = isOpen(ch, ci);
               const tint = CH_TINTS[ci % CH_TINTS.length];
               return (
-                <section key={ch.key} className={`overflow-hidden rounded-3xl ring-1 transition-opacity ${future ? 'opacity-60 ring-foreground/10' : 'ring-foreground/10'}`}
+                <section key={ch.key} id={`trail-ch-${ch.key}`} className={`scroll-mt-4 overflow-hidden rounded-3xl ring-1 transition-opacity ${future ? 'opacity-60 ring-foreground/10' : 'ring-foreground/10'}`}
                   style={{ background: ci === currentChapterIdx ? `linear-gradient(160deg, hsl(${tint} / 0.18), hsl(var(--card)) 60%)` : 'hsl(var(--card))' }}>
                   <button type="button" onClick={() => setOpenChapters((p) => ({ ...p, [ch.key]: !open }))} aria-expanded={open}
                     className="flex w-full items-center gap-3 p-4 text-left">
@@ -319,7 +341,7 @@ export const ProgressTrail = ({ open, onClose }: ProgressTrailProps) => {
                   </button>
 
                   {open && (
-                    <div className="grid grid-cols-2 gap-2 px-3 pb-3 sm:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-2 px-3 pb-3 sm:grid-cols-3 lg:[grid-template-columns:repeat(auto-fit,minmax(190px,1fr))]">
                       {ch.nodes.map((node) => {
                         const Icon = availableIcons[node.iconName] || availableIcons.BookOpen;
                         const isCompleted = completedSet.has(node.id);
