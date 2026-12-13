@@ -278,7 +278,7 @@ export function loadBuddys(uid?: string | null): BuddyState {
       const owned: Record<string, OwnedBuddy> = {};
       for (const [id, b] of Object.entries(raw.owned)) {
         if (!speciesById(id) || !b) continue;
-        owned[id] = { xp: num(b.xp), count: Math.min(MAX_COPIES, num(b.count, 1)), hatchedAt: String(b.hatchedAt || ""), shiny: num(b.shiny), useShiny: !!b.useShiny && num(b.shiny) > 0, mastery: num(b.mastery), ranked: num(b.ranked) };
+        owned[id] = { xp: num(b.xp), count: Math.min(MAX_COPIES, num(b.count, 1)), hatchedAt: String(b.hatchedAt || ""), shiny: num(b.shiny), useShiny: !!b.useShiny && num(b.shiny) > 0, mastery: num(b.mastery), ranked: num(b.ranked), ...(b.lastAt ? { lastAt: String(b.lastAt) } : {}) };
       }
       const byTier: Partial<Record<TierKey, number>> = {};
       for (const t of TIERS) if (raw.byTier?.[t.key]) byTier[t.key] = num(raw.byTier[t.key]);
@@ -373,6 +373,7 @@ function pickSpecies(owned: Record<string, OwnedBuddy>, family: Family | null, t
   const floor = Math.min(...(Object.keys(tier.odds) as Rarity[]).map((r) => ORDER.indexOf(r)));
   let below = Infinity;
   let escaped: Species | null = null;
+  let recentFallback: Species | null = null; // um dos 2 últimos: só se não houver outro
   for (const r of byDistance) {
     if (r === "supremo" && rarity !== "supremo") continue; // Supremo só no ovo dele
     if (ORDER.indexOf(r) >= below) continue;
@@ -381,16 +382,17 @@ function pickSpecies(owned: Record<string, OwnedBuddy>, family: Family | null, t
       if (!pool.length) continue;
       const sp = weightedPick(pool, owned, recent);
       // só sobrou um dos recentes nesta família: tenta a próxima antes de repetir
-      if (recent.includes(sp.id) && fi < families.length - 1) { escaped = escaped ?? sp; continue; }
+      if (recent.includes(sp.id) && fi < families.length - 1) { recentFallback = recentFallback ?? sp; continue; }
       // no Ovo Supremo o peso só decide qual Supremo vem (nunca cai de raridade)
       if (r === "supremo" || ORDER.indexOf(r) <= floor || Math.random() < (sp.weight ?? 1)) return sp;
-      escaped = escaped ?? sp;
+      if (!escaped || recent.includes(escaped.id)) escaped = sp;
       below = ORDER.indexOf(r);
       break;
     }
   }
-  if (escaped) return escaped; // nada abaixo dele: fica com o raríssimo
-  return null;
+  // nada abaixo dele: fica com o raríssimo (de preferência um que não seja dos 2 últimos)
+  if (escaped && !recent.includes(escaped.id)) return escaped;
+  return recentFallback ?? escaped ?? null;
 }
 
 function hatchInto(s: BuddyState, sp: Species, tier: Tier | null, shinyChance: number): NonNullable<StudyResult["hatched"]> {
