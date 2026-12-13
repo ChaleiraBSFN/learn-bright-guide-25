@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Award, RotateCcw, SkipForward, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Award, RotateCcw, SkipForward, Sparkles, Zap, X, Maximize2, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BuddyMaterial } from "@/lib/buddyPractice";
 import { BuddyArt } from "@/components/buddys/BuddyArt";
@@ -285,6 +285,7 @@ export function MissionStory({ mission }: { mission: Mission }) {
   const { scenes } = mission;
   const maxLives = livesFor(scenes.length);
   const [portal, setPortal] = useState(true);
+  const [full, setFull] = useState(true); // a missão abre em tela cheia; "Sair" volta para a página
   const [step, setStep] = useState(-1); // -1 = abertura da história
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [ready, setReady] = useState(false); // opções aparecem depois do texto
@@ -301,8 +302,46 @@ export function MissionStory({ mission }: { mission: Mission }) {
   const go = (n: number) => { setReady(false); setStep(n); };
   const restart = () => { setPicks({}); setReady(false); setStep(-1); setPortal(true); };
 
-  return (
-    <section data-testid="pro-mission" className="mission-stage relative min-h-[460px] overflow-hidden rounded-[28px] p-5 sm:p-7">
+  // Tela cheia: trava a rolagem da página e Esc sai (exceto durante a abertura, onde Esc só pula).
+  // A trava fica no <html>, porque a abertura (PortalIntro) mexe na rolagem do <body> e a devolve ao sair.
+  useEffect(() => {
+    if (!full) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => { root.style.overflow = prev; };
+  }, [full]);
+  useEffect(() => {
+    if (!full || portal) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [full, portal]);
+
+  if (!full) {
+    const doneCount = Object.keys(picks).length;
+    return (
+      <section data-testid="pro-mission" className="mission-stage relative flex flex-col items-center gap-4 overflow-hidden rounded-[28px] p-5 text-center sm:flex-row sm:text-left">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_85%_0%,hsl(var(--buddy)/0.22),transparent)]" />
+        <div className="relative"><Companion size={64} /></div>
+        <div className="relative min-w-0 flex-1">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-buddy">{finished ? tx("Missão cumprida!") : tx("Missão pausada")}</p>
+          <p className="truncate font-display text-xl font-black">{mission.title}</p>
+          <p className="text-sm text-muted-foreground">
+            {finished
+              ? tx("{hits} de {total} capítulos certos").replace("{hits}", String(hits)).replace("{total}", String(scenes.length))
+              : tx("Capítulo {n} de {total}").replace("{n}", String(Math.min(Math.max(step, doneCount) + 1, scenes.length))).replace("{total}", String(scenes.length))} · {xp} XP
+          </p>
+        </div>
+        <Button onClick={() => setFull(true)} className="relative shrink-0 gap-2 rounded-full bg-buddy px-6 text-buddy-foreground hover:bg-buddy/90">
+          <Maximize2 className="h-4 w-4" /> {finished ? tx("Ver resultado") : tx("Voltar para a missão")}
+        </Button>
+      </section>
+    );
+  }
+
+  const stage = (
+    <section data-testid="pro-mission" className="mission-stage relative min-h-[min(620px,calc(100svh-7rem))] overflow-hidden rounded-[28px] p-5 sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,hsl(var(--buddy)/0.25),transparent),radial-gradient(50%_50%_at_0%_100%,hsl(var(--primary)/0.25),transparent)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(1px_1px_at_15%_25%,#fff,transparent),radial-gradient(1px_1px_at_65%_15%,#fff,transparent),radial-gradient(1px_1px_at_45%_75%,#fff,transparent),radial-gradient(1px_1px_at_90%_55%,#fff,transparent)]" />
 
@@ -462,5 +501,33 @@ export function MissionStory({ mission }: { mission: Mission }) {
         )}
       </AnimatePresence>
     </section>
+  );
+
+  return createPortal(
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={mission.title || tx("Missão")}
+      className="fixed inset-0 z-[150] flex flex-col bg-background"
+      initial={reduce ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25 }}
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_50%_0%,hsl(var(--buddy)/0.16),transparent)]" />
+      <header className="relative flex items-center gap-3 border-b border-foreground/10 bg-background/70 px-4 py-3 backdrop-blur sm:px-6">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-buddy/15 text-buddy"><Swords className="h-5 w-5" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-buddy">{tx("Missão")}</p>
+          <p className="truncate font-display text-base font-black sm:text-lg">{mission.title}</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => setFull(false)} className="shrink-0 gap-1.5 rounded-full">
+          <X className="h-4 w-4" /> <span className="hidden sm:inline">{tx("Sair da missão")}</span><span className="sm:hidden">{tx("Sair")}</span>
+        </Button>
+      </header>
+      <div className="relative flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-3 py-4 sm:px-6 sm:py-8">{stage}</div>
+      </div>
+    </motion.div>,
+    document.body,
   );
 }
