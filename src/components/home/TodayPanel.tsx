@@ -30,7 +30,8 @@ export function levelFromXp(xp: number) {
  * Painel "Hoje": sequência, meta do dia, nível e a sessão da rotina.
  * É o primeiro gancho da página — mostra progresso e convida a continuar.
  */
-export function TodayPanel({ compact = false }: { compact?: boolean }) {
+/** side: dentro da coluna lateral do PC (empilha os blocos). */
+export function TodayPanel({ compact = false, side = false }: { compact?: boolean; side?: boolean }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   const { routine, log, streak, doneToday, todayIsStudyDay, totalXp, shieldUsedThisWeek, shieldsLeft, shieldsPerWeek } = useStudyRoutine();
@@ -84,7 +85,7 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
       className="tint-card relative p-4 text-left sm:p-5"
     >
 
-      <div className={`relative grid gap-4 ${compact ? "" : "md:grid-cols-[auto_1fr]"}`}>
+      <div className={`relative grid gap-4 ${compact ? "" : side ? "md:grid-cols-[auto_1fr] lg:grid-cols-1" : "md:grid-cols-[auto_1fr]"}`}>
         {/* Meta do dia */}
         <div className="flex items-center gap-4">
           <div className="relative grid h-16 w-16 shrink-0 place-items-center">
@@ -187,7 +188,7 @@ export function TodayPanel({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
-      {!compact && <MissionsStrip />}
+      {!compact && <MissionsStrip side={side} />}
       {!compact && <CompanionStrip />}
 
       <RoutineSetupDialog open={setupOpen} onOpenChange={setSetupOpen} />
@@ -225,7 +226,7 @@ function CompanionStrip() {
 }
 
 /** Missões do dia: progresso de cada uma e resgate de XP. */
-function MissionsStrip() {
+function MissionsStrip({ side = false }: { side?: boolean }) {
   const { state: buddys } = useBuddys();
   const bonus = activePerks(buddys).missionPct;
   const [missions, setMissions] = useState<MissionState[]>(() => todaysMissions());
@@ -244,7 +245,7 @@ function MissionsStrip() {
         <p className="inline-flex items-center gap-1.5 text-sm font-bold"><Target className="h-4 w-4 text-primary" />{tx("Missões de hoje")}</p>
         <span className="text-xs font-semibold tabular-nums text-muted-foreground">{doneCount}/{missions.length}</span>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-3">
+      <ul className={`grid gap-2 sm:grid-cols-3 ${side ? "lg:grid-cols-1" : ""}`}>
         {missions.map((m) => (
           <li key={m.id} className={`rounded-2xl p-3 ring-1 transition-colors ${m.claimed ? "bg-secondary/10 ring-secondary/30" : "bg-background/50 ring-foreground/10"}`}>
             <p className="text-sm font-semibold leading-snug">{tx(m.title)}</p>

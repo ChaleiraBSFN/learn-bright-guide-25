@@ -802,7 +802,7 @@ const Index = () => {
               initial="initial"
               animate="animate"
               exit="exit"
-              className={`mx-auto space-y-8 ${introOpen ? "max-w-3xl" : "max-w-2xl"}`}
+              className={`mx-auto space-y-8 ${introOpen ? "max-w-3xl xl:max-w-5xl" : "max-w-2xl lg:max-w-6xl 2xl:max-w-7xl"}`}
             >
               {/* Update Notice Banner */}
               <Suspense fallback={null}><UpdateNoticeBanner /></Suspense>
@@ -822,15 +822,19 @@ const Index = () => {
 
               ) : (
               <>
+              <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:items-start lg:gap-x-10">
+              <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
               {/* Promo Banners (admin-managed) */}
               {deferredReady && <Suspense fallback={null}><PromoBanners /></Suspense>}
 
-
               {/* Hero */}
               <Hero onPickTopic={handlePickTopic} />
+              </div>
 
+              {/* Coluna lateral no PC: progresso do dia, revisão e modo prova */}
+              <aside className="min-w-0 space-y-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:space-y-6">
               {/* Progresso do dia: sequência, meta e rotina */}
-              <TodayPanel />
+              <TodayPanel side />
 
               {/* Prova social */}
               {deferredReady && (
@@ -860,6 +864,9 @@ const Index = () => {
                 />
               </Suspense>
 
+              </aside>
+
+              <div className="min-w-0 lg:col-start-1 lg:row-start-2">
               {/* Tabs */}
               <Tabs id="study-workspace" value={activeTab} onValueChange={(v) => (v === "pro" ? navigate("/pro") : setActiveTab(v))} className="w-full scroll-mt-24">
                 <div className="mb-3 flex items-end justify-between gap-3">
@@ -943,6 +950,8 @@ const Index = () => {
                   </motion.div>
                 </AnimatePresence>
               </Tabs>
+              </div>
+              </div>
 
               {/* Feature Banner Carousel */}
               {deferredReady ? (
