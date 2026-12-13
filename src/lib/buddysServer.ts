@@ -219,3 +219,124 @@ export async function loadMasteryRanking(): Promise<MasteryRow[]> {
     bestSpecies: (r.best_species as string) ?? null, bestMastery: n(r.best_mastery),
   }));
 }
+
+// ---------- Presente de Buddy para todos ----------
+export type GiftKind = "surpresa" | "escolhido";
+export interface GiftInfo {
+  id: string;
+  day: string;
+  today: string;
+  kind: GiftKind;
+  tier: TierKey;
+  species: string | null;
+  shiny: boolean;
+  message: string | null;
+  claimed: boolean;
+  claimedSpecies: string | null;
+  claimedShiny: boolean;
+}
+export interface GiftCampaign {
+  id: string;
+  day: string;
+  kind: GiftKind;
+  tier: TierKey;
+  species: string | null;
+  reveal: boolean;
+  shiny: boolean;
+  message: string | null;
+  canceled: boolean;
+  createdAt: string;
+  claims: number;
+}
+export interface GiftAdminList { today: string; items: GiftCampaign[] }
+export interface GiftInput {
+  day: string;
+  kind: GiftKind;
+  tier: TierKey;
+  speciesId: string | null;
+  reveal: boolean;
+  shiny: boolean;
+  message: string;
+}
+
+const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const asTier = (v: unknown): TierKey => tierByKey(typeof v === "string" ? v : null)?.key ?? "estrela";
+const asKind = (v: unknown): GiftKind => (v === "escolhido" ? "escolhido" : "surpresa");
+const strOrNull = (v: unknown) => (typeof v === "string" && v ? v : null);
+
+/** Anúncio do próximo presente (o servidor nunca manda a espécie escondida). */
+export async function loadGift(): Promise<GiftInfo | null> {
+  const { data, error } = await rpc("get_buddy_gift");
+  if (error) {
+    console.warn("Presente de Buddy indisponível", error.message);
+    return null;
+  }
+  const r = data as Record<string, unknown> | null;
+  if (!r || !isDay(r.day) || !isDay(r.today) || typeof r.id !== "string") return null;
+  return {
+    id: r.id,
+    day: r.day,
+    today: r.today,
+    kind: asKind(r.kind),
+    tier: asTier(r.tier),
+    species: strOrNull(r.species),
+    shiny: !!r.shiny,
+    message: strOrNull(r.message),
+    claimed: !!r.claimed,
+    claimedSpecies: strOrNull(r.claimedSpecies),
+    claimedShiny: !!r.claimedShiny,
+  };
+}
+
+/** Resgata o presente de hoje; o servidor confere o dia e deixa só um por conta. */
+export async function claimGift(uid: string): Promise<{ result: StudyResult | null; already: boolean; maxed: boolean }> {
+  const { data, error } = await rpc("buddy_gift_claim");
+  if (error) throw new Error(error.message.includes("no_gift_today") ? "no_gift_today" : error.message);
+  const r = (data ?? {}) as RawFinish & { already?: boolean };
+  if (r.state) apply(uid, r.state);
+  return { result: r.hatched ? toResult(r) : null, already: !!r.already, maxed: !!r.maxed };
+}
+
+function toAdminList(data: unknown): GiftAdminList {
+  const r = (data ?? {}) as { today?: unknown; items?: unknown };
+  const items = (Array.isArray(r.items) ? r.items : []).map((x: Record<string, unknown>) => ({
+    id: String(x.id),
+    day: String(x.day),
+    kind: asKind(x.kind),
+    tier: asTier(x.tier),
+    species: strOrNull(x.species),
+    reveal: !!x.reveal,
+    shiny: !!x.shiny,
+    message: strOrNull(x.message),
+    canceled: !!x.canceled,
+    createdAt: String(x.created_at ?? ""),
+    claims: n(x.claims),
+  }));
+  return { today: isDay(r.today) ? r.today : "", items };
+}
+
+export async function adminListGifts(): Promise<GiftAdminList> {
+  const { data, error } = await rpc("buddy_gift_admin_list");
+  if (error) throw new Error(error.message);
+  return toAdminList(data);
+}
+
+export async function adminSaveGift(input: GiftInput): Promise<GiftAdminList> {
+  const { data, error } = await rpc("buddy_gift_admin_save", {
+    _day: input.day,
+    _kind: input.kind,
+    _tier: input.tier,
+    _species: input.kind === "escolhido" ? input.speciesId : null,
+    _reveal: input.reveal,
+    _shiny: input.shiny,
+    _message: input.message.trim().slice(0, 200),
+  });
+  if (error) throw new Error(error.message);
+  return toAdminList(data);
+}
+
+export async function adminCancelGift(id: string): Promise<GiftAdminList> {
+  const { data, error } = await rpc("buddy_gift_admin_cancel", { _id: id });
+  if (error) throw new Error(error.message);
+  return toAdminList(data);
+}
