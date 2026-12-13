@@ -9,6 +9,7 @@ import { HatchDialog } from "@/components/buddys/HatchDialog";
 import { useBuddys } from "@/hooks/useBuddys";
 import { FAMILIES, MAX_COPIES, RARITY, SPECIES, TIERS, adminHatch, type Family, type StudyResult, type TierKey } from "@/lib/buddys";
 import { adminHatchServer } from "@/lib/buddysServer";
+import { AdminBuddyGift } from "@/components/admin/AdminBuddyGift";
 
 /**
  * Ferramenta do admin: choca qualquer ovo (ou um Buddy específico) na coleção deste aparelho.
@@ -41,6 +42,9 @@ export function AdminBuddyHatcher() {
 
   return (
     <div className="space-y-5">
+      <AdminBuddyGift />
+
+      <h3 className="pt-2 font-display text-lg font-black">Chocar ovos de teste</h3>
       <p className="text-sm text-muted-foreground">
         Choque qualquer ovo para testar a coleção. Vale só para a coleção deste aparelho e respeita o limite de {MAX_COPIES} cópias por Buddy.
       </p>
