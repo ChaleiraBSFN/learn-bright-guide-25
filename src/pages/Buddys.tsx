@@ -17,6 +17,7 @@ import { setActiveServer, setShinyServer } from "@/lib/buddysServer";
 import { MASTERY_LEVELS, METAL_COLOR, masteryFrame, masteryOf } from "@/lib/buddyMastery";
 import { MasteryBadge, MasteryRing, MasteryTrack } from "@/components/buddys/MasteryTrack";
 import { toast } from "@/hooks/use-toast";
+import { BUDDY_EVENTS, brasiliaToday, eventBySpecies, nextWindow, shortDay } from "@/lib/buddyEvents";
 
 const FAMILY_ORDER: Family[] = ["cristal", "folha", "pergaminho", "tinta", "constelacao"];
 const FREE_MAX = 45;
@@ -49,6 +50,9 @@ export default function Buddys() {
   const ownedCount = Object.keys(state.owned).length;
   const shinyCount = Object.values(state.owned).filter((b) => (b.shiny || 0) > 0).length;
   const supremos = SPECIES.filter((s) => s.rarity === "supremo");
+  const today = brasiliaToday();
+  const eventList = BUDDY_EVENTS.map((e) => ({ ev: e, sp: speciesById(e.speciesId), win: nextWindow(e.key, today) }))
+    .filter((x): x is typeof x & { sp: Species } => !!x.sp);
   const fade = (d = 0) => (reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: d } });
 
   const perkChips = (p: Perks, small = false) => (
@@ -89,7 +93,7 @@ export default function Buddys() {
     return (
       <button key={s.id} type="button" onClick={() => (proLocked ? navigate("/pro") : setOpen(s))}
         className={`group relative flex flex-col items-center rounded-2xl p-2 pb-3 text-center ring-1 transition active:scale-95 ${own ? "bg-card ring-foreground/10 hover:-translate-y-0.5" : "bg-card/40 ring-foreground/5"} ${s.id === state.active ? "ring-2 ring-primary" : ""} ${s.rarity === "supremo" && own ? "bg-gradient-to-b from-[#C026D3]/20 to-card" : ""}`}
-        style={frame ? { boxShadow: `inset 0 0 0 2px ${METAL_COLOR[frame]}` } : undefined}>
+        style={frame ? { boxShadow: `inset 0 0 0 2px ${METAL_COLOR[frame]}` } : s.event ? { boxShadow: "inset 0 0 0 2px #FBBF24AA", backgroundImage: "linear-gradient(to bottom, rgb(251 191 36 / 0.14), transparent 70%)" } : undefined}>
         <span className="absolute left-2 top-2 h-2 w-2 rounded-full" style={{ background: r.color }} title={tx(r.label)} />
         {s.pro && !own && <Lock className="absolute right-2 top-2 h-3.5 w-3.5 text-accent" />}
         {own && (own.shiny || 0) > 0 && <span className="absolute right-2 top-1.5 text-xs" title={tx("Brilhante")}>✨</span>}
@@ -188,6 +192,27 @@ export default function Buddys() {
             <span className="text-sm font-bold tabular-nums text-muted-foreground">{supremos.filter((s) => state.owned[s.id]).length}/{supremos.length}</span>
           </div>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">{supremos.map(tile)}</div>
+        </motion.section>
+
+        {/* Buddys de evento */}
+        <motion.section {...fade(0.13)} data-testid="event-buddys" className="space-y-3 rounded-3xl bg-gradient-to-br from-[#F59E0B]/15 via-[#EF4444]/10 to-transparent p-4 ring-1 ring-[#FBBF24]/35">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl font-black"><span className="bg-gradient-to-r from-[#FACC15] via-[#FB923C] to-[#EF4444] bg-clip-text text-transparent">{tx("Buddys de evento")}</span></h2>
+              <p className="text-xs text-muted-foreground">{tx("Só saem chocando na época de cada evento. Estude nessas datas para ter a chance!")}</p>
+            </div>
+            <span className="text-sm font-bold tabular-nums text-muted-foreground">{eventList.filter((x) => state.owned[x.sp.id]).length}/{eventList.length}</span>
+          </div>
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-8 lg:gap-2">
+            {eventList.map(({ ev, sp, win }) => (
+              <div key={sp.id} className="flex flex-col gap-1">
+                {tile(sp)}
+                <span className={`text-center text-[10px] font-bold leading-tight ${win.active ? "text-[#FBBF24]" : "text-muted-foreground"}`}>
+                  {tx(ev.label)} · {win.active ? tx("até {data}").replace("{data}", shortDay(win.end)) : shortDay(win.start)}
+                </span>
+              </div>
+            ))}
+          </div>
         </motion.section>
 
         {/* Coleção por família */}
@@ -358,7 +383,12 @@ export default function Buddys() {
             const own = state.owned[open.id];
             const st = own ? stageOf(own.xp) : null;
             const r = RARITY[open.rarity];
-            const hint = open.rarity === "supremo" ? tx("Só nascem do Ovo Supremo: estude 2 horas ou mais numa sessão.") : tx("Ainda não chocado. Estude {familia} para ter a chance de encontrá-lo.").replace("{familia}", tx(FAMILIES[open.family].hint));
+            const evInfo = eventBySpecies(open.id);
+            const evWin = evInfo ? nextWindow(evInfo.key, today) : null;
+            const hint = evInfo && evWin ? (evWin.active
+              ? tx("Época de {evento}: cada ovo chocado até {data} tem chance de ser ele.").replace("{evento}", tx(evInfo.label)).replace("{data}", shortDay(evWin.end))
+              : tx("Só aparece na época de {evento}. Volta em {data}.").replace("{evento}", tx(evInfo.label)).replace("{data}", shortDay(evWin.start)))
+              : open.rarity === "supremo" ? tx("Só nascem do Ovo Supremo: estude 2 horas ou mais numa sessão.") : tx("Ainda não chocado. Estude {familia} para ter a chance de encontrá-lo.").replace("{familia}", tx(FAMILIES[open.family].hint));
             return (
               <div className="space-y-3">
                 <div className="mx-auto w-fit"><BuddyArt species={open} stage={st?.key ?? "jovem"} shiny={!!own?.useShiny} locked={!own} size={140} /></div>

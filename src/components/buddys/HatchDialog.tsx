@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button";
 import { BuddyArt, EggArt } from "./BuddyArt";
 import { FAMILIES, MAX_COPIES, RARITY, RARITY_PERKS, perkLines, type StudyResult } from "@/lib/buddys";
+import { eventBySpecies } from "@/lib/buddyEvents";
 import { tx } from "@/i18n/tx";
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => i);
@@ -63,6 +64,7 @@ export function HatchDialog({ result, onClose, gift }: { result: StudyResult | n
             <span className="inline-block rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider" style={{ background: `${rarity.color}26`, color: rarity.color }}>
               {tx(rarity.label)} · {tx(FAMILIES[sp.family].label)}
             </span>
+            {eventBySpecies(sp.id) && <span className="ml-1.5 inline-block rounded-full bg-gradient-to-r from-[#FACC15]/25 to-[#EF4444]/25 px-3 py-1 text-xs font-black uppercase tracking-wider text-[#FBBF24]">🎉 {tx("Evento de {evento}").replace("{evento}", tx(eventBySpecies(sp.id)!.label))}</span>}
             {shiny && <span className="ml-1.5 inline-block rounded-full bg-[#FDE047]/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-[#FDE047]">✨ {tx("Brilhante")}</span>}
             {result.tier && <p className="text-xs font-semibold text-muted-foreground">{tx(result.tier.label)} · {result.tier.min >= 120 ? tx("2 h ou mais") : `${result.tier.min} min`}</p>}
             {gift && (

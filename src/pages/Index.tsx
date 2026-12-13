@@ -42,6 +42,7 @@ const FeatureCarousel = lazy(() => import("@/components/FeatureCarousel").then((
 const PromoBanners = lazy(() => import("@/components/PromoBanners").then((m) => ({ default: m.PromoBanners })));
 const EngineNoticeBanner = lazy(() => import("@/components/EngineNoticeBanner").then((m) => ({ default: m.EngineNoticeBanner })));
 const BuddyGiftBanner = lazy(() => import("@/components/buddys/BuddyGiftBanner").then((m) => ({ default: m.BuddyGiftBanner })));
+const EventBuddyBanner = lazy(() => import("@/components/buddys/EventBuddyBanner").then((m) => ({ default: m.EventBuddyBanner })));
 const UpdateNoticeBanner = lazy(() => import("@/components/UpdateNoticeBanner").then((m) => ({ default: m.UpdateNoticeBanner })));
 const AdSenseSlot = lazy(() => import("@/components/AdSenseSlot").then((m) => ({ default: m.AdSenseSlot })));
 const ProHomePanel = lazy(() => import("@/components/buddy/ProHomePanel").then((m) => ({ default: m.ProHomePanel })));
@@ -828,6 +829,9 @@ const Index = () => {
 
               {/* Presente de Buddy para todos (o servidor decide o dia) */}
               <Suspense fallback={null}><BuddyGiftBanner /></Suspense>
+
+              {/* Buddy de evento: só na época de cada evento */}
+              <Suspense fallback={null}><EventBuddyBanner /></Suspense>
 
               {introOpen ? (
                 <>
