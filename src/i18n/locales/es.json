@@ -1913,6 +1913,8 @@
     "Bom dia": "Buenos días",
     "Boa tarde": "Buenas tardes",
     "Boa noite": "Buenas noches",
-    "Estudando de madrugada": "Estudiando de madrugada"
+    "Estudando de madrugada": "Estudiando de madrugada",
+    "Voltar ao conteúdo": "Volver al contenido",
+    "Voltar ao conteúdo de {tema}": "Volver a {tema}"
   }
 }

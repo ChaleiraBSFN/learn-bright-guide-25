@@ -1919,6 +1919,8 @@
     "Bom dia": "Bonjour",
     "Boa tarde": "Bon après-midi",
     "Boa noite": "Bonsoir",
-    "Estudando de madrugada": "Tu étudies tard"
+    "Estudando de madrugada": "Tu étudies tard",
+    "Voltar ao conteúdo": "Retour au contenu",
+    "Voltar ao conteúdo de {tema}": "Retour à {tema}"
   }
 }

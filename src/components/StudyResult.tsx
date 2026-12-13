@@ -70,9 +70,20 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isBuddy } = useSubscription();
-  // PDF é benefício Pro: usa a impressão do navegador só com o material (salvar como PDF).
-  const exportPdf = () => {
+  // PDF é benefício Pro: baixa um arquivo PDF pronto (capa, seções coloridas, gabarito no fim).
+  // Idiomas de outro alfabeto (russo, japonês, chinês) usam a impressão do navegador.
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const exportPdf = async () => {
     if (!isBuddy) { navigate("/pro"); return; }
+    setPdfBusy(true);
+    try {
+      const { canBuildStudyPdf, downloadStudyPdf } = await import("@/lib/studyPdf");
+      if (canBuildStudyPdf(content)) { downloadStudyPdf(content, tema, nivel); return; }
+    } catch (e) {
+      console.error("PDF:", e);
+    } finally {
+      setPdfBusy(false);
+    }
     document.body.classList.add("lb-printing");
     const done = () => { document.body.classList.remove("lb-printing"); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);
@@ -163,9 +174,9 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
               <span className="lb-grad-text">{tema}</span>
             </h2>
             <div className="flex flex-wrap gap-2 text-sm">
-              <button type="button" onClick={exportPdf}
+              <button type="button" onClick={exportPdf} disabled={pdfBusy}
                 className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 font-bold text-accent-foreground transition active:scale-95 print:hidden">
-                <Download className="h-3.5 w-3.5" />{tx("Baixar PDF")}{!isBuddy && <Crown className="h-3.5 w-3.5" aria-label="Pro" />}
+                {pdfBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}{tx("Baixar PDF")}{!isBuddy && <Crown className="h-3.5 w-3.5" aria-label="Pro" />}
               </button>
               {nivel && <span className="rounded-full bg-background/60 px-3 py-1 font-medium ring-1 ring-foreground/10">{t(`levels.${nivel}`, nivel)}</span>}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1 font-medium ring-1 ring-foreground/10"><Clock className="h-3.5 w-3.5" />~{minutes} min</span>

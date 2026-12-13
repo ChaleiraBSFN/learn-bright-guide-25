@@ -1919,6 +1919,8 @@
     "Bom dia": "Guten Morgen",
     "Boa tarde": "Guten Tag",
     "Boa noite": "Guten Abend",
-    "Estudando de madrugada": "Nachts am Lernen"
+    "Estudando de madrugada": "Nachts am Lernen",
+    "Voltar ao conteúdo": "Zurück zum Inhalt",
+    "Voltar ao conteúdo de {tema}": "Zurück zu {tema}"
   }
 }

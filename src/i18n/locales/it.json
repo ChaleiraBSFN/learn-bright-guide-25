@@ -1919,6 +1919,8 @@
     "Bom dia": "Buongiorno",
     "Boa tarde": "Buon pomeriggio",
     "Boa noite": "Buonasera",
-    "Estudando de madrugada": "Studi a notte fonda"
+    "Estudando de madrugada": "Studi a notte fonda",
+    "Voltar ao conteúdo": "Torna al contenuto",
+    "Voltar ao conteúdo de {tema}": "Torna a {tema}"
   }
 }

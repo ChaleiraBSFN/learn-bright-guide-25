@@ -1923,6 +1923,8 @@
     "Bom dia": "Доброе утро",
     "Boa tarde": "Добрый день",
     "Boa noite": "Добрый вечер",
-    "Estudando de madrugada": "Учишься поздно ночью"
+    "Estudando de madrugada": "Учишься поздно ночью",
+    "Voltar ao conteúdo": "Назад к материалу",
+    "Voltar ao conteúdo de {tema}": "Назад к теме «{tema}»"
   }
 }

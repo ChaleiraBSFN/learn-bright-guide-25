@@ -1919,6 +1919,8 @@
     "Bom dia": "おはよう",
     "Boa tarde": "こんにちは",
     "Boa noite": "こんばんは",
-    "Estudando de madrugada": "深夜まで勉強中"
+    "Estudando de madrugada": "深夜まで勉強中",
+    "Voltar ao conteúdo": "内容に戻る",
+    "Voltar ao conteúdo de {tema}": "{tema}に戻る"
   }
 }

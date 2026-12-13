@@ -22,6 +22,7 @@ import { SEO } from "@/components/SEO";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { CreditsDisplay } from "@/components/CreditsDisplay";
 import { HeaderBuddy } from "@/components/buddys/HeaderBuddy";
+import { tx } from "@/i18n/tx";
 import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { supabase } from "@/integrations/supabase/client";
@@ -186,6 +187,9 @@ const Index = () => {
   
   // Image states
   const [aiImages, setAiImages] = useState<AIImage[]>([]);
+  // Conteúdo de onde os exercícios saíram: "Voltar" retorna para ele, não para a página inicial.
+  const studyBackRef = useRef<{ content: StudyContent; tema: string; aiImages: AIImage[]; webImages: WebImage[] } | null>(null);
+  const [hasStudyBack, setHasStudyBack] = useState(false);
   const [webImages, setWebImages] = useState<WebImage[]>([]);
   const [imagesLoading, setImagesLoading] = useState(false);
 
@@ -476,6 +480,13 @@ const Index = () => {
       return;
     }
     setIsExerciseLoading(true);
+    if (studyContent) {
+      studyBackRef.current = { content: studyContent, tema: currentTema, aiImages, webImages };
+      setHasStudyBack(true);
+    } else if (!exerciseContent) {
+      studyBackRef.current = null;
+      setHasStudyBack(false);
+    }
     setExerciseContent(null);
     setStudyContent(null); // Clear study content so the view shifts to exercise
     setAiImages([]);
@@ -558,6 +569,7 @@ const Index = () => {
         : "Não foi possível gerar os exercícios.";
       toast({ title: "Erro", description: message, variant: "destructive" });
       setExerciseContent(null);
+      if (studyBackRef.current) backToStudy(); // falhou: volta para o conteúdo em vez da página inicial
     } finally {
       setIsExerciseLoading(false);
       setIsFinishingExercise(false);
@@ -638,7 +650,24 @@ const Index = () => {
     }
   };
 
+  function backToStudy() {
+    const back = studyBackRef.current;
+    if (!back) return false;
+    studyBackRef.current = null;
+    setHasStudyBack(false);
+    setExerciseContent(null);
+    setStudyContent(back.content);
+    setCurrentTema(back.tema);
+    setAiImages(back.aiImages);
+    setWebImages(back.webImages);
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return true;
+  }
+
   const handleReset = () => {
+    if (exerciseContent && backToStudy()) return;
+    studyBackRef.current = null;
+    setHasStudyBack(false);
     setStudyContent(null);
     setExerciseContent(null);
     setPlanContent(null);
@@ -738,7 +767,7 @@ const Index = () => {
                   >
                     <Button variant="ghost" onClick={handleReset} className="gap-2">
                       <ArrowLeft className="h-4 w-4" />
-                      {t('header.back')}
+                      {exerciseContent && hasStudyBack ? tx("Voltar ao conteúdo") : t('header.back')}
                     </Button>
                   </motion.div>
                 )}
@@ -998,6 +1027,11 @@ const Index = () => {
               exit="exit"
               className="mx-auto max-w-4xl relative lb-expand-container"
             >
+              {hasStudyBack && (
+                <button type="button" onClick={() => backToStudy()} className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary ring-1 ring-primary/30 transition hover:bg-primary/15">
+                  <ArrowLeft className="h-4 w-4" />{tx("Voltar ao conteúdo de {tema}").replace("{tema}", studyBackRef.current?.tema || "")}
+                </button>
+              )}
               <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-muted" />}>
                 <ExerciseResult
                   content={exerciseContent}
