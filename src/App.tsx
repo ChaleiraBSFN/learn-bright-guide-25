@@ -18,6 +18,7 @@ import Index from "./pages/Index";
 
 import { useTimeTracker } from "@/hooks/useAchievements";
 import { useVisitHeartbeat } from "@/hooks/useVisitHeartbeat";
+import { FeatureRoute } from "@/hooks/useFeature";
 
 const queryClient = new QueryClient();
 
@@ -103,7 +104,7 @@ const AppContent = () => {
             <Route path="/engine-notices" element={<EngineNoticesAdmin />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/forgot-password" element={<FeatureRoute name="passwordRecovery"><ForgotPassword /></FeatureRoute>} />
             <Route path="/update-notices" element={<UpdateNoticesAdmin />} />
             <Route path="/platform-control" element={<Navigate to="/admin?tab=features" replace />} />
             <Route path="/ai-config" element={<AIConfigAdmin />} />
@@ -111,13 +112,13 @@ const AppContent = () => {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/about" element={<About />} />
-            <Route path="/community" element={<Community />} />
-            <Route path="/chat-buddy" element={<ChatBuddy />} />
-            <Route path="/reward-shop" element={<RewardShop />} />
+            <Route path="/community" element={<FeatureRoute name="community"><Community /></FeatureRoute>} />
+            <Route path="/chat-buddy" element={<FeatureRoute name="chat"><ChatBuddy /></FeatureRoute>} />
+            <Route path="/reward-shop" element={<FeatureRoute name="shop"><RewardShop /></FeatureRoute>} />
             <Route path="/carousel-banners" element={<CarouselBannersAdmin />} />
             <Route path="/section-flags" element={<SectionFlagsAdmin />} />
             <Route path="/buddy" element={<Buddy />} />
-            <Route path="/rotina" element={<StudySession />} />
+            <Route path="/rotina" element={<FeatureRoute name="routine"><StudySession /></FeatureRoute>} />
             <Route path="/pro" element={<ProPage />} />
               <Route path="/buddys" element={<Buddys />} />
             <Route path="/classroom" element={<ClassroomPage />} />

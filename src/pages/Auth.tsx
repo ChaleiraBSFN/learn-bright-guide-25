@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { supabase } from '@/integrations/supabase/client';
+import { useFeature } from "@/hooks/useFeature";
 import learnBuddyLogo from '@/assets/learn-buddy-logo.png';
 import { SEO } from '@/components/SEO';
 
@@ -63,6 +64,7 @@ const Auth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const recovery = useFeature("passwordRecovery");
 
   const loginSchema = z.object({
     email: z.string().email(t('auth.invalidEmail')),
@@ -438,10 +440,10 @@ const Auth = () => {
           </form>
 
           <div className="mt-6 text-center space-y-2">
-            {isLogin && (
+            {isLogin && recovery.visible && (
               <button
                 type="button"
-                onClick={() => navigate('/forgot-password')}
+                onClick={recovery.guard(() => navigate('/forgot-password'))}
                 className="text-sm text-muted-foreground hover:text-primary hover:underline"
               >
                 {t('auth.forgotPassword')}

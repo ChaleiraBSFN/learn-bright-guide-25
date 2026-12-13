@@ -23,6 +23,22 @@ export const refreshSiteSettings = async () => {
   return cache;
 };
 
+// Abas que ficaram abertas buscam de novo ao voltar a ficar visíveis (no máximo 1x por minuto),
+// para que ligar/desligar um recurso no painel chegue também a quem já estava no site.
+let lastFetch = 0;
+let focusListener = false;
+const REFETCH_MS = 60_000;
+function listenForReturn() {
+  if (focusListener || typeof document === "undefined") return;
+  focusListener = true;
+  lastFetch = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || Date.now() - lastFetch < REFETCH_MS) return;
+    lastFetch = Date.now();
+    void refreshSiteSettings().catch(() => {});
+  });
+}
+
 /** Configurações do site definidas no painel admin (com padrões enquanto carrega). */
 export function useSiteSettings() {
   const [settings, setSettings] = useState<SiteSettings>(cache ?? DEFAULT_SITE_SETTINGS);
@@ -30,6 +46,7 @@ export function useSiteSettings() {
 
   useEffect(() => {
     let alive = true;
+    listenForReturn();
     if (!cache) {
       request ??= fetchSettings().catch(() => DEFAULT_SITE_SETTINGS);
       request.then((s) => {

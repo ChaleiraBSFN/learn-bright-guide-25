@@ -14,9 +14,11 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { formatPlanPrice } from '@/lib/currency';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { useFeature } from "@/hooks/useFeature";
 
 const Buddy = () => {
   const { t, i18n } = useTranslation();
+  const subscriptionFeature = useFeature("subscription");
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -124,6 +126,8 @@ const Buddy = () => {
   }, [user, isBuddy]);
 
   const handleSubscribe = async () => {
+    // Seção "subscription" desligada no painel: mostra o aviso em vez de abrir o pagamento.
+    if (!subscriptionFeature.on) return subscriptionFeature.guard(() => {})();
     if (!user) {
       navigate('/auth');
       return;
@@ -180,6 +184,7 @@ const Buddy = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {subscriptionFeature.dialog}
       <SEO
         path="/buddy"
         title={t('buddy.seoTitle', 'Plano Buddy — Learn Buddy Premium')}

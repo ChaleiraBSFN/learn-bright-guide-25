@@ -12,6 +12,7 @@ import { triggerRateLimit } from "@/components/RateLimitBar";
 import { StudyContent, StudyFormData, StudyPlanContent, StudyPlanFormData } from "@/types/study";
 import { ExerciseContent, ExerciseFormData } from "@/types/exercises";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { useFeature } from "@/hooks/useFeature";
 import { BookOpen, Brain, Sparkles, ArrowLeft, Dumbbell, PenTool, History, Loader2, Languages, CalendarDays, BarChart3, Crown, MessageCircle } from "lucide-react";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 import { Button } from "@/components/ui/button";
@@ -128,6 +129,13 @@ const getSettings = (): PlatformSettings => {
 const Index = () => {
   const navigate = useNavigate();
   const { settings: siteSettings } = useSiteSettings();
+  // Chaves do painel admin: chat some quando desligado; abas mostram o aviso "em desenvolvimento".
+  const chatFeature = useFeature("chat");
+  const exercisesFeature = useFeature("exercises");
+  const planFeature = useFeature("plan");
+  const historyFeature = useFeature("history");
+  const tabFeature = (tab: string) =>
+    tab === "exercises" ? exercisesFeature : tab === "plan" ? planFeature : tab === "history" ? historyFeature : null;
   const deferredReady = useDeferredMount();
   const [isLoading, setIsLoading] = useState(false);
   const [isFinishingStudy, setIsFinishingStudy] = useState(false);
@@ -475,9 +483,8 @@ const Index = () => {
     openWorkspaceTab("plan");
   }, [openWorkspaceTab]);
 
-  const handleQuickChat = useCallback((topic: string) => {
-    navigate("/chat-buddy", { state: { draft: t("quickActions.chatPrompt", { topic }) } });
-  }, [navigate, t]);
+  const handleQuickChat = (topic: string) =>
+    chatFeature.guard(() => navigate("/chat-buddy", { state: { draft: t("quickActions.chatPrompt", { topic }) } }))();
 
 
 
@@ -885,19 +892,20 @@ const Index = () => {
 
               <div className="home-work min-w-0 lg:col-start-1 lg:row-start-2">
               {/* Tabs */}
-              <Tabs id="study-workspace" value={activeTab} onValueChange={(v) => (v === "pro" ? navigate("/pro") : setActiveTab(v))} className="w-full scroll-mt-24">
+              <Tabs id="study-workspace" value={activeTab} onValueChange={(v) => (v === "pro" ? navigate("/pro") : (tabFeature(v)?.guard(() => setActiveTab(v)) ?? (() => setActiveTab(v)))())} className="w-full scroll-mt-24">
                 <div className="mb-3 flex items-end justify-between gap-3">
                   <div>
                     <h2 className="font-display text-xl font-bold sm:text-2xl">{t("workspace.title", "Seu espaço de estudo")}</h2>
                     <p className="text-sm text-muted-foreground">{t("workspace.subtitle", "Escolha o que fazer e digite o tema.")}</p>
                   </div>
-                  <button
+                  {chatFeature.visible && <button
                     type="button"
-                    onClick={() => navigate("/chat-buddy")}
+                    onClick={chatFeature.guard(() => navigate("/chat-buddy"))}
                     className="hidden shrink-0 items-center gap-1.5 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1.5 text-xs font-semibold text-secondary transition-colors hover:bg-secondary/20 sm:inline-flex"
                   >
                     <MessageCircle className="h-3.5 w-3.5" /> {t("workspace.chat", "Prefere conversar?")}
-                  </button>
+                  </button>}
+                  {chatFeature.dialog}{exercisesFeature.dialog}{planFeature.dialog}{historyFeature.dialog}
                 </div>
                 <TabsList className="workspace-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl p-1.5 lg:[&>*]:gap-1.5 lg:[&>*]:px-2 lg:[&>*]:text-[13px] 2xl:[&>*]:px-3 2xl:[&>*]:text-sm">
                   {settings.studyGenEnabled && (

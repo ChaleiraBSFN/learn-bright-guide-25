@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFeature } from "@/hooks/useFeature";
 import { ExerciseContent, ExerciseObjective, ExerciseSubjective } from "@/types/exercises";
 import { CheckCircle, XCircle, Lightbulb, BookOpen, Send, Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ export function ExerciseResult({ content, aiImages, webImages, imagesLoading }: 
   const [correcting, setCorrecting] = useState<Record<number, boolean>>({});
   const [score, setScore] = useState<{ correct: number; total: number } | null>(null);
   const { t, i18n } = useTranslation();
+  const imagesOn = useFeature("images").on;
   const { toast } = useToast();
   const { checkAndUnlock } = useAchievements();
 
@@ -147,11 +149,11 @@ export function ExerciseResult({ content, aiImages, webImages, imagesLoading }: 
       )}
 
       {/* Images */}
-      <ImagesSection
+      {imagesOn && <ImagesSection
         aiImages={aiImages}
         isLoading={imagesLoading}
         tema={content.resumoTema}
-      />
+      />}
 
 
       {/* Score */}

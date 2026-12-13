@@ -357,6 +357,7 @@ const ChatBuddy = () => {
       });
       if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({}));
+        if (err.error === "chat_disabled") throw new Error(tx("O Chat Buddy está desligado no momento. Tente de novo mais tarde."));
         throw new Error(err.error || t("chatBuddy.error", "Falha ao responder."));
       }
 
@@ -536,6 +537,12 @@ const ChatBuddy = () => {
                 highlight={t("chatBuddy.heroTitle2", "qualquer coisa.")}
                 subtitle={t("chatBuddy.heroDesc", "Pergunte sobre matérias, peça exercícios, ajuda com código, roteiros de estudo, ou envie uma foto de um exercício.")}
               />
+              {/* Mensagem de boas-vindas definida no painel admin (Chat Buddy). */}
+              {site.chat.welcome.trim() && (
+                <p className="liquid-glass mx-auto max-w-xl rounded-2xl px-4 py-3 text-center text-sm leading-relaxed" data-testid="chat-welcome">
+                  {tx(site.chat.welcome.trim())}
+                </p>
+              )}
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {suggestions.map((s, i) => {
                   const Icon = SUG_ICONS[i % SUG_ICONS.length];

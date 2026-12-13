@@ -7,8 +7,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useNavigate } from 'react-router-dom';
 import { RewardShopModal } from '@/components/RewardShopModal';
 import { useUnderDevGate } from '@/hooks/useUnderDevGate';
+import { useFeature } from "@/hooks/useFeature";
 
-export const CreditsDisplay = () => {
+const CreditsDisplayContent = () => {
   const { credits, loading } = useCredits();
   const { user } = useAuth();
   const { t } = useTranslation();
@@ -65,3 +66,6 @@ export const CreditsDisplay = () => {
     </>
   );
 };
+
+/** Some quando "Créditos" está desligado em Recursos; a seção "shop" continua abrindo o aviso. */
+export const CreditsDisplay = () => (useFeature("shop").visible ? <CreditsDisplayContent /> : null);

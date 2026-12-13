@@ -2,15 +2,19 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Users, ArrowRight } from 'lucide-react';
+import { useFeature } from "@/hooks/useFeature";
 
 export const CommunityBanner = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const community = useFeature("community");
 
   return (
+    <>
+    {community.dialog}
     <motion.button
       type="button"
-      onClick={() => navigate('/community')}
+      onClick={community.guard(() => navigate('/community'))}
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ scale: 1.01 }}
@@ -38,5 +42,6 @@ export const CommunityBanner = () => {
         </div>
       </div>
     </motion.button>
+    </>
   );
 };

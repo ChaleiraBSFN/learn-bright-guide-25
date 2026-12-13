@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Megaphone, Sparkles, Wrench, Bug } from 'lucide-react';
+import { useFeature } from "@/hooks/useFeature";
 
 const typeIcons: Record<string, any> = {
   feature: Sparkles,
@@ -17,7 +18,7 @@ const typeStyles: Record<string, string> = {
   announcement: 'bg-purple-500/10 border-purple-500/30 text-purple-700',
 };
 
-export const UpdateNoticeBanner = () => {
+const UpdateNoticeBannerContent = () => {
   const { data: notices } = useQuery({
     queryKey: ['update-notices-active'],
     queryFn: async () => {
@@ -61,3 +62,6 @@ export const UpdateNoticeBanner = () => {
     </AnimatePresence>
   );
 };
+
+/** Some quando "Avisos de atualização" está desligado no painel admin. */
+export const UpdateNoticeBanner = () => (useFeature("updateNotices").on ? <UpdateNoticeBannerContent /> : null);

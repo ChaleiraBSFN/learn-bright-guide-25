@@ -41,6 +41,7 @@ export function TodayPanel({ compact = false, side = false }: { compact?: boolea
   const today = dayKey();
   const minutesToday = log.filter((l) => l.date === today).reduce((s, l) => s + l.minutes, 0);
   const { settings } = useSiteSettings();
+  const routineOn = settings.features.routineEnabled;
   const goal = routine?.minutes ?? settings.home.defaultDailyMinutes;
   const goalPct = Math.min(1, minutesToday / goal);
   const bestStreak = Math.max(streak, isSignedIn ? stats.streak : 0);
@@ -130,7 +131,7 @@ export function TodayPanel({ compact = false, side = false }: { compact?: boolea
               <p className="text-sm text-muted-foreground">{tx(status.text)}</p>
             </div>
             <div className={`flex gap-2 ${side ? "lg:w-full" : ""}`}>
-              {routine && (
+              {routine && routineOn && (
                 <button
                   type="button"
                   onClick={() => setSetupOpen(true)}
@@ -140,14 +141,14 @@ export function TodayPanel({ compact = false, side = false }: { compact?: boolea
                   <Settings2 className="h-4 w-4" />
                 </button>
               )}
-              <button
+              {routineOn && <button
                 type="button"
                 onClick={() => (routine ? navigate("/rotina") : setSetupOpen(true))}
                 className={`liquid-btn inline-flex h-10 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 text-sm font-bold text-primary-foreground ${side ? "lg:flex-1" : ""}`}
               >
                 {routine ? <Play className="h-4 w-4" /> : <CalendarCheck className="h-4 w-4" />}
                 {tx(routine ? (doneToday ? "Sessão extra" : "Começar sessão") : "Criar rotina")}
-              </button>
+              </button>}
             </div>
           </div>
 

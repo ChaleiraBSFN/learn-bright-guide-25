@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { useFeature } from "@/hooks/useFeature";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ClipboardCheck, Crown, Dumbbell, Egg, MessagesSquare, Share2, Swords, Timer, Zap, type LucideIcon } from "lucide-react";
 import { shareSite } from "@/lib/share";
@@ -44,6 +45,7 @@ export function StartGrid({ onPractice }: Props) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   const { settings } = useSiteSettings();
+  const chatFeature = useFeature("chat");
   const challenge = dailyChallengeTopic(settings.home.challengeTopics);
   const { isBuddy } = useSubscription();
   const [ask, setAsk] = useState<null | "exam" | "custom">(null);
@@ -82,7 +84,7 @@ export function StartGrid({ onPractice }: Props) {
       desc: "Tire dúvidas, mande foto do exercício.",
       icon: MessagesSquare,
       gradient: "from-secondary/35 to-secondary/5",
-      onClick: () => navigate("/chat-buddy"),
+      onClick: chatFeature.guard(() => navigate("/chat-buddy")),
     },
     {
       key: "practice",
@@ -199,6 +201,7 @@ export function StartGrid({ onPractice }: Props) {
           </form>
         </DialogContent>
       </Dialog>
+      {chatFeature.dialog}
     </section>
   );
 }

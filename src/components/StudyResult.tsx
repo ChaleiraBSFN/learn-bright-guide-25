@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useFeature } from "@/hooks/useFeature";
 import { BookOpen, Clock, Layers, Dumbbell, MessageCircle, ArrowRight, Loader2, Download, Crown, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -70,6 +71,9 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isBuddy } = useSubscription();
+  const imagesOn = useFeature("images").on;
+  const videosOn = useFeature("videos").on;
+  const sourcesOn = useFeature("sources").on;
   // PDF é benefício Pro: baixa um arquivo PDF pronto (capa, seções coloridas, gabarito no fim).
   // Idiomas de outro alfabeto (russo, japonês, chinês) usam a impressão do navegador.
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -110,10 +114,10 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
     add(content.mapaVisual, "mapa", t("result.navMap", "Mapa mental"), "🧠", <MindMapSection data={content.mapaVisual!} aiImages={mindmapImages} imagesLoading={imagesLoading} />);
     add(content.errosComuns, "erros", t("result.navErrors", "Erros comuns"), "⚠️", <ErrorsSection data={content.errosComuns!} />);
     add(content.exercicios, "exercicios", t("result.navExercises", "Exercícios"), "✏️", <ExercisesSection data={content.exercicios!} />);
-    add(!compact || generalAiImages?.length || content.imagensIlustrativas, "imagens", t("result.navImages", "Imagens"), "🖼️", <ImagesSection aiImages={generalAiImages} isLoading={imagesLoading} data={content.imagensIlustrativas} tema={tema} />);
-    add(content.videosRecomendados, "videos", t("result.navVideos", "Vídeos"), "🎬", <VideosSection data={content.videosRecomendados!} tema={tema} />);
+    add(imagesOn && (!compact || generalAiImages?.length || content.imagensIlustrativas), "imagens", t("result.navImages", "Imagens"), "🖼️", <ImagesSection aiImages={generalAiImages} isLoading={imagesLoading} data={content.imagensIlustrativas} tema={tema} />);
+    add(videosOn && content.videosRecomendados, "videos", t("result.navVideos", "Vídeos"), "🎬", <VideosSection data={content.videosRecomendados!} tema={tema} />);
     add(content.planoEstudo, "plano", t("result.navPlan", "Plano"), "📅", <StudyPlanSection data={content.planoEstudo!} onGenerateExercise={onGenerateExercise} isGeneratingExercise={isGeneratingExercise} />);
-    add(content.fontes, "fontes", t("result.navSources", "Fontes"), "🔗", <SourcesSection data={content.fontes!} tema={tema} />);
+    add(sourcesOn && content.fontes, "fontes", t("result.navSources", "Fontes"), "🔗", <SourcesSection data={content.fontes!} tema={tema} />);
   }
   const showBoard = !compact || boardOnly;
   const navParts = showBoard ? [{ id: "quadro", label: t("result.navBoard", "Quadro"), emoji: "🧑‍🏫" }, ...parts] : parts;

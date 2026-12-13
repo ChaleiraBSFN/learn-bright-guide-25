@@ -2045,6 +2045,12 @@
     "O presente de hoje já acabou.": "Today's gift has ended.",
     "Não deu para abrir o presente agora. Tente de novo.": "Couldn't open the gift right now. Try again.",
     "Presente da equipe Learn Buddy": "A gift from the Learn Buddy team",
-    "Um presente chegou para você!": "A gift has arrived for you!"
+    "Um presente chegou para você!": "A gift has arrived for you!",
+    "Em desenvolvimento": "In development",
+    "Recurso indisponível": "Feature unavailable",
+    "Estamos trabalhando nesta funcionalidade. Volte em breve!": "We're working on this feature. Check back soon!",
+    "Este recurso está desligado no momento. Tente de novo mais tarde.": "This feature is turned off right now. Please try again later.",
+    "Saiba mais": "Learn more",
+    "O Chat Buddy está desligado no momento. Tente de novo mais tarde.": "Chat Buddy is turned off right now. Please try again later."
   }
 }

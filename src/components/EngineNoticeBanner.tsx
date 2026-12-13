@@ -4,8 +4,9 @@ import { AlertTriangle, XCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
+import { useFeature } from "@/hooks/useFeature";
 
-export const EngineNoticeBanner = () => {
+const EngineNoticeBannerContent = () => {
   const { data: notices } = useActiveNotices();
   const { t, i18n } = useTranslation();
   const [translatedMessages, setTranslatedMessages] = useState<Record<string, string>>({});
@@ -132,3 +133,6 @@ export const EngineNoticeBanner = () => {
     </AnimatePresence>
   );
 };
+
+/** Some quando a seção "engine_status" está desligada no painel admin. */
+export const EngineNoticeBanner = () => (useFeature("engineStatus").on ? <EngineNoticeBannerContent /> : null);

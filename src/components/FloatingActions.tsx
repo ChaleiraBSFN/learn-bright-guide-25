@@ -15,8 +15,7 @@ import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { openAppDownload } from '@/lib/appDownload';
 import { useFullscreen } from '@/hooks/useFullscreen';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useSectionFlag } from '@/hooks/useSectionFlag';
-import { useUnderDevGate } from '@/hooks/useUnderDevGate';
+import { useFeature } from '@/hooks/useFeature';
 import { RewardShopModal } from '@/components/RewardShopModal';
 
 interface FloatingActionsProps {
@@ -33,20 +32,20 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
   const [showTrail, setShowTrail] = useState(false);
   const [showRanking, setShowRanking] = useState(false);
   const [showShop, setShowShop] = useState(false);
-  const shopFlag = useSectionFlag('shop').flag;
-  const trailGate = useUnderDevGate('trail');
-  const rankingGate = useUnderDevGate('ranking');
-  const communityGate = useUnderDevGate('community');
-  const chatBuddyGate = useUnderDevGate('chat_buddy');
-  const groupsGate = useUnderDevGate('study_groups');
-  const shopGate = useUnderDevGate('shop');
+  // Cada botão segue o painel admin: "Recursos" esconde; "Seções em desenvolvimento" mostra o aviso.
+  const trailGate = useFeature('trail');
+  const rankingGate = useFeature('ranking');
+  const communityGate = useFeature('community');
+  const chatBuddyGate = useFeature('chat');
+  const groupsGate = useFeature('groups');
+  const shopGate = useFeature('shop');
+  const trailEnabled = trailGate.visible;
+  const rankingEnabled = rankingGate.visible;
+  const groupsEnabled = groupsGate.visible;
   const [isInstalled] = useState(
     window.matchMedia('(display-mode: standalone)').matches
   );
   
-  const [rankingEnabled, setRankingEnabled] = useState(true);
-  const [trailEnabled, setTrailEnabled] = useState(true);
-  const [groupsEnabled, setGroupsEnabled] = useState(true);
   const [collapsed, setCollapsed] = useState(() => showSideActions || (typeof window !== 'undefined' && window.innerWidth < 768));
 
   // A completed result starts with only the reopen control visible.
@@ -72,34 +71,6 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
   }, [shopGate]);
 
 
-  useEffect(() => {
-    const checkSettings = () => {
-      const stored = localStorage.getItem('lb_platform_settings');
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed.rankingEnabled !== undefined) {
-            setRankingEnabled(parsed.rankingEnabled);
-          }
-          if (parsed.trailEnabled !== undefined) {
-            setTrailEnabled(parsed.trailEnabled);
-          }
-          if (parsed.groupsEnabled !== undefined) {
-            setGroupsEnabled(parsed.groupsEnabled);
-          }
-        } catch (e) {}
-      }
-    };
-    checkSettings();
-    window.addEventListener('storage', checkSettings);
-    window.addEventListener('lb_settings_changed', checkSettings);
-    const interval = setInterval(checkSettings, 15000);
-    return () => {
-      window.removeEventListener('storage', checkSettings);
-      window.removeEventListener('lb_settings_changed', checkSettings);
-      clearInterval(interval);
-    };
-  }, []);
 
   // Ações do dock mobile (Liquid Glass, na parte de baixo)
   const dockItems = [
@@ -115,13 +86,13 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
       label: tx('Buddys'),
       onClick: () => navigate('/buddys'),
     },
-    {
+    shopGate.visible && {
       key: 'shop',
       icon: <Coins className="h-5 w-5 text-amber-500" />,
       label: t('rewardShop.short', 'Créditos'),
       onClick: shopGate.guard(() => setShowShop(true)),
     },
-    {
+    chatBuddyGate.visible && {
       key: 'chat',
       icon: <img src={learnBuddyLogo} alt="" className="h-6 w-6 rounded-md object-cover" />,
       label: t('chatBuddy.short', 'Perguntar'),
@@ -144,7 +115,7 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
       icon: <Users className="h-5 w-5 text-cyan-500" />,
       label: t('groups.short', 'Salas'),
       onClick: groupsGate.guard(() => {
-        if (groupsGate.enabled) window.dispatchEvent(new CustomEvent('open_study_groups'));
+        if (groupsGate.on) window.dispatchEvent(new CustomEvent('open_study_groups'));
       }),
     },
     !isInstalled && {
@@ -280,6 +251,7 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
         </Tooltip>
 
         {/* Reward shop / mercadinho */}
+        {shopGate.visible && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -296,6 +268,7 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
             {t('rewardShop.title', 'Mercadinho de créditos')}
           </TooltipContent>
         </Tooltip>
+        )}
 
         {rankingEnabled && (
           <Tooltip>
@@ -334,6 +307,7 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
         </Tooltip>
 
         {/* Chat Buddy */}
+        {chatBuddyGate.visible && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -348,11 +322,12 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
           </TooltipTrigger>
           <TooltipContent side="left">{t('chatBuddy.tooltip', 'Chat com Learn Buddy')}</TooltipContent>
         </Tooltip>
+        )}
 
 
         {/* Study Groups */}
         {groupsEnabled && (
-          groupsGate.enabled ? (
+          groupsGate.on ? (
             <StudyGroups />
           ) : (
             <Tooltip>
@@ -404,7 +379,7 @@ export const FloatingActions = ({ showSideActions = false }: FloatingActionsProp
       {/* Reward Shop Modal */}
       <RewardShopModal open={showShop} onOpenChange={setShowShop} />
 
-      {groupsEnabled && groupsGate.enabled && showBottomDock && <StudyGroups hidden />}
+      {groupsEnabled && groupsGate.on && showBottomDock && <StudyGroups hidden />}
 
       {/* Under-development dialogs (shown when admin disables a section) */}
       {trailGate.dialog}

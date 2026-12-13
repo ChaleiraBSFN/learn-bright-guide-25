@@ -144,6 +144,25 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // Chaves do painel admin ("Recursos" → Chat Buddy e a seção chat_buddy). Lida em paralelo com o corpo
+    // do pedido; se a leitura falhar, o chat segue ligado para não derrubar o serviço por engano.
+    const chatEnabledCheck = (async (): Promise<boolean> => {
+      try {
+        const sc = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+        const [settings, flag] = await Promise.all([
+          sc.from("ai_config").select("config_data").eq("section", "site_settings").eq("sort_order", 0).maybeSingle(),
+          sc.from("section_flags").select("enabled").eq("section_key", "chat_buddy").maybeSingle(),
+        ]);
+        const features = (settings.data?.config_data as { features?: { chatEnabled?: unknown } } | null)?.features;
+        if (features?.chatEnabled === false) return false;
+        if (flag.data?.enabled === false) return false;
+        return true;
+      } catch (e) {
+        console.error("[chat-buddy] feature check error", e);
+        return true;
+      }
+    })();
+
     // Login + limite de uso rodam EM PARALELO com a chamada à IA (antes eram 2 idas e voltas em série).
     const rateLimitCheck = (async (): Promise<boolean> => {
       try {
@@ -234,6 +253,11 @@ serve(async (req) => {
       }
       return null;
     };
+
+    // Chat desligado no painel admin: recusa antes de gastar cota da IA.
+    if (!(await chatEnabledCheck)) {
+      return new Response(JSON.stringify({ error: "chat_disabled" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Corrida: dispara 2 tentativas em paralelo; a primeira que começar a responder vence.
     // Cada rodada tem limite de 12s para os cabeçalhos chegarem (antes uma chave travada segurava tudo).

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { BuddyArt, EggArt } from "./BuddyArt";
 import { RARITY, TIERS, speciesById, type TierKey } from "@/lib/buddys";
 import { tx } from "@/i18n/tx";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 /** Buddy de exemplo que cada ovo pode chocar. */
 const SAMPLE: Record<TierKey, { id: string; shiny?: boolean }> = {
@@ -20,6 +21,7 @@ const SAMPLE: Record<TierKey, { id: string; shiny?: boolean }> = {
 /** Banner que passa sozinho mostrando cada ovo por tempo de estudo e o Buddy que ele choca. */
 export function BuddysBanner({ className = "" }: { className?: string }) {
   const navigate = useNavigate();
+  const routineOn = useSiteSettings().settings.features.routineEnabled;
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -68,7 +70,7 @@ export function BuddysBanner({ className = "" }: { className?: string }) {
         </div>
       </div>
       <div className="relative mt-4 flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="hero" className="gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar e chocar")}</Button>
+        {routineOn && <Button size="sm" variant="hero" className="gap-1.5 rounded-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar e chocar")}</Button>}
         <Button size="sm" variant="outline" className="rounded-full" onClick={() => navigate("/buddys")}>{tx("Ver meus Buddys")}</Button>
         <div className="ml-auto flex items-center gap-1">
           <button type="button" aria-label={tx("Anterior")} onClick={() => go(-1)} className="grid h-8 w-8 place-items-center rounded-full bg-card/70 ring-1 ring-foreground/10 active:scale-95"><ChevronLeft className="h-4 w-4" /></button>

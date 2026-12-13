@@ -9,6 +9,7 @@ import {
   Users, Sparkles, Megaphone, Trophy, BookOpen, Brain, Dumbbell,
   Map, Coins, Heart, Star, Zap, ArrowRight, Download, Loader2,
 } from 'lucide-react';
+import { useFeature } from "@/hooks/useFeature";
 
 const iconMap: Record<string, any> = {
   users: Users, sparkles: Sparkles, megaphone: Megaphone, trophy: Trophy,
@@ -146,7 +147,7 @@ const loadingLabels: Record<string, string> = {
   'ru': 'Перевод баннеров...',
 };
 
-export const PromoBanners = () => {
+const PromoBannersContent = () => {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
   const lang = i18n.language || 'pt-BR';
@@ -286,3 +287,6 @@ export const PromoBanners = () => {
     </div>
   );
 };
+
+/** Some quando a seção "promo_banners" está desligada no painel admin. */
+export const PromoBanners = () => (useFeature("promoBanners").on ? <PromoBannersContent /> : null);

@@ -2051,6 +2051,12 @@
     "O presente de hoje já acabou.": "Das heutige Geschenk ist vorbei.",
     "Não deu para abrir o presente agora. Tente de novo.": "Das Geschenk konnte gerade nicht geöffnet werden. Versuch es noch mal.",
     "Presente da equipe Learn Buddy": "Geschenk vom Learn-Buddy-Team",
-    "Um presente chegou para você!": "Ein Geschenk ist für dich angekommen!"
+    "Um presente chegou para você!": "Ein Geschenk ist für dich angekommen!",
+    "Em desenvolvimento": "In Entwicklung",
+    "Recurso indisponível": "Funktion nicht verfügbar",
+    "Estamos trabalhando nesta funcionalidade. Volte em breve!": "Wir arbeiten an dieser Funktion. Schau bald wieder vorbei!",
+    "Este recurso está desligado no momento. Tente de novo mais tarde.": "Diese Funktion ist gerade deaktiviert. Bitte versuche es später erneut.",
+    "Saiba mais": "Mehr erfahren",
+    "O Chat Buddy está desligado no momento. Tente de novo mais tarde.": "Der Chat Buddy ist gerade deaktiviert. Bitte versuche es später erneut."
   }
 }

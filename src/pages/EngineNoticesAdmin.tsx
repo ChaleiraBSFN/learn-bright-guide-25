@@ -11,6 +11,23 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { SEO } from '@/components/SEO';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+
+// Motores padrão (os mesmos da migração original). Se a tabela estiver vazia, o painel recria.
+const DEFAULT_ENGINES: { engine_key: string; engine_name: string }[] = [
+  { engine_key: 'content_engine', engine_name: 'Motor de Conteúdo' },
+  { engine_key: 'exercise_engine', engine_name: 'Motor de Exercícios' },
+  { engine_key: 'correction_engine', engine_name: 'Motor de Correção' },
+  { engine_key: 'image_engine', engine_name: 'Motor de Imagens' },
+  { engine_key: 'translation_engine', engine_name: 'Motor de Tradução' },
+  { engine_key: 'auth', engine_name: 'Autenticação' },
+  { engine_key: 'database', engine_name: 'Banco de Dados' },
+  { engine_key: 'realtime', engine_name: 'Tempo Real' },
+  { engine_key: 'storage', engine_name: 'Armazenamento' },
+  { engine_key: 'cdn', engine_name: 'CDN Global' },
+  { engine_key: 'rate_limit', engine_name: 'Rate Limiting' },
+];
 import {
   ArrowLeft, Shield, Loader2, CheckCircle2, AlertTriangle, XCircle,
   BookOpen, PenTool, Brain, Image, Languages, Lock, Database, Wifi,
@@ -152,6 +169,20 @@ const EngineNoticesAdmin = () => {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: adminLoading } = useAdmin();
   const { data: notices, isLoading } = useEngineNotices();
+  const queryClient = useQueryClient();
+  const [seedError, setSeedError] = useState<string | null>(null);
+
+  // Cria os motores que faltam (o banco só aceita a inserção de quem é admin).
+  useEffect(() => {
+    if (!isAdmin || !notices) return;
+    const have = new Set(notices.map((n) => n.engine_key));
+    const missing = DEFAULT_ENGINES.filter((e) => !have.has(e.engine_key)).map((e) => ({ ...e, status: 'active' }));
+    if (missing.length === 0) return;
+    supabase.from('engine_notices').upsert(missing, { onConflict: 'engine_key', ignoreDuplicates: true }).then(({ error }) => {
+      if (error) setSeedError(error.message);
+      else queryClient.invalidateQueries({ queryKey: ['engine-notices'] });
+    });
+  }, [isAdmin, notices, queryClient]);
 
   useEffect(() => {
     if (!authLoading && !user) navigate('/auth');
@@ -189,6 +220,11 @@ const EngineNoticesAdmin = () => {
           Gerencie o status dos motores da IA e crie avisos que aparecerão na tela inicial para os usuários.
         </p>
 
+        {seedError && (
+          <p className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            Não foi possível criar a lista de motores: {seedError}
+          </p>
+        )}
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
           {notices?.map((notice) => (
             <EngineNoticeCard key={notice.id} notice={notice} />

@@ -17,6 +17,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { useFeature } from "@/hooks/useFeature";
 
 const ICON_MAP: Record<string, typeof BookOpen> = {
   "book-open": BookOpen,
@@ -148,7 +149,7 @@ const exemplosLabels: Record<string, string> = {
   'ru': 'Примеры',
 };
 
-export function FeatureCarousel() {
+function FeatureCarouselContent() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const lang = i18n.language || 'pt-BR';
@@ -433,4 +434,8 @@ function FeatureCard({ feature, current, position, ctaLabel, onOpen }: {
       </span>
     </button>
   );
+}
+/** Some quando a seção "carousel" está desligada no painel admin. */
+export function FeatureCarousel() {
+  return useFeature("carousel").on ? <FeatureCarouselContent /> : null;
 }

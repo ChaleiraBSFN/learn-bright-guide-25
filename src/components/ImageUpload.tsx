@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Camera, X, Image as ImageIcon, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { tx } from "@/i18n/tx";
+import { useFeature } from "@/hooks/useFeature";
 
 interface ImageUploadProps {
   onImageChange: (base64: string | undefined) => void;
   disabled?: boolean;
 }
 
-export function ImageUpload({ onImageChange, disabled }: ImageUploadProps) {
+function ImageUploadContent({ onImageChange, disabled }: ImageUploadProps) {
   const [preview, setPreview] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -115,4 +116,9 @@ export function ImageUpload({ onImageChange, disabled }: ImageUploadProps) {
       )}
     </div>
   );
+}
+
+/** Envio de foto (OCR): some quando a seção "image_ocr" está desligada no painel admin. */
+export function ImageUpload(props: ImageUploadProps) {
+  return useFeature("imageOcr").on ? <ImageUploadContent {...props} /> : null;
 }

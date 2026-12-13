@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFeature } from "@/hooks/useFeature";
 
 interface StudyQuickActionsProps {
   studyEnabled: boolean;
@@ -49,9 +50,10 @@ export default function StudyQuickActions({
   const { t } = useTranslation();
   const [topic, setTopic] = useState("");
   const cleanTopic = topic.trim();
+  const chatVisible = useFeature("chat").visible;
   const handlers = { summary: onSummary, practice: onPractice, plan: onPlan, chat: onChat };
   const actions = ACTIONS.filter((action) =>
-    action.key === "summary" ? studyEnabled : action.key === "practice" ? exercisesEnabled : true,
+    action.key === "summary" ? studyEnabled : action.key === "practice" ? exercisesEnabled : action.key === "chat" ? chatVisible : true,
   );
 
   return (

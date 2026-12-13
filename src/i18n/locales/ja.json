@@ -2051,6 +2051,12 @@
     "O presente de hoje já acabou.": "今日のプレゼントは終了しました。",
     "Não deu para abrir o presente agora. Tente de novo.": "今はプレゼントを開けられませんでした。もう一度試してね。",
     "Presente da equipe Learn Buddy": "Learn Buddyチームからのプレゼント",
-    "Um presente chegou para você!": "あなたにプレゼントが届きました！"
+    "Um presente chegou para você!": "あなたにプレゼントが届きました！",
+    "Em desenvolvimento": "開発中",
+    "Recurso indisponível": "この機能は利用できません",
+    "Estamos trabalhando nesta funcionalidade. Volte em breve!": "この機能は現在準備中です。また後でお越しください！",
+    "Este recurso está desligado no momento. Tente de novo mais tarde.": "この機能は現在オフになっています。後でもう一度お試しください。",
+    "Saiba mais": "詳しく見る",
+    "O Chat Buddy está desligado no momento. Tente de novo mais tarde.": "Chat Buddy は現在オフになっています。後でもう一度お試しください。"
   }
 }

@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { ArrowLeft, Loader2, Save, ToggleLeft } from 'lucide-react';
 import { SEO } from '@/components/SEO';
+import { SECTION_KEYS } from '@/lib/featureGates';
 import {
   Select,
   SelectContent,
@@ -32,6 +33,28 @@ const PRESET_DESTINATIONS: { value: string; label: string }[] = [
   { value: '/auth', label: 'Entrar / Cadastro' },
   { value: '/privacy', label: 'Política de privacidade' },
 ];
+
+// Nome de cada seção como aparece no site (só as que existem; chaves antigas, como pix, ficam de fora).
+const SECTION_LABELS: Record<string, string> = {
+  chat_buddy: 'Chat Buddy',
+  exercises: 'Aba Exercícios',
+  study_plan: 'Aba Plano de estudos',
+  history: 'Aba Histórico',
+  trail: 'Trilha de conquistas',
+  ranking: 'Ranking',
+  study_groups: 'Grupos / salas de estudo',
+  community: 'Comunidade',
+  shop: 'Mercadinho de créditos',
+  carousel: 'Carrossel da página inicial',
+  promo_banners: 'Banners promocionais',
+  engine_status: 'Faixa de status dos motores',
+  subscription: 'Assinatura (botão de pagar o Pro)',
+  password_recovery: 'Recuperar senha',
+  image_ocr: 'Enviar foto do exercício',
+  external_sources: 'Fontes no resultado do estudo',
+  images_section: 'Imagens no resultado',
+  videos_section: 'Vídeos no resultado',
+};
 
 type Flag = {
   id: string;
@@ -65,7 +88,7 @@ const SectionFlagsAdmin = () => {
       .from('section_flags')
       .select('*')
       .order('section_key');
-    setFlags((data as Flag[]) || []);
+    setFlags(((data as Flag[]) || []).filter((f) => SECTION_KEYS.includes(f.section_key)));
     setLoading(false);
   };
 
@@ -92,6 +115,18 @@ const SectionFlagsAdmin = () => {
     setSavingId(null);
     if (error) toast.error(error.message);
     else toast.success(t('adminSections.saved', 'Salvo!'));
+  };
+
+  // A chave salva na hora: antes só mudava na tela e era preciso clicar em "Salvar" no cartão.
+  const saveEnabled = async (flag: Flag, enabled: boolean) => {
+    update(flag.id, { enabled });
+    const { error } = await supabase.from('section_flags').update({ enabled }).eq('id', flag.id);
+    if (error) {
+      update(flag.id, { enabled: !enabled });
+      toast.error(error.message);
+    } else {
+      toast.success(enabled ? 'Seção ativada para todos' : 'Seção marcada como em desenvolvimento');
+    }
   };
 
   const toggleAll = async (enabled: boolean) => {
@@ -153,9 +188,8 @@ const SectionFlagsAdmin = () => {
             <Card key={flag.id} className="p-4">
               <div className="flex items-start justify-between mb-4 gap-4">
                 <div>
-                  <div className="font-mono text-sm font-bold text-primary">
-                    {flag.section_key}
-                  </div>
+                  <div className="text-sm font-bold">{SECTION_LABELS[flag.section_key] ?? flag.section_key}</div>
+                  <div className="font-mono text-xs text-muted-foreground">{flag.section_key}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Label className="text-sm">
@@ -165,7 +199,7 @@ const SectionFlagsAdmin = () => {
                   </Label>
                   <Switch
                     checked={flag.enabled}
-                    onCheckedChange={(v) => update(flag.id, { enabled: v })}
+                    onCheckedChange={(v) => void saveEnabled(flag, v)}
                   />
                 </div>
               </div>

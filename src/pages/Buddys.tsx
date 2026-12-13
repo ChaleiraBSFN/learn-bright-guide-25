@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, BookOpen, ChevronRight, Crown, Egg, Flame, Gift, Info, Lock, Medal, Play, Sparkles, Star, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ const timeLabel = (min: number) => (min >= 120 ? tx("2 h ou mais") : `${min} min
 
 export default function Buddys() {
   const navigate = useNavigate();
+  const routineOn = useSiteSettings().settings.features.routineEnabled;
   const reduce = useReducedMotion();
   const { isBuddy } = useSubscription();
   const { uid, state } = useBuddys();
@@ -157,7 +159,7 @@ export default function Buddys() {
                 {collectionBonus(state) > 0 && <p className="text-[11px] text-muted-foreground">{tx("Inclui +{n}% de XP pelo tamanho da coleção.").replace("{n}", String(collectionBonus(state)))}</p>}
                 <p className="text-[11px] font-semibold text-primary">{tx("Troque quando quiser: toque em qualquer Buddy da coleção e escolha “Escolher como companheiro”.")}</p>
               </div>
-              <Button variant="hero" className="shrink-0 gap-1.5 rounded-full 2xl:w-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
+              {routineOn && <Button variant="hero" className="shrink-0 gap-1.5 rounded-full 2xl:w-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>}
             </>
           ) : (
             <>
@@ -167,7 +169,7 @@ export default function Buddys() {
                 <p className="text-sm text-muted-foreground">{tx("Estude {n} minutos ou mais com o cronômetro da rotina e choque seu primeiro companheiro.").replace("{n}", String(MIN_SESSION))}</p>
                 <button type="button" onClick={() => openGuide()} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">{tx("Veja como funcionam os ovos")}<ChevronRight className="h-4 w-4" /></button>
               </div>
-              <Button variant="hero" className="shrink-0 gap-1.5 rounded-full 2xl:w-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>
+              {routineOn && <Button variant="hero" className="shrink-0 gap-1.5 rounded-full 2xl:w-full" onClick={() => navigate("/rotina")}><Play className="h-4 w-4" />{tx("Estudar agora")}</Button>}
             </>
           )}
         </motion.section>

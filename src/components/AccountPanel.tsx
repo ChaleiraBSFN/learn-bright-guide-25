@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import StatsPanel from "@/components/StatsPanel";
 import { ProgressTrail } from "@/components/ProgressTrail";
 import { RankingDialog } from "@/components/RankingDialog";
+import { useFeature } from "@/hooks/useFeature";
 import type { ExerciseFormData } from "@/types/exercises";
 
 interface AccountPanelProps {
@@ -20,6 +21,8 @@ export default function AccountPanel({ onCreateExam, isCreatingExam }: AccountPa
   const { t } = useTranslation();
   const [showTrail, setShowTrail] = useState(false);
   const [showRanking, setShowRanking] = useState(false);
+  const trailFeature = useFeature("trail");
+  const rankingFeature = useFeature("ranking");
 
   const [tema, setTema] = useState("");
   const [quantidade, setQuantidade] = useState("10");
@@ -51,10 +54,10 @@ export default function AccountPanel({ onCreateExam, isCreatingExam }: AccountPa
       </section>
 
       {/* Trilha e ranking */}
-      <section className="grid gap-3 sm:grid-cols-2">
-        <button
+      {(trailFeature.visible || rankingFeature.visible) && <section className="grid gap-3 sm:grid-cols-2">
+        {trailFeature.visible && <button
           type="button"
-          onClick={() => setShowTrail(true)}
+          onClick={trailFeature.guard(() => setShowTrail(true))}
           className="depth-card flex items-center gap-3 p-5 text-left transition-transform active:scale-[0.98]"
         >
           <Map className="h-6 w-6 shrink-0 text-primary" />
@@ -64,10 +67,10 @@ export default function AccountPanel({ onCreateExam, isCreatingExam }: AccountPa
               {t("account.trailDesc", "Veja seus desafios concluídos e os próximos.")}
             </span>
           </span>
-        </button>
-        <button
+        </button>}
+        {rankingFeature.visible && <button
           type="button"
-          onClick={() => setShowRanking(true)}
+          onClick={rankingFeature.guard(() => setShowRanking(true))}
           className="depth-card flex items-center gap-3 p-5 text-left transition-transform active:scale-[0.98]"
         >
           <Trophy className="h-6 w-6 shrink-0 text-yellow-500" />
@@ -77,8 +80,9 @@ export default function AccountPanel({ onCreateExam, isCreatingExam }: AccountPa
               {t("account.rankingDesc", "Compare seu progresso com outros estudantes.")}
             </span>
           </span>
-        </button>
-      </section>
+        </button>}
+      </section>}
+      {trailFeature.dialog}{rankingFeature.dialog}
 
       {/* Criar prova */}
       <section className="liquid-glass p-5 md:p-6">
