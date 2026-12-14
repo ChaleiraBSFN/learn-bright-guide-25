@@ -2113,6 +2113,23 @@
     "Resgatado ✓": "Abgeholt ✓",
     "Resgatar o {nome}": "{nome} abholen",
     "Você já resgatou o Buddy deste evento.": "Du hast den Buddy dieses Events schon abgeholt.",
-    "O resgate deste evento não está disponível agora.": "Das Abholen für dieses Event ist gerade nicht verfügbar."
+    "O resgate deste evento não está disponível agora.": "Das Abholen für dieses Event ist gerade nicht verfügbar.",
+    "Estudar por foto": "Mit einem Foto lernen",
+    "Mande a foto de uma lista, prova, livro ou caderno. O Buddy lê as perguntas e monta a sessão.": "Schick ein Foto von einem Arbeitsblatt, Test, Buch oder Heft. Buddy liest die Fragen und baut die Sitzung.",
+    "Lendo a foto…": "Foto wird gelesen…",
+    "Enviar foto": "Foto senden",
+    "{n} pergunta(s) encontrada(s)": "{n} Frage(n) gefunden",
+    "Não achei perguntas na foto, mas dá para treinar o tema.": "Ich habe keine Fragen auf dem Foto gefunden, aber du kannst das Thema üben.",
+    "Responder estas perguntas": "Diese Fragen beantworten",
+    "Gerar exercícios novos": "Neue Übungen erstellen",
+    "Outra foto": "Anderes Foto",
+    "Escolha uma foto de até 15 MB.": "Wähle ein Foto bis 15 MB.",
+    "Não consegui abrir esta foto. Tente outra.": "Ich konnte dieses Foto nicht öffnen. Versuch ein anderes.",
+    "Não consegui ler a foto": "Ich konnte das Foto nicht lesen",
+    "Não consegui entender a foto. Tente uma foto mais nítida.": "Ich habe das Foto nicht verstanden. Versuch ein schärferes.",
+    "Envie uma foto em JPG, PNG ou WEBP.": "Schick ein Foto als JPG, PNG oder WEBP.",
+    "Não consegui falar com o Buddy agora. Tente de novo.": "Ich erreiche Buddy gerade nicht. Versuch es noch einmal.",
+    "Muitas perguntas ao mesmo tempo. Tente de novo em instantes.": "Zu viele Fragen gleichzeitig. Versuch es gleich noch einmal.",
+    "Serviço indisponível.": "Dienst nicht verfügbar."
   }
 }

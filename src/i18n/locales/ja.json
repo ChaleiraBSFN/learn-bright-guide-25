@@ -2113,6 +2113,23 @@
     "Resgatado ✓": "受け取り済み ✓",
     "Resgatar o {nome}": "{nome}を受け取る",
     "Você já resgatou o Buddy deste evento.": "このイベントのBuddyはもう受け取りました。",
-    "O resgate deste evento não está disponível agora.": "このイベントの受け取りは今はできません。"
+    "O resgate deste evento não está disponível agora.": "このイベントの受け取りは今はできません。",
+    "Estudar por foto": "写真で勉強",
+    "Mande a foto de uma lista, prova, livro ou caderno. O Buddy lê as perguntas e monta a sessão.": "プリント、テスト、教科書、ノートの写真を送ってください。Buddyが問題を読んでセッションを作ります。",
+    "Lendo a foto…": "写真を読み取り中…",
+    "Enviar foto": "写真を送る",
+    "{n} pergunta(s) encontrada(s)": "{n}問見つかりました",
+    "Não achei perguntas na foto, mas dá para treinar o tema.": "写真に問題は見つかりませんでしたが、このテーマで練習できます。",
+    "Responder estas perguntas": "この問題に答える",
+    "Gerar exercícios novos": "新しい問題を作る",
+    "Outra foto": "別の写真",
+    "Escolha uma foto de até 15 MB.": "15MBまでの写真を選んでください。",
+    "Não consegui abrir esta foto. Tente outra.": "この写真を開けませんでした。別の写真をお試しください。",
+    "Não consegui ler a foto": "写真を読み取れませんでした",
+    "Não consegui entender a foto. Tente uma foto mais nítida.": "写真を理解できませんでした。もっと鮮明な写真をお試しください。",
+    "Envie uma foto em JPG, PNG ou WEBP.": "JPG、PNG、WEBPの写真を送ってください。",
+    "Não consegui falar com o Buddy agora. Tente de novo.": "今はBuddyにつながりません。もう一度お試しください。",
+    "Muitas perguntas ao mesmo tempo. Tente de novo em instantes.": "同時に質問が多すぎます。少し待ってからお試しください。",
+    "Serviço indisponível.": "サービスを利用できません。"
   }
 }

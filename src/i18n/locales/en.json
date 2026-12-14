@@ -2107,6 +2107,23 @@
     "Resgatado ✓": "Claimed ✓",
     "Resgatar o {nome}": "Claim {nome}",
     "Você já resgatou o Buddy deste evento.": "You already claimed this event's Buddy.",
-    "O resgate deste evento não está disponível agora.": "This event's claim isn't available right now."
+    "O resgate deste evento não está disponível agora.": "This event's claim isn't available right now.",
+    "Estudar por foto": "Study from a photo",
+    "Mande a foto de uma lista, prova, livro ou caderno. O Buddy lê as perguntas e monta a sessão.": "Send a photo of a worksheet, test, book or notebook. Buddy reads the questions and builds the session.",
+    "Lendo a foto…": "Reading the photo…",
+    "Enviar foto": "Send photo",
+    "{n} pergunta(s) encontrada(s)": "{n} question(s) found",
+    "Não achei perguntas na foto, mas dá para treinar o tema.": "I found no questions in the photo, but you can still practice the topic.",
+    "Responder estas perguntas": "Answer these questions",
+    "Gerar exercícios novos": "Generate new exercises",
+    "Outra foto": "Another photo",
+    "Escolha uma foto de até 15 MB.": "Choose a photo up to 15 MB.",
+    "Não consegui abrir esta foto. Tente outra.": "I couldn't open this photo. Try another one.",
+    "Não consegui ler a foto": "I couldn't read the photo",
+    "Não consegui entender a foto. Tente uma foto mais nítida.": "I couldn't understand the photo. Try a sharper one.",
+    "Envie uma foto em JPG, PNG ou WEBP.": "Send a JPG, PNG or WEBP photo.",
+    "Não consegui falar com o Buddy agora. Tente de novo.": "I can't reach Buddy right now. Try again.",
+    "Muitas perguntas ao mesmo tempo. Tente de novo em instantes.": "Too many questions at once. Try again in a moment.",
+    "Serviço indisponível.": "Service unavailable."
   }
 }

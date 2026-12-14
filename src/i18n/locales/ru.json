@@ -2117,6 +2117,23 @@
     "Resgatado ✓": "Получено ✓",
     "Resgatar o {nome}": "Забрать {nome}",
     "Você já resgatou o Buddy deste evento.": "Ты уже забрал Buddy этого события.",
-    "O resgate deste evento não está disponível agora.": "Получение по этому событию сейчас недоступно."
+    "O resgate deste evento não está disponível agora.": "Получение по этому событию сейчас недоступно.",
+    "Estudar por foto": "Учиться по фото",
+    "Mande a foto de uma lista, prova, livro ou caderno. O Buddy lê as perguntas e monta a sessão.": "Отправь фото листка с заданиями, контрольной, учебника или тетради. Buddy прочитает вопросы и соберёт занятие.",
+    "Lendo a foto…": "Читаю фото…",
+    "Enviar foto": "Отправить фото",
+    "{n} pergunta(s) encontrada(s)": "Найдено вопросов: {n}",
+    "Não achei perguntas na foto, mas dá para treinar o tema.": "На фото нет вопросов, но можно потренироваться по теме.",
+    "Responder estas perguntas": "Ответить на эти вопросы",
+    "Gerar exercícios novos": "Создать новые упражнения",
+    "Outra foto": "Другое фото",
+    "Escolha uma foto de até 15 MB.": "Выбери фото до 15 МБ.",
+    "Não consegui abrir esta foto. Tente outra.": "Не удалось открыть это фото. Попробуй другое.",
+    "Não consegui ler a foto": "Не удалось прочитать фото",
+    "Não consegui entender a foto. Tente uma foto mais nítida.": "Не удалось понять фото. Попробуй более чёткое.",
+    "Envie uma foto em JPG, PNG ou WEBP.": "Отправь фото в формате JPG, PNG или WEBP.",
+    "Não consegui falar com o Buddy agora. Tente de novo.": "Сейчас не удаётся связаться с Buddy. Попробуй ещё раз.",
+    "Muitas perguntas ao mesmo tempo. Tente de novo em instantes.": "Слишком много вопросов сразу. Попробуй через минуту.",
+    "Serviço indisponível.": "Сервис недоступен."
   }
 }

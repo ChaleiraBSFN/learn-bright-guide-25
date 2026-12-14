@@ -2113,6 +2113,23 @@
     "Resgatado ✓": "已领取 ✓",
     "Resgatar o {nome}": "领取 {nome}",
     "Você já resgatou o Buddy deste evento.": "你已经领取过这个活动的 Buddy。",
-    "O resgate deste evento não está disponível agora.": "该活动目前无法领取。"
+    "O resgate deste evento não está disponível agora.": "该活动目前无法领取。",
+    "Estudar por foto": "拍照学习",
+    "Mande a foto de uma lista, prova, livro ou caderno. O Buddy lê as perguntas e monta a sessão.": "发送练习纸、试卷、课本或笔记本的照片。Buddy 会读取题目并安排学习。",
+    "Lendo a foto…": "正在读取照片…",
+    "Enviar foto": "发送照片",
+    "{n} pergunta(s) encontrada(s)": "找到 {n} 道题",
+    "Não achei perguntas na foto, mas dá para treinar o tema.": "照片里没有找到题目，但你仍可以练习这个主题。",
+    "Responder estas perguntas": "回答这些题目",
+    "Gerar exercícios novos": "生成新练习",
+    "Outra foto": "换一张照片",
+    "Escolha uma foto de até 15 MB.": "请选择不超过 15 MB 的照片。",
+    "Não consegui abrir esta foto. Tente outra.": "无法打开这张照片，请换一张。",
+    "Não consegui ler a foto": "无法读取照片",
+    "Não consegui entender a foto. Tente uma foto mais nítida.": "看不懂这张照片，请换一张更清晰的。",
+    "Envie uma foto em JPG, PNG ou WEBP.": "请发送 JPG、PNG 或 WEBP 格式的照片。",
+    "Não consegui falar com o Buddy agora. Tente de novo.": "现在无法连接 Buddy，请重试。",
+    "Muitas perguntas ao mesmo tempo. Tente de novo em instantes.": "同时提问太多，请稍后再试。",
+    "Serviço indisponível.": "服务不可用。"
   }
 }

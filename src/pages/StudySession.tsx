@@ -16,6 +16,8 @@ import { SEO } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
 import { TimerRing } from "@/components/routine/TimerRing";
 import { RoutineSetupDialog } from "@/components/routine/RoutineSetupDialog";
+import { PhotoStudyCard } from "@/components/routine/PhotoStudyCard";
+import { photoQuestionFor, photoReferences, type PhotoAnalysis, type PhotoMode } from "@/lib/photoStudy";
 import { useStudyRoutine } from "@/hooks/useStudyRoutine";
 import { appendLog, dayKey } from "@/lib/studyRoutine";
 import { evaluateAnswer, fetchQuestion, prefetchFirstQuestion, warmQuestion, type SessionEvaluation } from "@/lib/studySessionApi";
@@ -74,7 +76,10 @@ const StudySession = () => {
   const [hintFreeFor, setHintFreeFor] = useState<Record<number, boolean>>({}); // pergunta -> dica foi grátis
   const [bonusXp, setBonusXp] = useState(0);
 
-  const topic = params.get("tema") || routine?.topic || "";
+  // Estudo por foto: o tema e as perguntas vêm da foto que o aluno mandou.
+  const [photo, setPhoto] = useState<{ analysis: PhotoAnalysis; mode: PhotoMode } | null>(null);
+  const photoStartRef = useRef(false);
+  const topic = photo?.analysis.tema || params.get("tema") || routine?.topic || "";
   const totalMinutes = examMode ? 15 : Number(params.get("min")) || routine?.minutes || 25;
   const level = routine?.level || "medio";
   const questionEvery = routine?.questionEvery || 5;
@@ -93,6 +98,7 @@ const StudySession = () => {
     if (routineStamp === lastStampRef.current) return;
     lastStampRef.current = routineStamp;
     if (!routine || phase !== "ready") return;
+    setPhoto(null);
     setSearchParams((p) => { p.delete("tema"); p.delete("min"); return p; }, { replace: true });
     setDurationSec(routine.minutes * 60);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,32 +162,42 @@ const StudySession = () => {
   const baseParams = useCallback(
     () => ({
       tema: topic,
-      materia: params.get("tema") ? "" : routine?.subject || "",
+      materia: photo ? photo.analysis.materia : params.get("tema") ? "" : routine?.subject || "",
       nivel: level,
       idioma: i18n.language,
       anteriores: items.map((q) => q.pergunta).slice(-12),
       numero: items.length + 1,
+      referencias: photo ? photoReferences(photo.analysis.perguntas) : undefined,
     }),
-    [topic, level, i18n.language, items],
+    [topic, level, i18n.language, items, photo],
   );
+
+  // Pergunta nº `numero`: no modo "replicar" vem direto da foto; depois (ou no modo "novas") a IA cria
+  // perguntas novas no estilo das da foto.
+  const nextQuestion = (numero: number, anteriores: string[]) => {
+    const fromPhoto = photo && photoQuestionFor(photo.mode, photo.analysis.perguntas, numero);
+    if (fromPhoto) return Promise.resolve({ pergunta: fromPhoto.enunciado, dica: fromPhoto.dica, figura: null });
+    return fetchQuestion({ ...baseParams(), numero, anteriores });
+  };
 
   // Já deixa a 1ª pergunta sendo gerada enquanto o aluno lê a tela inicial.
   useEffect(() => {
-    if (phase === "ready" && topic) prefetchFirstQuestion({ tema: topic, nivel: level, idioma: i18n.language, anteriores: [], numero: 1 });
+    if (phase === "ready" && topic && !photo) prefetchFirstQuestion({ tema: topic, nivel: level, idioma: i18n.language, anteriores: [], numero: 1 });
   }, [phase, topic, level, i18n.language]);
 
   // Assim que uma pergunta aparece, a seguinte já começa a ser gerada.
   useEffect(() => {
     const last = items[items.length - 1];
     if (phase !== "running" || !topic || !last || last.resposta) return;
-    warmQuestion({ tema: topic, nivel: level, idioma: i18n.language, numero: items.length + 1, anteriores: items.map((q) => q.pergunta).slice(-12) });
+    if (photo && photoQuestionFor(photo.mode, photo.analysis.perguntas, items.length + 1)) return; // a próxima já está na foto
+    warmQuestion(baseParams());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length, phase]);
 
   const loadFirstQuestion = async () => {
     setLoadingQ(true);
     try {
-      const q = await fetchQuestion({ ...baseParams(), numero: 1, anteriores: [] });
+      const q = await nextQuestion(1, []);
       setItems([{ pergunta: q.pergunta, dica: q.dica, figura: q.figura }]);
       setTimeout(() => answerRef.current?.focus(), 150);
     } catch (e: any) {
@@ -212,6 +228,19 @@ const StudySession = () => {
     setPhase("running");
     loadFirstQuestion();
   };
+
+  // Ao escolher como estudar a foto, a sessão começa assim que o novo tema estiver valendo.
+  const startFromPhoto = (analysis: PhotoAnalysis, mode: PhotoMode) => {
+    photoStartRef.current = true;
+    setSetupOpen(false);
+    setPhoto({ analysis, mode });
+  };
+  useEffect(() => {
+    if (!photo || !photoStartRef.current || phase !== "ready") return;
+    photoStartRef.current = false;
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photo]);
 
   const pause = () => {
     if (runStartRef.current != null) elapsedBeforeRef.current += (Date.now() - runStartRef.current) / 1000;
@@ -319,7 +348,7 @@ const StudySession = () => {
     setNextAt(examMode ? elapsed : checkpoint < durationSec ? checkpoint : elapsed + 20);
     if (examMode && idx + 1 >= EXAM_TOTAL) finish();
     // A próxima pergunta (já aquecida quando esta apareceu) fica pronta em paralelo.
-    fetchQuestion({ ...baseParams(), numero: items.length + 1, anteriores: items.map((q) => q.pergunta).slice(-12) })
+    nextQuestion(items.length + 1, items.map((q) => q.pergunta).slice(-12))
       .catch(() => null)
       .then((q) => {
         if (q) setPendingNext({ pergunta: q.pergunta, dica: q.dica, figura: q.figura });
@@ -466,6 +495,9 @@ const StudySession = () => {
                 <Button variant="outline" onClick={() => setSetupOpen(true)}>{tx("Definir tema e rotina")}</Button>
               )}
             </div>
+          )}
+          {phase === "ready" && !examMode && (
+            <PhotoStudyCard level={level} language={i18n.language} onStart={startFromPhoto} />
           )}
 
           {phase !== "ready" && (

@@ -1,5 +1,6 @@
 import { sanitizeFigure, type QuestionFigure } from "@/lib/questionFigure";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizeAnalysis, type PhotoAnalysis } from "@/lib/photoStudy";
 
 export interface SessionQuestion {
   pergunta: string;
@@ -30,6 +31,8 @@ interface BaseParams {
   idioma: string;
   anteriores: string[];
   numero: number;
+  /** Perguntas de uma foto do aluno que servem de modelo para exercícios novos. */
+  referencias?: string[];
 }
 
 const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
@@ -96,7 +99,8 @@ const avoidList = (anteriores: string[]) =>
 //    (a correção continua sendo feita pela IA), e a resposta da IA que chegar depois
 //    fica guardada para ser a próxima pergunta.
 const QUESTION_BUDGET_MS = 2500;
-const firstKey = (p: Pick<BaseParams, "tema" | "nivel" | "idioma">) => `${p.tema.trim().toLowerCase()}|${p.nivel}|${p.idioma}`;
+const firstKey = (p: Pick<BaseParams, "tema" | "nivel" | "idioma" | "referencias">) =>
+  `${p.tema.trim().toLowerCase()}|${p.nivel}|${p.idioma}|${(p.referencias ?? []).join("|").slice(0, 200)}`;
 const pending = new Map<string, Promise<SessionQuestion>>();
 const spares = new Map<string, SessionQuestion[]>();
 
@@ -199,6 +203,7 @@ async function generateQuestion(p: BaseParams): Promise<SessionQuestion> {
     `IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown: {"pergunta":"...","dica":"..."}. Não cite gráficos nem tabelas: escreva os dados no enunciado. ` +
       `Crie a pergunta nº ${p.numero} de uma sessão de estudo sobre "${p.materia ? `${p.materia} — ` : ""}${p.tema}" (nível ${p.nivel}): curta, que teste entendimento, respondível em até 4 frases. A dica tem até 15 palavras e não entrega a resposta.` +
       (isExactSubject(p.materia, p.tema) && p.numero % 2 === 0 ? ` Esta pergunta deve ser um CÁLCULO com números concretos no enunciado e resposta numérica (com unidade, se houver).` : "") +
+      (p.referencias?.length ? ` Siga o estilo e o nível destas perguntas do aluno, mas crie uma NOVA (mude números e situação): ${p.referencias.join(" | ")}.` : "") +
       avoidList(p.anteriores),
     p.idioma,
   );
@@ -257,4 +262,37 @@ export async function evaluateAnswer(
     p.idioma,
   );
   return normalize(fb);
+}
+
+// ===== Estudo por foto =====
+const PHOTO_PROMPT =
+  'IGNORE o formato de tópicos. Responda SOMENTE com um JSON puro, sem markdown: {"tema":"tema curto","materia":"matéria","descricao":"1 frase sobre a foto","conceitos":["..."],"perguntas":[{"enunciado":"...","dica":"..."}]}. ' +
+  "Leia todas as perguntas ou exercícios da foto, na ordem, transcrevendo cada enunciado fielmente (com números, unidades e alternativas). " +
+  "Para cada uma, uma dica de até 20 palavras que não entrega a resposta. Se a foto só tiver teoria, crie de 3 a 5 perguntas sobre ela. No máximo 12 perguntas.";
+
+/**
+ * Lê a foto do material (data URL já reduzida) e devolve tema e perguntas.
+ * Se a função da rotina ainda não sabe analisar fotos, usa o chat do Buddy, que já aceita imagens.
+ */
+export async function analyzePhoto(imagem: string, nivel: string, idioma: string): Promise<PhotoAnalysis> {
+  let raw: unknown = null;
+  try {
+    raw = await callSession({ action: "analyze", imagem, nivel, idioma });
+  } catch (e) {
+    if (e instanceof Error && !/inválid/i.test(e.message)) throw e; // versão antiga da função recusa a ação nova
+  }
+  let analysis = normalizeAnalysis(raw);
+  if (!analysis) {
+    const m = imagem.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+    if (!m) throw new Error("Envie uma foto em JPG, PNG ou WEBP.");
+    const res = await fetch(`${FN_URL}/chat-buddy`, {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ messages: [{ role: "user", text: PHOTO_PROMPT, images: [{ mimeType: m[1], data: m[2] }] }], idioma }),
+    });
+    if (!res.ok) throw new Error("Não consegui falar com o Buddy agora. Tente de novo.");
+    analysis = normalizeAnalysis(pickJson(await res.text()));
+  }
+  if (!analysis) throw new Error("Não consegui entender a foto. Tente uma foto mais nítida.");
+  return analysis;
 }

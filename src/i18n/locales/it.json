@@ -2113,6 +2113,23 @@
     "Resgatado ✓": "Riscattato ✓",
     "Resgatar o {nome}": "Riscatta {nome}",
     "Você já resgatou o Buddy deste evento.": "Hai già riscattato il Buddy di questo evento.",
-    "O resgate deste evento não está disponível agora.": "Il riscatto di questo evento non è disponibile ora."
+    "O resgate deste evento não está disponível agora.": "Il riscatto di questo evento non è disponibile ora.",
+    "Estudar por foto": "Studiare da una foto",
+    "Mande a foto de uma lista, prova, livro ou caderno. O Buddy lê as perguntas e monta a sessão.": "Invia la foto di una scheda, verifica, libro o quaderno. Buddy legge le domande e prepara la sessione.",
+    "Lendo a foto…": "Lettura della foto…",
+    "Enviar foto": "Invia foto",
+    "{n} pergunta(s) encontrada(s)": "{n} domanda/e trovata/e",
+    "Não achei perguntas na foto, mas dá para treinar o tema.": "Non ho trovato domande nella foto, ma puoi esercitarti sull'argomento.",
+    "Responder estas perguntas": "Rispondi a queste domande",
+    "Gerar exercícios novos": "Genera nuovi esercizi",
+    "Outra foto": "Un'altra foto",
+    "Escolha uma foto de até 15 MB.": "Scegli una foto fino a 15 MB.",
+    "Não consegui abrir esta foto. Tente outra.": "Non sono riuscito ad aprire questa foto. Provane un'altra.",
+    "Não consegui ler a foto": "Non sono riuscito a leggere la foto",
+    "Não consegui entender a foto. Tente uma foto mais nítida.": "Non ho capito la foto. Provane una più nitida.",
+    "Envie uma foto em JPG, PNG ou WEBP.": "Invia una foto in JPG, PNG o WEBP.",
+    "Não consegui falar com o Buddy agora. Tente de novo.": "Non riesco a contattare Buddy ora. Riprova.",
+    "Muitas perguntas ao mesmo tempo. Tente de novo em instantes.": "Troppe domande insieme. Riprova tra un momento.",
+    "Serviço indisponível.": "Servizio non disponibile."
   }
 }

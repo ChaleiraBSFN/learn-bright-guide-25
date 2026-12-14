@@ -2113,6 +2113,23 @@
     "Resgatado ✓": "Récupéré ✓",
     "Resgatar o {nome}": "Récupérer {nome}",
     "Você já resgatou o Buddy deste evento.": "Tu as déjà récupéré le Buddy de cet événement.",
-    "O resgate deste evento não está disponível agora.": "La récupération de cet événement n'est pas disponible pour le moment."
+    "O resgate deste evento não está disponível agora.": "La récupération de cet événement n'est pas disponible pour le moment.",
+    "Estudar por foto": "Étudier avec une photo",
+    "Mande a foto de uma lista, prova, livro ou caderno. O Buddy lê as perguntas e monta a sessão.": "Envoie la photo d'une fiche, d'un contrôle, d'un livre ou d'un cahier. Buddy lit les questions et prépare la séance.",
+    "Lendo a foto…": "Lecture de la photo…",
+    "Enviar foto": "Envoyer une photo",
+    "{n} pergunta(s) encontrada(s)": "{n} question(s) trouvée(s)",
+    "Não achei perguntas na foto, mas dá para treinar o tema.": "Je n'ai trouvé aucune question sur la photo, mais tu peux t'entraîner sur le sujet.",
+    "Responder estas perguntas": "Répondre à ces questions",
+    "Gerar exercícios novos": "Générer de nouveaux exercices",
+    "Outra foto": "Autre photo",
+    "Escolha uma foto de até 15 MB.": "Choisis une photo de 15 Mo maximum.",
+    "Não consegui abrir esta foto. Tente outra.": "Je n'ai pas pu ouvrir cette photo. Essaie-en une autre.",
+    "Não consegui ler a foto": "Je n'ai pas pu lire la photo",
+    "Não consegui entender a foto. Tente uma foto mais nítida.": "Je n'ai pas compris la photo. Essaie une photo plus nette.",
+    "Envie uma foto em JPG, PNG ou WEBP.": "Envoie une photo en JPG, PNG ou WEBP.",
+    "Não consegui falar com o Buddy agora. Tente de novo.": "Je n'arrive pas à joindre Buddy. Réessaie.",
+    "Muitas perguntas ao mesmo tempo. Tente de novo em instantes.": "Trop de questions en même temps. Réessaie dans un instant.",
+    "Serviço indisponível.": "Service indisponible."
   }
 }

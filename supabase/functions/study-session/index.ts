@@ -1,6 +1,7 @@
 // Rotina de estudo: gera perguntas sobre um tema e corrige as respostas do aluno.
 // action "question"  → { pergunta, dica }
 // action "evaluate"  → { nota, correta, feedback, respostaModelo, proximaPergunta, proximaDica }
+// action "analyze"   → { tema, materia, descricao, conceitos, perguntas: [{ enunciado, dica }] } a partir de uma foto
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -13,8 +14,8 @@ const corsHeaders = {
 };
 
 const requestSchema = z.object({
-  action: z.enum(["question", "evaluate"]),
-  tema: z.string().min(1).max(300),
+  action: z.enum(["question", "evaluate", "analyze"]),
+  tema: z.string().max(300).optional().default(""),
   materia: z.string().max(60).optional().default(""),
   nivel: z.string().max(40).optional().default("medio"),
   idioma: z.string().nullable().optional().transform((v) => v || "pt-BR"),
@@ -24,7 +25,27 @@ const requestSchema = z.object({
   numero: z.number().int().min(1).max(200).optional().default(1),
   // true = só corrigir (a próxima pergunta é gerada em paralelo por outra chamada, mais rápido)
   semProxima: z.boolean().optional().default(false),
+  // Foto do material (data URL de imagem, já reduzida pelo site). Só na ação "analyze".
+  imagem: z.string().max(7_000_000).optional(),
+  // Perguntas de uma foto que servem de modelo para exercícios novos no mesmo estilo.
+  referencias: z.array(z.string().max(300)).max(8).optional().default([]),
 });
+
+const IMAGE_HEADER = /^data:image\/(png|jpeg|jpg|webp|heic|heif);base64,/i;
+const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** A análise da foto chega da IA; só passa adiante o formato esperado, com limites. */
+function sanitizeAnalysis(raw: any) {
+  const tema = clip(raw?.tema, 120);
+  if (!tema) return null;
+  const conceitos = (Array.isArray(raw?.conceitos) ? raw.conceitos : []).map((c: unknown) => clip(c, 60)).filter(Boolean).slice(0, 6);
+  const perguntas = (Array.isArray(raw?.perguntas) ? raw.perguntas : [])
+    .filter((p: unknown) => p && typeof p === "object")
+    .map((p: any) => ({ enunciado: clip(p.enunciado, 600).replace(/^\d{1,3}\s*[).:-]\s*/, ""), dica: clip(p.dica, 200) }))
+    .filter((p: { enunciado: string }) => p.enunciado)
+    .slice(0, 12);
+  return { tema, materia: clip(raw?.materia, 60), descricao: clip(raw?.descricao, 300), conceitos, perguntas };
+}
 
 const langMap: Record<string, string> = {
   "pt-BR": "português brasileiro", en: "English", es: "español", fr: "français",
@@ -115,7 +136,8 @@ serve(async (req) => {
   try {
     const parsed = requestSchema.safeParse(await req.json());
     if (!parsed.success) return json({ error: "Dados inválidos." }, 400);
-    const { action, tema, nivel, idioma, pergunta, resposta, anteriores, numero, semProxima, materia } = parsed.data;
+    const { action, tema, nivel, idioma, pergunta, resposta, anteriores, numero, semProxima, materia, imagem, referencias } = parsed.data;
+    if (action !== "analyze" && !tema.trim()) return json({ error: "Dados inválidos." }, 400);
     // Matérias de exatas (ou temas com números) pedem perguntas de cálculo.
     const exatas = /matem|f[ií]sic|qu[ií]mic|estat|financ|geometr|[aá]lgebr|c[aá]lcul|equa[cç]|fun[cç][aã]o|porcent|juros|math|physic|chemi/i.test(`${materia} ${tema}`);
     const regraCalculo = exatas
@@ -127,6 +149,42 @@ serve(async (req) => {
     const keys = getGeminiKeys();
     if (keys.length === 0) return json({ error: "Serviço não configurado." }, 500);
 
+    if (action === "analyze") {
+      if (!imagem || !IMAGE_HEADER.test(imagem.slice(0, 40))) return json({ error: "Envie uma foto em JPG, PNG ou WEBP." }, 400);
+      const analyzePrompt = `Você é o Learn Buddy. Um estudante de nível "${nivel}" mandou a foto de um material de estudo (lista de exercícios, prova, livro, caderno ou quadro). Analise a imagem com cuidado.
+- Leia TODAS as perguntas ou exercícios visíveis, na ordem, e transcreva cada enunciado fielmente (traduza para ${lang} se precisar). Mantenha números, unidades e alternativas; se houver alternativas, coloque no enunciado como "a) ... b) ...".
+- Se uma pergunta depender de um gráfico, tabela ou figura da foto, escreva no enunciado os dados que o aluno precisa para responder.
+- Para cada pergunta, escreva uma dica de até 20 palavras que aponta por onde começar (fórmula, palavra-chave ou comparação), sem entregar a resposta.
+- Se a foto não tiver perguntas (só teoria, esquema ou texto), crie de 3 a 5 perguntas curtas que testem o entendimento do que aparece nela.
+- No máximo 12 perguntas.
+- Se a imagem não for material de estudo ou estiver ilegível, devolva "perguntas": [] e explique em "descricao".
+Responda em ${lang}, SOMENTE com JSON no formato:
+{"tema": "tema curto, até 6 palavras", "materia": "matéria escolar", "descricao": "1 frase sobre o que a foto mostra", "conceitos": ["até 5 conceitos-chave"], "perguntas": [{"enunciado": "...", "dica": "..."}]}`;
+      const { text, lastStatus } = await callGeminiPool({
+        models: ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
+        keys,
+        prompt: analyzePrompt,
+        maxTokens: 3000,
+        temperature: 0.3,
+        imagemBase64: imagem,
+        jsonMode: true,
+        timeoutMs: 30_000,
+        label: "study-session-photo",
+        race: 2,
+        noThinking: true,
+      });
+      if (!text) {
+        const isRate = lastStatus === 429;
+        return json({ error: isRate ? "Muitas perguntas ao mesmo tempo. Tente de novo em instantes." : "Serviço indisponível." }, isRate ? 429 : 503);
+      }
+      const analysis = sanitizeAnalysis(parseJson(text));
+      if (!analysis) return json({ error: "Não consegui entender a foto. Tente uma foto mais nítida." }, 422);
+      return json(analysis);
+    }
+
+    const modelo = referencias.length
+      ? `\n- siga o estilo, o formato e o nível destas perguntas que o aluno trouxe numa foto, mudando números, situações e o que é pedido (crie uma pergunta NOVA, nunca copie nem só troque palavras):\n${referencias.map((r) => `  • ${r}`).join("\n")}`
+      : "";
     const evitar = anteriores.length
       ? `\nNÃO repita nem reformule estas perguntas já feitas:\n${anteriores.map((p) => `- ${p}`).join("\n")}`
       : "";
@@ -136,7 +194,7 @@ serve(async (req) => {
 - testar entendimento (por quê, como, exemplo, comparação), não só decoreba;
 - aumentar um pouco a dificuldade conforme o número da pergunta (esta é a nº ${numero});
 - variar o subtópico dentro do tema;
-- se a pergunta citar gráfico, curva, tabela ou dados visuais (ex.: "área sob a curva F × t"), ela DEVE vir com "figura" contendo os dados para o site desenhar; nunca cite um gráfico sem mandar a figura. Sem figura, escreva os dados no próprio enunciado.${regraCalculo}${evitar}`;
+- se a pergunta citar gráfico, curva, tabela ou dados visuais (ex.: "área sob a curva F × t"), ela DEVE vir com "figura" contendo os dados para o site desenhar; nunca cite um gráfico sem mandar a figura. Sem figura, escreva os dados no próprio enunciado.${regraCalculo}${modelo}${evitar}`;
 
     let prompt: string;
     if (action === "question") {
