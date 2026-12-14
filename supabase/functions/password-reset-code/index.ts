@@ -1,13 +1,14 @@
 import { Resend } from "npm:resend@4.0.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
+import { isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
 
 /**
  * Recuperação de senha por código.
  * O código é o OTP de recuperação do próprio Supabase (gerado sem enviar e-mail); o aluno o
  * confirma no site com auth.verifyOtp, que cuida da validade e do uso único.
- * A resposta é a mesma exista a conta ou não, para não revelar quais e-mails têm cadastro.
+ * Se não existir conta com o e-mail digitado, responde no_account (pedido do dono do site); o limite
+ * de 20 pedidos por hora por aparelho impede varrer muitos e-mails para descobrir quem tem cadastro.
  * Enquanto RESET_CODE_FROM (remetente de um domínio verificado no Resend) não estiver definido,
  * responde method "link" e o site usa o e-mail com link do Supabase.
  */
@@ -25,10 +26,6 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const email = normalizeEmail(body?.email);
     if (!email) return json({ error: "invalid_email" }, 400);
-
-    const from = Deno.env.get("RESET_CODE_FROM");
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    if (!from || !resendKey) return json({ method: "link" });
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
@@ -52,11 +49,17 @@ Deno.serve(async (req) => {
 
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "recovery", email });
     const code = link?.properties?.email_otp;
+    if (linkErr && isMissingAccount(linkErr)) return json({ error: "no_account" }, 404);
     if (linkErr || !code) {
-      // conta inexistente (ou falha ao gerar): mesma resposta de sucesso
-      if (linkErr && !/not.?found/i.test(linkErr.message)) console.error("[password-reset-code] generateLink", linkErr.message);
-      return json({ method: "code" });
+      // falha inesperada ao gerar o código: o site cai no e-mail com link
+      console.error("[password-reset-code] generateLink", linkErr?.message ?? "no otp");
+      return json({ method: "link" });
     }
+
+    // Conta existe. Sem remetente configurado, o site manda o e-mail com link do Supabase.
+    const from = Deno.env.get("RESET_CODE_FROM");
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    if (!from || !resendKey) return json({ method: "link" });
 
     const mail = resetEmail(code, body?.lang);
     const { error: sendErr } = await new Resend(resendKey).emails.send({

@@ -2155,7 +2155,6 @@
     "Código errado ou vencido. Confira os números ou peça um novo código.": "Неверный или просроченный код. Проверьте цифры или запросите новый код.",
     "Código": "Код",
     "Digite o código": "Введите код",
-    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "Введите e-mail аккаунта. Мы отправим код для создания нового пароля.",
     "Digite os números do código que chegou no seu e-mail.": "Введите цифры кода из письма.",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "Мы отправили код на {email}. Он действует недолго и только один раз.",
     "Enviamos um novo código": "Мы отправили новый код",
@@ -2169,6 +2168,8 @@
     "Reenviar código": "Отправить код снова",
     "Usar outro e-mail": "Использовать другой e-mail",
     "Use só o código mais recente.": "Используйте только последний код.",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Вы недавно запросили код. Попробуйте снова через {n} мин."
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Вы недавно запросили код. Попробуйте снова через {n} мин.",
+    "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "Аккаунта с таким e-mail нет. Введите e-mail, указанный в вашем аккаунте.",
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Введите e-mail, указанный в аккаунте. Мы отправим на него код для создания нового пароля."
   }
 }

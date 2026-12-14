@@ -2145,7 +2145,6 @@
     "Código errado ou vencido. Confira os números ou peça um novo código.": "Código incorrecto o vencido. Revisa los números o pide un código nuevo.",
     "Código": "Código",
     "Digite o código": "Escribe el código",
-    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "Escribe el correo de tu cuenta. Te enviaremos un código para crear una nueva contraseña.",
     "Digite os números do código que chegou no seu e-mail.": "Escribe los números del código que llegó a tu correo.",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "Enviamos un código a {email}. Vale por poco tiempo y solo se puede usar una vez.",
     "Enviamos um novo código": "Enviamos un código nuevo",
@@ -2159,6 +2158,8 @@
     "Reenviar código": "Reenviar código",
     "Usar outro e-mail": "Usar otro correo",
     "Use só o código mais recente.": "Usa solo el código más reciente.",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Ya pediste un código hace poco. Inténtalo de nuevo en {n} min."
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Ya pediste un código hace poco. Inténtalo de nuevo en {n} min.",
+    "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "No hay ninguna cuenta con este correo. Escribe el correo registrado en tu cuenta.",
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Escribe el correo registrado en tu cuenta. Te enviaremos un código y con él creas una nueva contraseña."
   }
 }

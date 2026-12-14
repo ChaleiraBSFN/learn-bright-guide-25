@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
+import { isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
 
 test("e-mail é normalizado e validado", () => {
   assert.equal(normalizeEmail("  Aluno@Exemplo.COM "), "aluno@exemplo.com");
@@ -54,4 +54,12 @@ test("e-mail do código mostra só os dígitos e usa o idioma pedido", () => {
 
 test("o código no e-mail nunca leva HTML", () => {
   assert.throws(() => resetEmail("<b>1</b>", "pt-BR"));
+});
+
+test("e-mail sem conta é reconhecido pela resposta do login", () => {
+  assert.equal(isMissingAccount({ message: "User with this email not found", status: 404 }), true);
+  assert.equal(isMissingAccount({ message: "User not found" }), true);
+  assert.equal(isMissingAccount({ message: "anything", code: "user_not_found" }), true);
+  assert.equal(isMissingAccount({ message: "Database error", status: 500 }), false);
+  assert.equal(isMissingAccount(null), false);
 });

@@ -71,3 +71,10 @@ export function resetEmail(code: string, lang: unknown) {
   const text = `${c.title}\n\n${c.intro}\n\n${code}\n\n${c.expire}\n${c.ignore}`;
   return { subject: c.subject, html, text };
 }
+
+/** O login respondeu que não existe conta com esse e-mail (e não um erro qualquer do servidor). */
+export function isMissingAccount(err: { message?: string; code?: string; status?: number } | null | undefined): boolean {
+  if (!err) return false;
+  if (err.code === "user_not_found") return true;
+  return /not.?found/i.test(err.message ?? "") && (err.status === undefined || err.status === 404 || err.status === 400 || err.status === 422);
+}

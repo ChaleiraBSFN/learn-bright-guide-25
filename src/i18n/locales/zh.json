@@ -2151,7 +2151,6 @@
     "Código errado ou vencido. Confira os números ou peça um novo código.": "验证码错误或已过期。请核对数字或重新获取验证码。",
     "Código": "验证码",
     "Digite o código": "输入验证码",
-    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "输入你账号的邮箱。我们会发送验证码，让你设置新密码。",
     "Digite os números do código que chegou no seu e-mail.": "请输入邮件中收到的验证码数字。",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "我们已向 {email} 发送验证码。它的有效期很短，只能使用一次。",
     "Enviamos um novo código": "已发送新的验证码",
@@ -2165,6 +2164,8 @@
     "Reenviar código": "重新发送验证码",
     "Usar outro e-mail": "使用其他邮箱",
     "Use só o código mais recente.": "请只使用最新的验证码。",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "你刚刚已请求过验证码。请 {n} 分钟后再试。"
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "你刚刚已请求过验证码。请 {n} 分钟后再试。",
+    "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "没有使用此邮箱的账号。请输入你账号注册时使用的邮箱。",
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "请输入账号注册时使用的邮箱。我们会把验证码发到这个邮箱，用它来设置新密码。"
   }
 }

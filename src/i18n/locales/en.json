@@ -2145,7 +2145,6 @@
     "Código errado ou vencido. Confira os números ou peça um novo código.": "Wrong or expired code. Check the digits or ask for a new code.",
     "Código": "Code",
     "Digite o código": "Enter the code",
-    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "Enter your account email. We'll send you a code to create a new password.",
     "Digite os números do código que chegou no seu e-mail.": "Enter the digits of the code sent to your email.",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "We sent a code to {email}. It's valid for a short time and can only be used once.",
     "Enviamos um novo código": "We sent a new code",
@@ -2159,6 +2158,8 @@
     "Reenviar código": "Resend code",
     "Usar outro e-mail": "Use another email",
     "Use só o código mais recente.": "Use only the most recent code.",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "You asked for a code a moment ago. Try again in {n} min."
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "You asked for a code a moment ago. Try again in {n} min.",
+    "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "There's no account with this email. Enter the email registered on your account.",
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Enter the email registered on your account. We'll send a code to it, and with the code you create a new password."
   }
 }

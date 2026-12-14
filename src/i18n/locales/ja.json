@@ -2151,7 +2151,6 @@
     "Código errado ou vencido. Confira os números ou peça um novo código.": "コードが違うか期限切れです。数字を確認するか、新しいコードを受け取ってください。",
     "Código": "コード",
     "Digite o código": "コードを入力",
-    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "アカウントのメールアドレスを入力してください。新しいパスワードを作るためのコードを送ります。",
     "Digite os números do código que chegou no seu e-mail.": "メールに届いたコードの数字を入力してください。",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "{email} にコードを送りました。有効期限は短く、一度しか使えません。",
     "Enviamos um novo código": "新しいコードを送りました",
@@ -2165,6 +2164,8 @@
     "Reenviar código": "コードを再送信",
     "Usar outro e-mail": "別のメールアドレスを使う",
     "Use só o código mais recente.": "最新のコードだけを使ってください。",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "少し前にコードを依頼しています。{n} 分後にもう一度お試しください。"
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "少し前にコードを依頼しています。{n} 分後にもう一度お試しください。",
+    "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "このメールアドレスのアカウントはありません。アカウントに登録したメールアドレスを入力してください。",
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "アカウントに登録したメールアドレスを入力してください。そこにコードを送ります。そのコードで新しいパスワードを作れます。"
   }
 }

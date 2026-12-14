@@ -77,6 +77,10 @@ const ForgotPassword = () => {
       fail(tx('Você já pediu um código há pouco. Tente de novo em {n} min.').replace('{n}', String(minutes)));
       return false;
     }
+    if (body?.error === 'no_account') {
+      fail(tx('Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.'));
+      return false;
+    }
     if (body?.error === 'invalid_email') {
       fail(t('auth.invalidEmail'));
       return false;
@@ -335,7 +339,7 @@ const ForgotPassword = () => {
           <Mail className="h-5 w-5 text-primary" />
           {t('auth.recoverAccount')}
         </CardTitle>
-        <CardDescription>{tx('Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.')}</CardDescription>
+        <CardDescription>{tx('Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleEmail} className="space-y-4">
