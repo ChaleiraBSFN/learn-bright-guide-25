@@ -223,7 +223,7 @@ class Doc {
 
 const LEVELS: Record<string, string> = { basico: "Básico", medio: "Médio", avancado: "Avançado", iniciante: "Iniciante", intermediario: "Intermediário" };
 
-export function buildStudyPdf(content: StudyContent, tema: string, nivel?: string): Uint8Array {
+export function buildStudyPdf(content: StudyContent, tema: string, nivel?: string): Uint8Array<ArrayBuffer> {
   const d = new Doc();
   // Capa
   d.rect(0, 0, PW, 150, C.blue);
