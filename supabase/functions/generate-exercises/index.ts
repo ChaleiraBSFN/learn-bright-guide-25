@@ -263,6 +263,8 @@ Rules: Vary difficulty within the calibration. ONLY JSON output.`;
       imagemBase64,
       label: "Exercises",
       race: rapido ? 4 : (isPremium ? 4 : 1),
+      // Sem "pensamento" nos modelos 2.5: responde mais rápido e não corta o JSON.
+      noThinking: true,
     });
 
 

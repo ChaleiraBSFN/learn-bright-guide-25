@@ -454,6 +454,9 @@ If the image contains exercises, the "exerciciosIdentificados" array MUST have t
       imagemBase64,
       label: "StudyContent",
       race: rapido ? 4 : (isPremium ? 4 : 1),
+      // Sem "pensamento" nos modelos 2.5: responde mais rápido e não corta o JSON.
+      noThinking: true,
+      accept: (text) => { try { parseAIJson(text); return true; } catch { return false; } },
     });
     content = poolResult.text;
     lastStatus = poolResult.lastStatus;

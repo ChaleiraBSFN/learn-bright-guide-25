@@ -47,8 +47,13 @@ export interface GeminiCallOptions {
    * The first successful answer wins, cutting perceived latency a lot.
    */
   race?: number;
-  /** Desliga o "pensamento" (use só com modelos gemini-2.5). */
+  /** Desliga o "pensamento" nos modelos gemini-2.5 (os outros seguem como estão). */
   noThinking?: boolean;
+  /**
+   * Diz se a resposta serve (ex.: JSON válido e completo). Uma resposta recusada,
+   * ou cortada no limite de tokens, não vence a corrida: o pool tenta outro par.
+   */
+  accept?: (text: string) => boolean;
 }
 
 export interface GeminiCallResult {
@@ -73,6 +78,10 @@ function buildParts(prompt: string, imagemBase64?: string | null) {
   return parts;
 }
 
+function safeAccept(accept: (text: string) => boolean, text: string) {
+  try { return accept(text); } catch { return false; }
+}
+
 /**
  * Calls Gemini rotating across all keys for each model.
  * Returns as soon as one key/model pair answers.
@@ -90,22 +99,27 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
     label = "Gemini",
     race = 1,
     noThinking = false,
+    accept,
   } = opts;
 
   if (keys.length === 0) return { text: null, lastStatus: 0 };
 
   let lastStatus = 0;
   const parts = buildParts(prompt, imagemBase64);
-  const body = JSON.stringify({
+  // Desliga o "pensamento" só nos modelos 2.5: ele soma segundos de espera e gasta
+  // o limite de tokens, cortando o JSON. Modelos mais novos podem recusar thinkingBudget 0.
+  const bodyFor = (model: string) => JSON.stringify({
     contents: [{ role: "user", parts }],
     generationConfig: {
       temperature,
       maxOutputTokens: maxTokens,
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
-      // Desliga o "pensamento" dos modelos 2.5, que soma segundos de espera.
-      ...(noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      ...(noThinking && model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   });
+  // Resposta cortada ou recusada fica guardada só como último recurso.
+  let fallback: string | null = null;
+  const deadline = Date.now() + timeoutMs;
 
   // Rotate the starting key so concurrent invocations don't all hammer key #1.
   const start = cursor++ % keys.length;
@@ -123,12 +137,20 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${resolvedModel}:generateContent?key=${key}`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: controller.signal },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: bodyFor(resolvedModel), signal: controller.signal },
       );
       if (response.ok) {
         const data = await response.json();
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (text) return { text, lastStatus: 200 };
+        const candidate = data.candidates?.[0];
+        const text: string | undefined = (candidate?.content?.parts ?? [])
+          .filter((p: any) => typeof p?.text === "string" && !p.thought)
+          .map((p: any) => p.text)
+          .join("");
+        if (!text) return { text: null, lastStatus: 200 };
+        const ok = candidate?.finishReason !== "MAX_TOKENS" && (accept ? safeAccept(accept, text) : true);
+        if (ok) return { text, lastStatus: 200 };
+        fallback ??= text;
+        console.warn(`[${label}] ${resolvedModel} answer rejected (${candidate?.finishReason ?? "?"})`);
         return { text: null, lastStatus: 200 };
       }
       if (response.status === 429) markCooling(key, resolvedModel);
@@ -187,15 +209,20 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
     }
   }
 
+  // Cascata: um modelo que falha (404 de modelo aposentado, resposta cortada, 5xx)
+  // não encerra a busca; passa ao próximo, até o prazo total.
   for (const model of models) {
-      for (let i = 0; i < keys.length; i++) {
-        const key = keys[(start + i) % keys.length];
-        const result = await single(key, model);
-        if (result.text) return result;
-        if (result.lastStatus) lastStatus = result.lastStatus;
-        if (lastStatus && lastStatus !== 429 && lastStatus < 500) return result;
-      }
+    for (let i = 0; i < keys.length; i++) {
+      if (Date.now() > deadline) break;
+      const key = keys[(start + i) % keys.length];
+      const result = await single(key, model);
+      if (result.text) return result;
+      if (result.lastStatus) lastStatus = result.lastStatus;
+      // Erro do pedido para este modelo (404/400): as outras chaves dariam o mesmo.
+      if (result.lastStatus === 404 || result.lastStatus === 400) break;
+    }
   }
 
+  if (fallback) return { text: fallback, lastStatus: 200 };
   return { text: null, lastStatus };
 }
