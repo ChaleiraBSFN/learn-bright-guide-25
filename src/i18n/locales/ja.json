@@ -2139,6 +2139,11 @@
     "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "{t}体中{n}体目：特典のXPが+5%、進化にも近づきます。",
     "O que está incluído": "含まれるもの",
     "No seu plano": "プランの特典",
-    "No Estúdio Pro": "Proスタジオ"
+    "No Estúdio Pro": "Proスタジオ",
+    "Este Pro é do modo de teste do admin e não tem cobrança no Stripe. Para encerrar, desligue o modo de teste no fim desta página.": "このProは管理者のテストモードによるもので、Stripeでの請求はありません。終了するには、このページ下部でテストモードをオフにしてください。",
+    "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "このアカウントに有料のサブスクリプションが見つかりません。別のメールで登録した場合は、そのメールでログインするかサポートにお問い合わせください。",
+    "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "サブスクリプションを管理するには、送信したリンクからメールを確認してください。",
+    "Tente de novo em alguns instantes.": "しばらくしてからもう一度お試しください。",
+    "Pro de teste do admin, sem cobrança.": "管理者のテスト用Pro（請求なし）。"
   }
 }

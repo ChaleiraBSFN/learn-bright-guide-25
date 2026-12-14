@@ -5,6 +5,7 @@ import { ArrowLeft, Crown, Loader2, Zap, Coins, Trophy, Palette, BellOff, Refres
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { tx } from '@/i18n/tx';
+import { portalFailure } from '@/lib/portalError';
 import { SEO } from '@/components/SEO';
 import { BuddyTools } from '@/components/buddy/BuddyTools';
 import { useAuth } from '@/hooks/useAuth';
@@ -33,6 +34,7 @@ const Buddy = () => {
     prefetchCheckout,
     getCheckoutUrlSync,
     openPortal,
+    testMode,
   } = useSubscription();
 
   const [busy, setBusy] = useState(false);
@@ -159,17 +161,30 @@ const Buddy = () => {
 
 
   const handlePortal = async () => {
-    setBusy(true);
-    const url = await openPortal();
-    setBusy(false);
-    if (!url) {
-      toast({
-        title: t('buddy.portalError', 'Não foi possível abrir o gerenciamento'),
-        variant: 'destructive',
-      });
-      return;
+    // Pro de teste: não há assinatura no Stripe, então nem chama o servidor.
+    let code: string | undefined;
+    if (!(testMode || testBuddy)) {
+      setBusy(true);
+      const res = await openPortal();
+      setBusy(false);
+      if (res.url) {
+        window.open(res.url, '_blank');
+        return;
+      }
+      code = res.code;
     }
-    window.open(url, '_blank');
+    const reason = portalFailure({ testMode: testMode || testBuddy, code });
+    const description = {
+      test_mode: tx('Este Pro é do modo de teste do admin e não tem cobrança no Stripe. Para encerrar, desligue o modo de teste no fim desta página.'),
+      no_customer: tx('Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.'),
+      email_not_verified: tx('Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.'),
+      generic: tx('Tente de novo em alguns instantes.'),
+    }[reason];
+    toast({
+      title: t('buddy.portalError', 'Não foi possível abrir o gerenciamento'),
+      description,
+      variant: reason === 'test_mode' ? 'default' : 'destructive',
+    });
   };
 
   // Benefícios do plano (texto do catálogo; quem libera é a assinatura no servidor).
@@ -290,6 +305,9 @@ const Buddy = () => {
                       <p className="text-sm text-muted-foreground">
                         {t('buddy.cancelScheduled', 'Sua assinatura será encerrada no fim do período atual.')}
                       </p>
+                    )}
+                    {(testMode || testBuddy) && (
+                      <p className="text-sm text-muted-foreground">{tx('Pro de teste do admin, sem cobrança.')}</p>
                     )}
                   </div>
                 </div>

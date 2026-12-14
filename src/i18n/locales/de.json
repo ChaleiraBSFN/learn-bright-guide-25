@@ -2139,6 +2139,11 @@
     "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Kopie {n} von {t}: +5 % XP auf seinen Bonus und näher an der Entwicklung.",
     "O que está incluído": "Was enthalten ist",
     "No seu plano": "In deinem Tarif",
-    "No Estúdio Pro": "Im Pro-Studio"
+    "No Estúdio Pro": "Im Pro-Studio",
+    "Este Pro é do modo de teste do admin e não tem cobrança no Stripe. Para encerrar, desligue o modo de teste no fim desta página.": "Dieses Pro stammt aus dem Admin-Testmodus und hat keine Stripe-Abrechnung. Zum Beenden schalte den Testmodus unten auf dieser Seite aus.",
+    "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "Wir haben auf diesem Konto kein bezahltes Abo gefunden. Wenn du mit einer anderen E-Mail abonniert hast, melde dich damit an oder kontaktiere den Support.",
+    "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "Bestätige deine E-Mail über den gesendeten Link, um das Abo zu verwalten.",
+    "Tente de novo em alguns instantes.": "Versuche es gleich noch einmal.",
+    "Pro de teste do admin, sem cobrança.": "Admin-Test-Pro, ohne Abrechnung."
   }
 }

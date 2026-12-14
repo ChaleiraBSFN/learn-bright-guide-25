@@ -2133,6 +2133,11 @@
     "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Copy {n} of {t}: +5% XP on its perk and closer to evolving.",
     "O que está incluído": "What's included",
     "No seu plano": "In your plan",
-    "No Estúdio Pro": "In the Pro Studio"
+    "No Estúdio Pro": "In the Pro Studio",
+    "Este Pro é do modo de teste do admin e não tem cobrança no Stripe. Para encerrar, desligue o modo de teste no fim desta página.": "This Pro comes from the admin test mode and has no Stripe billing. To end it, turn off test mode at the bottom of this page.",
+    "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "We couldn't find a paid subscription on this account. If you subscribed with another email, sign in with it or contact support.",
+    "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "Confirm your email using the link we sent to manage your subscription.",
+    "Tente de novo em alguns instantes.": "Please try again in a moment.",
+    "Pro de teste do admin, sem cobrança.": "Admin test Pro, no billing."
   }
 }

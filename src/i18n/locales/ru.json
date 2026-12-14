@@ -2143,6 +2143,11 @@
     "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Копия {n} из {t}: +5% XP к бонусу и ближе к эволюции.",
     "O que está incluído": "Что входит",
     "No seu plano": "В вашем тарифе",
-    "No Estúdio Pro": "В студии Pro"
+    "No Estúdio Pro": "В студии Pro",
+    "Este Pro é do modo de teste do admin e não tem cobrança no Stripe. Para encerrar, desligue o modo de teste no fim desta página.": "Этот Pro включён в тестовом режиме администратора и не оплачивается через Stripe. Чтобы отключить его, выключите тестовый режим внизу этой страницы.",
+    "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "Платная подписка для этого аккаунта не найдена. Если вы оформили её на другой e-mail, войдите с ним или напишите в поддержку.",
+    "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "Подтвердите e-mail по ссылке из письма, чтобы управлять подпиской.",
+    "Tente de novo em alguns instantes.": "Попробуйте ещё раз через несколько секунд.",
+    "Pro de teste do admin, sem cobrança.": "Тестовый Pro администратора, без оплаты."
   }
 }

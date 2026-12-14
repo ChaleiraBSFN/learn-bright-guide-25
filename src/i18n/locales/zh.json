@@ -2139,6 +2139,11 @@
     "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "第 {n}/{t} 个副本：特权 XP +5%，更接近进化。",
     "O que está incluído": "包含内容",
     "No seu plano": "你的套餐",
-    "No Estúdio Pro": "Pro 工作室"
+    "No Estúdio Pro": "Pro 工作室",
+    "Este Pro é do modo de teste do admin e não tem cobrança no Stripe. Para encerrar, desligue o modo de teste no fim desta página.": "此 Pro 来自管理员测试模式，在 Stripe 中没有扣费。要结束它，请在本页底部关闭测试模式。",
+    "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "此账号未找到付费订阅。如果你用其他邮箱订阅，请用该邮箱登录或联系客服。",
+    "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "请通过我们发送的链接确认邮箱，以管理订阅。",
+    "Tente de novo em alguns instantes.": "请稍后再试。",
+    "Pro de teste do admin, sem cobrança.": "管理员测试版 Pro，不收费。"
   }
 }

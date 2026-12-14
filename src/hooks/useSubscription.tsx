@@ -15,7 +15,10 @@ interface SubscriptionState {
   startCheckout: () => Promise<string | null>;
   prefetchCheckout: () => void;
   getCheckoutUrlSync: () => string | null;
-  openPortal: () => Promise<string | null>;
+  /** Pro liberado pelo modo de teste do admin (sem assinatura no Stripe). */
+  testMode: boolean;
+  /** Link do portal do Stripe, ou o código do erro devolvido pelo servidor. */
+  openPortal: () => Promise<{ url: string | null; code?: string }>;
 }
 
 const SubscriptionContext = createContext<SubscriptionState | undefined>(undefined);
@@ -27,12 +30,14 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [subscriptionEnd, setSubscriptionEnd] = useState<string | null>(null);
   const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
+  const [testMode, setTestMode] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!user) {
       setIsBuddy(false);
       setSubscriptionEnd(null);
       setCancelAtPeriodEnd(false);
+      setTestMode(false);
       setLoading(false);
       return;
     }
@@ -48,6 +53,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
         setIsBuddy(Boolean(data.subscribed));
         setSubscriptionEnd(data.subscription_end ?? null);
         setCancelAtPeriodEnd(Boolean(data.cancel_at_period_end));
+        setTestMode(data.test_mode === true);
         if (data.credits_granted) {
           window.dispatchEvent(new CustomEvent('credits_changed'));
         }
@@ -112,10 +118,19 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   }, [currency, user, isBuddy, loading, requestCheckout]);
 
 
-  const openPortal = useCallback(async () => {
+  const openPortal = useCallback(async (): Promise<{ url: string | null; code?: string }> => {
     const { data, error } = await supabase.functions.invoke('customer-portal');
-    if (error || !data?.url) return null;
-    return data.url as string;
+    if (!error && data?.url) return { url: data.url as string };
+    // Em resposta de erro o corpo (ex.: { error: "no_customer" }) vem no Response guardado no erro.
+    let code: string | undefined;
+    try {
+      const ctx = (error as { context?: Response } | null)?.context;
+      const body = ctx && typeof ctx.json === 'function' ? await ctx.clone().json() : data;
+      if (typeof body?.error === 'string') code = body.error;
+    } catch {
+      // corpo ilegível: fica como erro genérico
+    }
+    return { url: null, code };
   }, []);
 
   return (
@@ -125,6 +140,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
         loading,
         subscriptionEnd,
         cancelAtPeriodEnd,
+        testMode,
         refresh,
         startCheckout,
         prefetchCheckout,
@@ -150,7 +166,8 @@ export const useSubscription = (): SubscriptionState => {
     startCheckout: async () => null,
     prefetchCheckout: () => {},
     getCheckoutUrlSync: () => null,
-    openPortal: async () => null,
+    testMode: false,
+    openPortal: async () => ({ url: null }),
   };
 };
 
