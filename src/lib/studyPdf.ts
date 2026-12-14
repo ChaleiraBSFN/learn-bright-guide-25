@@ -186,7 +186,7 @@ class Doc {
     this.y += 2;
   }
 
-  bytes(title: string): Uint8Array {
+  bytes(title: string): Uint8Array<ArrayBuffer> {
     const total = this.pages.length;
     this.pages.forEach((ops, i) => {
       ops.push(`${n(C.line[0])} ${n(C.line[1])} ${n(C.line[2])} RG 0.6 w ${n(M)} ${n(PH - (BOTTOM + 14))} m ${n(PW - M)} ${n(PH - (BOTTOM + 14))} l S`);
