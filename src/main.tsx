@@ -5,6 +5,7 @@ import "./index.css";
 import "./styles/light-theme.css";
 import { i18nReady } from "./i18n";
 import { startVersionCheck } from "./lib/versionCheck";
+import { startScrollIdleFlag } from "./lib/scrollIdle";
 
 const isInIframe = (() => {
   try {
@@ -74,6 +75,7 @@ const removeStaleServiceWorkersAndCaches = async (forcePreviewFreshness = false)
 
 removeStaleServiceWorkersAndCaches(isPreviewOrEditor);
 startVersionCheck();
+startScrollIdleFlag();
 
 const mount = () =>
   createRoot(document.getElementById("root")!).render(

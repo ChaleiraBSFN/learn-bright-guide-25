@@ -162,20 +162,18 @@ export function StepsSection({ data, stepsImage, stepImages, imagesLoading, tema
                       <div className="flex items-center gap-2">
                         {/* Flechinhas grandes e bem visíveis apontando para o botão */}
                         <span
-                          className="hidden sm:inline-flex text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400"
-                          style={{ animation: 'arrow-point 1.1s ease-in-out infinite' }}
+                          className="animate-arrow-point hidden sm:inline-flex text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400"
                         >
                           {t('sections.clickHere', 'Clique aqui')}
                         </span>
                         <ArrowRight
-                          className="h-5 w-5 text-amber-500 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                          style={{ animation: 'arrow-point 1.1s ease-in-out infinite' }}
+                          className="animate-arrow-point h-5 w-5 text-amber-500 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
                           strokeWidth={3}
                           aria-hidden="true"
                         />
                         <ArrowRight
-                          className="h-5 w-5 -ml-2 text-amber-600 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                          style={{ animation: 'arrow-point 1.1s ease-in-out infinite', animationDelay: '0.18s' }}
+                          className="animate-arrow-point h-5 w-5 -ml-2 text-amber-600 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+                          style={{ animationDelay: '0.18s' }}
                           strokeWidth={3}
                           aria-hidden="true"
                         />

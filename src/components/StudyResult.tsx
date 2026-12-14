@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useFeature } from "@/hooks/useFeature";
 import { BookOpen, Clock, Layers, Dumbbell, MessageCircle, ArrowRight, Loader2, Download, Crown, Sparkles } from "lucide-react";
@@ -65,6 +65,66 @@ export function StudyResult(props: StudyResultProps) {
   return <StudyResultView {...props} />;
 }
 
+type NavPart = { id: string; label: string; emoji: string };
+
+/** Menu fixo das partes do estudo. Guarda sozinho a parte ativa: ao rolar, só ele é redesenhado. */
+function ResultNav({ parts, rootRef }: { parts: NavPart[]; rootRef: RefObject<HTMLDivElement> }) {
+  const { t } = useTranslation();
+  const ids = parts.map((p) => p.id).join(",");
+  const [active, setActive] = useState(parts[0]?.id);
+  const barRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const els = parts.map((p) => document.getElementById(`sec-${p.id}`)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver((entries) => {
+      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (vis) setActive(vis.target.id.replace("sec-", ""));
+    }, { rootMargin: "-140px 0px -55% 0px" });
+    els.forEach((el) => io.observe(el));
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = rootRef.current; if (!el) return;
+        const r = el.getBoundingClientRect();
+        const total = r.height - window.innerHeight;
+        const v = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+        if (barRef.current) barRef.current.style.transform = `scaleX(${v})`;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, [ids]);
+
+  // Mantém a pílula ativa visível na barra.
+  useEffect(() => {
+    // Só rola a barra na horizontal: scrollIntoView também movia a página inteira.
+    const nav = navRef.current;
+    const pill = nav?.querySelector<HTMLElement>(`[data-nav="${active}"]`);
+    if (nav && pill) nav.scrollTo({ left: pill.offsetLeft - nav.clientWidth / 2 + pill.clientWidth / 2, behavior: "smooth" });
+  }, [active]);
+
+  const goTo = (id: string) => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  return (
+    <nav aria-label={t("result.sections", "Partes do material")} className="sticky top-[57px] z-30 -mx-4 bg-background/95 px-4 py-2 sm:top-[73px] md:mx-0 md:rounded-2xl md:px-2">
+      <div ref={navRef} className="relative flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {parts.map((p) => (
+          <button key={p.id} type="button" data-nav={p.id} onClick={() => goTo(p.id)}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${active === p.id ? "bg-primary text-primary-foreground shadow" : "bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground"}`}>
+            <span aria-hidden>{p.emoji}</span>{p.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/10">
+        <div ref={barRef} className="h-full origin-left rounded-full bg-gradient-to-r from-primary to-secondary" style={{ transform: "scaleX(0)" }} />
+      </div>
+    </nav>
+  );
+}
+
 const SIMPLER_PARTS = new Set(["resumo", "passos", "mapa", "erros", "objetivo"]);
 
 function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGenerateExercise, isGeneratingExercise, compact, boardOnly }: StudyResultProps) {
@@ -128,45 +188,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
     return Math.max(2, Math.round(words / 200));
   }, [content]);
 
-  const [active, setActive] = useState(navParts[0]?.id);
-  const barRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const navRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (compact) return;
-    const els = navParts.map((p) => document.getElementById(`sec-${p.id}`)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver((entries) => {
-      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (vis) setActive(vis.target.id.replace("sec-", ""));
-    }, { rootMargin: "-140px 0px -55% 0px" });
-    els.forEach((el) => io.observe(el));
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const el = rootRef.current; if (!el) return;
-        const r = el.getBoundingClientRect();
-        const total = r.height - window.innerHeight;
-        const v = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
-        if (barRef.current) barRef.current.style.transform = `scaleX(${v})`;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compact, navParts.length]);
-
-  // Mantém a pílula ativa visível na barra.
-  useEffect(() => {
-    // Só rola a barra na horizontal: scrollIntoView também movia a página inteira.
-    const nav = navRef.current;
-    const pill = nav?.querySelector<HTMLElement>(`[data-nav="${active}"]`);
-    if (nav && pill) nav.scrollTo({ left: pill.offsetLeft - nav.clientWidth / 2 + pill.clientWidth / 2, behavior: "smooth" });
-  }, [active]);
-
-  const goTo = (id: string) => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <div ref={rootRef} className="lb-gen lb-print-area space-y-6 px-1 md:space-y-8 md:px-0">
@@ -188,19 +210,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
             </div>
           </header>
 
-          <nav aria-label={t("result.sections", "Partes do material")} className="sticky top-[57px] z-30 -mx-4 bg-background/95 px-4 py-2 sm:top-[73px] md:mx-0 md:rounded-2xl md:px-2">
-            <div ref={navRef} className="relative flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {navParts.map((p) => (
-                <button key={p.id} type="button" data-nav={p.id} onClick={() => goTo(p.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${active === p.id ? "bg-primary text-primary-foreground shadow" : "bg-card text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground"}`}>
-                  <span aria-hidden>{p.emoji}</span>{p.label}
-                </button>
-              ))}
-            </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/10">
-              <div ref={barRef} className="h-full origin-left rounded-full bg-gradient-to-r from-primary to-secondary" style={{ transform: "scaleX(0)" }} />
-            </div>
-          </nav>
+          <ResultNav parts={navParts} rootRef={rootRef} />
         </>
       )}
 

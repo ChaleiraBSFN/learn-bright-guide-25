@@ -762,6 +762,13 @@ html[data-expanded="true"] .lb-expand-container {
   backdrop-filter: blur(14px) saturate(150%) !important;
 }
 .ios-liquid-dock::after { animation: none !important; }
+/* Enquanto a pessoa rola (classe posta por src/lib/scrollIdle.ts), as animações decorativas infinitas
+   ficam paradas: animação em desenho SVG ou em sombra repinta a cada quadro e disputa o celular com a rolagem. */
+html.lb-scrolling :is(.buddy-float, .buddy-blink, .buddy-aura, .egg-wobble, .buddy-spin,
+  .event-fall, .event-burst, .event-sway, .event-flap, .event-flicker, .event-spin,
+  .animate-arrow-point, .trail-pulse, [class*="pulse-glow"]) {
+  animation-play-state: paused !important;
+}
 @media (max-width: 767px), (pointer: coarse) {
   .hero-aurora, .pro-orb, .pro-gradient-text { animation: none !important; }
   .depth-card:hover, .chip-glass:hover { transform: none; }
