@@ -95,6 +95,304 @@ export type Database = {
         }
         Relationships: []
       }
+      buddy_event_claims: {
+        Row: {
+          claimed_at: string
+          event_key: string
+          season_year: number
+          shiny: boolean
+          species_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          event_key: string
+          season_year: number
+          shiny?: boolean
+          species_id?: string | null
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          event_key?: string
+          season_year?: number
+          shiny?: boolean
+          species_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      buddy_event_settings: {
+        Row: {
+          claim_free: boolean
+          enabled: boolean
+          event_key: string
+          message: string | null
+          title: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          claim_free?: boolean
+          enabled?: boolean
+          event_key: string
+          message?: string | null
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          claim_free?: boolean
+          enabled?: boolean
+          event_key?: string
+          message?: string | null
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      buddy_gift_campaigns: {
+        Row: {
+          canceled: boolean
+          created_at: string
+          created_by: string | null
+          gift_day: string
+          id: string
+          kind: string
+          message: string | null
+          reveal_species: boolean
+          shiny: boolean
+          species_id: string | null
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          canceled?: boolean
+          created_at?: string
+          created_by?: string | null
+          gift_day: string
+          id?: string
+          kind: string
+          message?: string | null
+          reveal_species?: boolean
+          shiny?: boolean
+          species_id?: string | null
+          tier?: string
+        }
+        Update: {
+          canceled?: boolean
+          created_at?: string
+          created_by?: string | null
+          gift_day?: string
+          id?: string
+          kind?: string
+          message?: string | null
+          reveal_species?: boolean
+          shiny?: boolean
+          species_id?: string | null
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buddy_gift_campaigns_species_id_fkey"
+            columns: ["species_id"]
+            isOneToOne: false
+            referencedRelation: "buddy_species"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      buddy_gift_claims: {
+        Row: {
+          campaign_id: string
+          claimed_at: string
+          gift_day: string
+          shiny: boolean
+          species_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          claimed_at?: string
+          gift_day: string
+          shiny?: boolean
+          species_id?: string | null
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          claimed_at?: string
+          gift_day?: string
+          shiny?: boolean
+          species_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buddy_gift_claims_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "buddy_gift_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      buddy_owned: {
+        Row: {
+          count: number
+          hatched_at: string
+          last_hatched_at: string
+          mastery: number
+          ranked: number
+          ranked_shiny: number
+          shiny: number
+          species_id: string
+          use_shiny: boolean
+          user_id: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          hatched_at?: string
+          last_hatched_at?: string
+          mastery?: number
+          ranked?: number
+          ranked_shiny?: number
+          shiny?: number
+          species_id: string
+          use_shiny?: boolean
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          count?: number
+          hatched_at?: string
+          last_hatched_at?: string
+          mastery?: number
+          ranked?: number
+          ranked_shiny?: number
+          shiny?: number
+          species_id?: string
+          use_shiny?: boolean
+          user_id?: string
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buddy_owned_species_id_fkey"
+            columns: ["species_id"]
+            isOneToOne: false
+            referencedRelation: "buddy_species"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      buddy_profiles: {
+        Row: {
+          active: string | null
+          best_session: number
+          by_tier: NonNullable<Json>
+          hatched: number
+          imported_at: string | null
+          total_minutes: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: string | null
+          best_session?: number
+          by_tier?: NonNullable<Json>
+          hatched?: number
+          imported_at?: string | null
+          total_minutes?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: string | null
+          best_session?: number
+          by_tier?: NonNullable<Json>
+          hatched?: number
+          imported_at?: string | null
+          total_minutes?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buddy_profiles_active_fkey"
+            columns: ["active"]
+            isOneToOne: false
+            referencedRelation: "buddy_species"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      buddy_sessions: {
+        Row: {
+          correct_credited: number
+          credited: number
+          id: string
+          last_at: string | null
+          open: boolean
+          started_at: string
+          tier: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          correct_credited?: number
+          credited?: number
+          id?: string
+          last_at?: string | null
+          open?: boolean
+          started_at?: string
+          tier?: string | null
+          user_id: string
+        }
+        Update: {
+          correct_credited?: number
+          credited?: number
+          id?: string
+          last_at?: string | null
+          open?: boolean
+          started_at?: string
+          tier?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      buddy_species: {
+        Row: {
+          family: string
+          id: string
+          pro: boolean
+          rarity: string
+          weight: number
+        }
+        ComputedFields: never
+        Insert: {
+          family: string
+          id: string
+          pro?: boolean
+          rarity: string
+          weight?: number
+        }
+        Update: {
+          family?: string
+          id?: string
+          pro?: boolean
+          rarity?: string
+          weight?: number
+        }
+        Relationships: []
+      }
       carousel_items: {
         Row: {
           active: boolean
@@ -1226,6 +1524,106 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      buddy_admin_hatch: {
+        Args: {
+          _family: string
+          _pro: boolean
+          _shiny: boolean
+          _species: string
+          _tier: string
+        }
+        Returns: Json
+      }
+      buddy_easter: { Args: { _y: number }; Returns: string }
+      buddy_event_admin_list: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      buddy_event_admin_save: {
+        Args: {
+          _claim_free: boolean
+          _enabled: boolean
+          _event: string
+          _message: string
+          _title: string
+        }
+        Returns: Json
+      }
+      buddy_event_chance: { Args: { _tier: string }; Returns: number }
+      buddy_event_claim: { Args: { _event: string }; Returns: Json }
+      buddy_event_key_of: { Args: { _sp: string }; Returns: string }
+      buddy_event_species: { Args: { _day: string }; Returns: string[] }
+      buddy_gift_admin_cancel: { Args: { _id: string }; Returns: Json }
+      buddy_gift_admin_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      buddy_gift_admin_save: {
+        Args: {
+          _day: string
+          _kind: string
+          _message: string
+          _reveal: boolean
+          _shiny: boolean
+          _species: string
+          _tier: string
+        }
+        Returns: Json
+      }
+      buddy_gift_claim: { Args: Record<PropertyKey, never>; Returns: Json }
+      buddy_hatch_into: {
+        Args: {
+          _ranked: boolean
+          _shiny_chance: number
+          _sp: string
+          _tier: string
+          _uid: string
+        }
+        Returns: Json
+      }
+      buddy_import_local: {
+        Args: { _active: string; _owned: Json; _stats: Json }
+        Returns: Json
+      }
+      buddy_mastery_total: { Args: { _r: string }; Returns: number }
+      buddy_pick_event: {
+        Args: { _tier: string; _uid: string }
+        Returns: string
+      }
+      buddy_pick_species: {
+        Args: { _family: string; _pro: boolean; _tier: string; _uid: string }
+        Returns: string
+      }
+      buddy_rare_points: { Args: { _r: string }; Returns: number }
+      buddy_rarity_idx: { Args: { _r: string }; Returns: number }
+      buddy_session_finish: {
+        Args: {
+          _correct: number
+          _family: string
+          _minutes: number
+          _session: string
+        }
+        Returns: Json
+      }
+      buddy_session_start: { Args: Record<PropertyKey, never>; Returns: string }
+      buddy_set_active: { Args: { _species: string }; Returns: Json }
+      buddy_set_shiny: {
+        Args: { _on: boolean; _species: string }
+        Returns: Json
+      }
+      buddy_shiny_chance: {
+        Args: { _pro: boolean; _uid: string }
+        Returns: number
+      }
+      buddy_state_json: { Args: { _uid: string }; Returns: Json }
+      buddy_tier_for: { Args: { _minutes: number }; Returns: string }
+      buddy_tier_min: { Args: { _t: string }; Returns: number }
+      buddy_tier_odds: {
+        Args: { _t: string }
+        Returns: {
+          pct: number
+          rarity: string
+        }[]
+      }
+      buddy_today_br: { Args: Record<PropertyKey, never>; Returns: string }
+      buddy_xp_dup: { Args: { _r: string }; Returns: number }
       check_rate_limit: {
         Args: {
           _endpoint: string
@@ -1311,6 +1709,30 @@ export type Database = {
         Args: { _amount?: number; _post_id: string }
         Returns: number
       }
+      get_buddy_events: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_buddy_gift: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_buddy_mastery_ranking: {
+        Args: { _limit?: number }
+        Returns: {
+          best_mastery: number
+          best_species: string
+          display_name: string
+          mastered: number
+          points: number
+          user_id: string
+        }[]
+      }
+      get_buddy_rare_ranking: {
+        Args: { _limit?: number }
+        Returns: {
+          best_shiny: boolean
+          best_species: string
+          display_name: string
+          distinct_count: number
+          score: number
+          user_id: string
+        }[]
+      }
       get_credits: { Args: { _user_id: string }; Returns: number }
       get_group_member_history: {
         Args: { _group_id: string }
@@ -1323,6 +1745,7 @@ export type Database = {
           type: string
         }[]
       }
+      get_my_buddys: { Args: Record<PropertyKey, never>; Returns: Json }
       get_online_now: {
         Args: { _window_seconds?: number }
         Returns: {
