@@ -28,9 +28,12 @@ function Typewriter({ text, speed = 16, onDone }: { text: string; speed?: number
   }, [text, speed, reduce]);
   useEffect(() => { if (n >= text.length) done.current?.(); }, [n, text.length]);
   return (
-    <span onClick={() => setN(text.length)} className="cursor-text">
-      {text.slice(0, n)}
-      {n < text.length && <span className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-current align-middle" />}
+    <span onClick={() => setN(text.length)} className="grid cursor-text">
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1">{text}</span>
+      <span className="col-start-1 row-start-1">
+        {text.slice(0, n)}
+        {n < text.length && <span className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-current align-middle" />}
+      </span>
     </span>
   );
 }
@@ -136,23 +139,23 @@ function PortalIntro({ onDone }: { onDone: () => void }) {
     >
       {/* o "vidro" do monitor escurece e ganha um leve tom do portal */}
       <motion.div
-        className="absolute inset-0"
-        initial={{ backgroundColor: "rgba(5,8,20,0)" }}
-        animate={{ backgroundColor: ["rgba(5,8,20,0)", "rgba(5,8,20,0.82)", "rgba(5,8,20,0.9)", "rgba(10,6,30,0.95)"] }}
+        className="absolute inset-0 bg-[rgb(7,7,24)]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.82, 0.9, 0.95] }}
         transition={{ ...T, times: [0, at(0.4), at(2), 1] }}
       />
       <div aria-hidden="true" className="absolute inset-0 opacity-60 [background-image:radial-gradient(1.5px_1.5px_at_12%_20%,#fff,transparent),radial-gradient(1px_1px_at_30%_70%,#fff,transparent),radial-gradient(1.5px_1.5px_at_55%_15%,#c7d2fe,transparent),radial-gradient(1px_1px_at_75%_80%,#fff,transparent),radial-gradient(1.5px_1.5px_at_88%_35%,#fde68a,transparent),radial-gradient(1px_1px_at_45%_45%,#fff,transparent)]" />
 
       {/* tremida do vidro quando o Buddy encosta */}
       <motion.div
-        className="absolute inset-0"
+        className="absolute inset-0 will-change-transform"
         animate={{ x: [0, 0, -10, 9, -6, 4, 0, 0], y: [0, 0, 6, -5, 3, -2, 0, 0] }}
         transition={{ ...T, times: [0, at(1.3), at(1.36), at(1.42), at(1.48), at(1.54), at(1.62), 1] }}
       >
         {/* PORTAL (atrás do Buddy) */}
         <div className="absolute inset-0 flex items-center justify-center">
           <motion.div
-            className="relative h-[min(56vw,420px)] w-[min(56vw,420px)]"
+            className="relative h-[min(56vw,420px)] w-[min(56vw,420px)] will-change-transform"
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: [0, 0, 1.12, 0.96, 1, 1.08, 1, 14], opacity: [0, 0, 1, 1, 1, 1, 1, 1], rotate: [0, 0, 20, 0, 0, 0, 0, 0] }}
             transition={{ ...T, times: [0, at(1.9), at(2.5), at(2.75), at(3.6), at(3.85), at(4.05), at(5.1)] }}
@@ -197,7 +200,7 @@ function PortalIntro({ onDone }: { onDone: () => void }) {
         {/* o BUDDY */}
         <div className="absolute inset-0 flex items-center justify-center">
           <motion.div
-            className="relative"
+            className="relative will-change-transform"
             initial={{ y: "48vh", scale: 0.35, opacity: 0 }}
             animate={{
               y: ["48vh", "48vh", "-14vh", "4vh", "4vh", "4vh", "6vh", "4vh", "-2vh", "-2vh"],
@@ -234,7 +237,7 @@ function PortalIntro({ onDone }: { onDone: () => void }) {
         {/* túnel: anéis passando quando atravessamos o portal */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {(LITE ? [] : [0, 1, 2, 3]).map((k) => (
-            <motion.div key={k} className="absolute h-24 w-24 rounded-full border-[3px]"
+            <motion.div key={k} className="absolute h-24 w-24 rounded-full border-[3px] will-change-transform"
               style={{ borderColor: ["#22d3ee", "#a855f7", "#f472b6", "#f59e0b", "#818cf8"][k] }}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: [0, 0, 22], opacity: [0, 0.9, 0] }}
@@ -309,7 +312,8 @@ export function MissionStory({ mission }: { mission: Mission }) {
     const root = document.documentElement;
     const prev = root.style.overflow;
     root.style.overflow = "hidden";
-    return () => { root.style.overflow = prev; };
+    root.classList.add("lb-overlay-open");
+    return () => { root.style.overflow = prev; root.classList.remove("lb-overlay-open"); };
   }, [full]);
   useEffect(() => {
     if (!full || portal) return;
@@ -410,11 +414,11 @@ export function MissionStory({ mission }: { mission: Mission }) {
             key={step}
             initial={reduce ? false : { opacity: 0, x: 60, rotateY: -12 }}
             animate={{ opacity: 1, x: 0, rotateY: 0 }}
-            exit={{ opacity: 0, x: -60, rotateY: 12 }}
-            transition={{ duration: 0.4 }}
+            exit={{ opacity: 0, x: -60, rotateY: 12, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.3 }}
             className="relative space-y-4 [perspective:900px]"
           >
-            <motion.p initial={reduce ? false : { opacity: 0, letterSpacing: "0.6em" }} animate={{ opacity: 1, letterSpacing: "0.2em" }} className="text-xs font-bold uppercase text-buddy">
+            <motion.p initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="text-xs font-bold uppercase tracking-[0.2em] text-buddy">
               {tx("Capítulo {n} de {total}").replace("{n}", String(step + 1)).replace("{total}", String(scenes.length))}
             </motion.p>
             <p className="font-display text-lg font-bold leading-snug sm:text-xl"><Typewriter text={scene.situation} onDone={() => setReady(true)} /></p>
