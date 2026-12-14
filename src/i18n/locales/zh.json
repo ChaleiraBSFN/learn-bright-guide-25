@@ -2136,6 +2136,9 @@
     "Esse erro não zerou seus acertos seguidos.": "这次答错没有清零你的连续答对。",
     "Extras: Jovem +5% e Mestre +10% de XP (e +1 dica e combo +1); cada cópia repetida +5% (até {t} cópias); versão Brilhante +8%; a cada 5 Buddys diferentes, +1% para todos.": "额外：少年 +5%、大师 +10% XP（再加 1 次提示和连击 +1）；每个重复副本 +5%（最多 {t} 个）；闪光版 +8%；每收集 5 种不同的 Buddy，全体 +1%。",
     "Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +8% de XP.": "你拥有闪光版：稀有配色和金色火花。使用它时 Buddy 提供 +8% XP。",
-    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "第 {n}/{t} 个副本：特权 XP +5%，更接近进化。"
+    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "第 {n}/{t} 个副本：特权 XP +5%，更接近进化。",
+    "O que está incluído": "包含内容",
+    "No seu plano": "你的套餐",
+    "No Estúdio Pro": "Pro 工作室"
   }
 }

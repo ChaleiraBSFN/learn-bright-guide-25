@@ -2136,6 +2136,9 @@
     "Esse erro não zerou seus acertos seguidos.": "Cette erreur n'a pas remis à zéro tes bonnes réponses d'affilée.",
     "Extras: Jovem +5% e Mestre +10% de XP (e +1 dica e combo +1); cada cópia repetida +5% (até {t} cópias); versão Brilhante +8%; a cada 5 Buddys diferentes, +1% para todos.": "Bonus : Jeune +5 % et Maître +10 % d'XP (et +1 indice et combo +1) ; chaque copie en double +5 % (jusqu'à {t} copies) ; version Brillante +8 % ; tous les 5 Buddys différents, +1 % pour tous.",
     "Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +8% de XP.": "Tu as la version Brillante : couleurs rares et étincelles dorées. Avec elle, le Buddy donne +8 % d'XP.",
-    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Copie {n} sur {t} : +5 % d'XP sur son bonus et plus proche d'évoluer."
+    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Copie {n} sur {t} : +5 % d'XP sur son bonus et plus proche d'évoluer.",
+    "O que está incluído": "Ce qui est inclus",
+    "No seu plano": "Dans votre forfait",
+    "No Estúdio Pro": "Dans le Studio Pro"
   }
 }

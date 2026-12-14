@@ -2140,6 +2140,9 @@
     "Esse erro não zerou seus acertos seguidos.": "Эта ошибка не сбросила серию правильных ответов.",
     "Extras: Jovem +5% e Mestre +10% de XP (e +1 dica e combo +1); cada cópia repetida +5% (até {t} cópias); versão Brilhante +8%; a cada 5 Buddys diferentes, +1% para todos.": "Бонусы: Юный +5% и Мастер +10% XP (и +1 подсказка и комбо +1); каждая повторная копия +5% (до {t} копий); сияющая версия +8%; каждые 5 разных Buddy — +1% всем.",
     "Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +8% de XP.": "У тебя сияющая версия: редкие цвета и золотые искры. С ней Buddy даёт +8% XP.",
-    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Копия {n} из {t}: +5% XP к бонусу и ближе к эволюции."
+    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Копия {n} из {t}: +5% XP к бонусу и ближе к эволюции.",
+    "O que está incluído": "Что входит",
+    "No seu plano": "В вашем тарифе",
+    "No Estúdio Pro": "В студии Pro"
   }
 }

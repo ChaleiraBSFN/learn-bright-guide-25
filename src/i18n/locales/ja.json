@@ -2136,6 +2136,9 @@
     "Esse erro não zerou seus acertos seguidos.": "このミスで連続正解はリセットされませんでした。",
     "Extras: Jovem +5% e Mestre +10% de XP (e +1 dica e combo +1); cada cópia repetida +5% (até {t} cópias); versão Brilhante +8%; a cada 5 Buddys diferentes, +1% para todos.": "おまけ：ジュニア+5%、マスター+10% XP（ヒント+1、コンボ+1）。重複コピーごとに+5%（最大{t}体）。キラキラ版+8%。異なるBuddy5体ごとに全員+1%。",
     "Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +8% de XP.": "キラキラ版を持っています：めずらしい色と金色の輝き。使うとBuddyのXPが+8%。",
-    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "{t}体中{n}体目：特典のXPが+5%、進化にも近づきます。"
+    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "{t}体中{n}体目：特典のXPが+5%、進化にも近づきます。",
+    "O que está incluído": "含まれるもの",
+    "No seu plano": "プランの特典",
+    "No Estúdio Pro": "Proスタジオ"
   }
 }

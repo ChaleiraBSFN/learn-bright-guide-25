@@ -2130,6 +2130,9 @@
     "Esse erro não zerou seus acertos seguidos.": "That mistake didn't reset your streak of right answers.",
     "Extras: Jovem +5% e Mestre +10% de XP (e +1 dica e combo +1); cada cópia repetida +5% (até {t} cópias); versão Brilhante +8%; a cada 5 Buddys diferentes, +1% para todos.": "Extras: Young +5% and Master +10% XP (plus 1 hint and combo +1); each repeated copy +5% (up to {t} copies); Shiny version +8%; every 5 different Buddys, +1% for all.",
     "Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +8% de XP.": "You have the Shiny version: rare colors and golden sparkles. Using it, the Buddy gives +8% XP.",
-    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Copy {n} of {t}: +5% XP on its perk and closer to evolving."
+    "Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.": "Copy {n} of {t}: +5% XP on its perk and closer to evolving.",
+    "O que está incluído": "What's included",
+    "No seu plano": "In your plan",
+    "No Estúdio Pro": "In the Pro Studio"
   }
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, Crown, Loader2, Zap, Coins, Trophy, Palette, Sparkles, BellOff, RefreshCw, Clock } from 'lucide-react';
+import { ArrowLeft, Crown, Loader2, Zap, Coins, Trophy, Palette, BellOff, RefreshCw, Clock, Check, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { tx } from '@/i18n/tx';
 import { SEO } from '@/components/SEO';
 import { BuddyTools } from '@/components/buddy/BuddyTools';
 import { useAuth } from '@/hooks/useAuth';
@@ -172,15 +172,52 @@ const Buddy = () => {
     window.open(url, '_blank');
   };
 
-  const benefits = [
+  // Benefícios do plano (texto do catálogo; quem libera é a assinatura no servidor).
+  const planBenefits = [
     { icon: Zap, title: t('buddy.b1Title', 'Geração prioritária'), desc: t('buddy.b1Desc', 'Seus estudos entram na frente da fila.') },
     { icon: Coins, title: t('buddy.b2Title', '30 créditos por mês'), desc: t('buddy.b2Desc', 'Recarregados automaticamente a cada ciclo.') },
+    { icon: BellOff, title: t('buddy.b6Title', 'Sem anúncios'), desc: t('buddy.b6Desc', 'Estude sem interrupções.') },
     { icon: Trophy, title: t('buddy.b3Title', '40 desafios exclusivos'), desc: t('buddy.b3Desc', 'Trilha Buddy completa com 40 conquistas premium só para assinantes.') },
     { icon: Palette, title: t('buddy.b4Title', 'Personalização avançada'), desc: t('buddy.b4Desc', 'Paletas e temas extras nas suas páginas.') },
-    { icon: Sparkles, title: t('buddy.b5Title', 'Ferramentas premium'), desc: t('buddy.b5Desc', 'Flashcards, resumos, quizzes e analytics.') },
-    { icon: BellOff, title: t('buddy.b6Title', 'Sem anúncios'), desc: t('buddy.b6Desc', 'Estude sem interrupções.') },
-    ...['benefitMap', 'benefitReview', 'benefitCards', 'benefitQuiz', 'benefitLibrary', 'benefitExport', 'benefitFocus', 'benefitSettings'].map(key => ({icon: Sparkles, title: t(`buddy.pro.${key}`), desc: ''})),
   ];
+  const studioBenefits = [
+    t('buddy.pro.mission'),
+    'benefitMap', 'benefitReview', 'benefitCards', 'benefitQuiz', 'benefitSettings', 'benefitLibrary', 'benefitExport', 'benefitFocus',
+  ].map((k, i) => (i === 0 ? k : t(`buddy.pro.${k}`)));
+  const price = t('plans.buddyPrice', '{{price}}/mês', { price: formatPlanPrice(i18n.language) });
+
+  const included = (
+    <section aria-labelledby="buddy-included" className="space-y-4">
+      <h2 id="buddy-included" className="font-display text-xl font-bold">{tx('O que está incluído')}</h2>
+      <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        <div>
+          <p className="mb-2 text-sm font-semibold text-muted-foreground">{tx('No seu plano')}</p>
+          <ul className="divide-y divide-border">
+            {planBenefits.map(({ icon: Icon, title, desc }) => (
+              <li key={title} className="flex items-start gap-3 py-3">
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{title}</p>
+                  <p className="text-sm text-muted-foreground">{desc}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-semibold text-muted-foreground">{tx('No Estúdio Pro')}</p>
+          <ul className="divide-y divide-border">
+            {studioBenefits.map((label) => (
+              <li key={label} className="flex items-start gap-3 py-2.5">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                <span className="text-sm text-foreground">{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -207,7 +244,7 @@ const Buddy = () => {
         </div>
       </header>
 
-      <main className="container mx-auto max-w-4xl space-y-6 px-4 py-6">
+      <main className="container mx-auto max-w-5xl space-y-10 px-4 py-6 sm:py-8">
         {paymentPending && !isBuddy && (
           <Alert className="border-2 border-accent bg-accent/10">
             <Clock className="h-4 w-4 text-accent" />
@@ -232,144 +269,127 @@ const Buddy = () => {
           </Alert>
         )}
 
-        <Card className="border-2 border-accent">
-
-          <CardHeader>
-            <CardTitle className="flex flex-wrap items-center justify-between gap-2">
-              <span>
-                {isBuddy
-                  ? t('buddy.activeTitle', 'Você é Buddy 🎉')
-                  : t('buddy.ctaTitle', 'Turbine seus estudos')}
-              </span>
-              <span className="text-base font-bold text-accent">
-                {t('plans.buddyPrice', '{{price}}/mês', { price: formatPlanPrice(i18n.language) })}
-              </span>
-            </CardTitle>
-            <CardDescription>
-              {isBuddy
-                ? subscriptionEnd
-                  ? t('buddy.renewsOn', 'Renova em {{date}}', {
-                      date: new Date(subscriptionEnd).toLocaleDateString(),
-                    })
-                  : t('buddy.activeDesc', 'Assinatura ativa.')
-                : t('buddy.ctaDesc', 'Cancele quando quiser, direto no portal do Stripe.')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {benefits.map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="flex items-start gap-3 rounded-xl border-2 border-foreground/10 p-3">
-                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+        {isBuddy ? (
+          <>
+            {/* Status da assinatura + ritmo de estudo, numa faixa só */}
+            <section aria-label={t('buddy.title', 'Plano Buddy')} className="rounded-2xl border border-accent/40 bg-card/60">
+              <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
+                    <Crown className="h-5 w-5" aria-hidden />
+                  </span>
                   <div>
-                    <p className="text-sm font-bold text-foreground">{title}</p>
-                    {desc && <p className="text-xs text-muted-foreground">{desc}</p>}
+                    <p className="font-display text-lg font-bold text-foreground">{t('buddy.activeTitle', 'Você é Buddy 🎉')}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {subscriptionEnd
+                        ? t('buddy.renewsOn', 'Renova em {{date}}', { date: new Date(subscriptionEnd).toLocaleDateString() })
+                        : t('buddy.activeDesc', 'Assinatura ativa.')}
+                      {' · '}{price}
+                    </p>
+                    {cancelAtPeriodEnd && (
+                      <p className="text-sm text-muted-foreground">
+                        {t('buddy.cancelScheduled', 'Sua assinatura será encerrada no fim do período atual.')}
+                      </p>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {cancelAtPeriodEnd && (
-              <p className="text-xs text-muted-foreground">
-                {t('buddy.cancelScheduled', 'Sua assinatura será encerrada no fim do período atual.')}
-              </p>
-            )}
-
-            <div className="flex flex-col gap-2 sm:flex-row">
-              {isBuddy ? (
-                <Button onClick={handlePortal} disabled={busy} className="flex-1">
-                  {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {t('buddy.manage', 'Gerenciar assinatura')}
-                </Button>
-              ) : (
-<Button onClick={handleSubscribe} disabled={busy || loading} className="flex-1">
-                  {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {t('buddy.subscribe', 'Assinar por apenas {{price}}', {
-                    price: formatPlanPrice(i18n.language),
-                  })}
-                </Button>
-              )}
-              <Button variant="outline" onClick={() => void refresh()} disabled={loading} className="sm:w-auto">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('buddy.refresh', 'Atualizar status')}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {isAdmin && (
-          <Card className="border-2 border-primary/40">
-            <CardHeader>
-              <CardTitle className="text-base">
-                {t('buddy.testTitle', 'Modo de teste (somente CEO/admin)')}
-              </CardTitle>
-              <CardDescription>
-                {t('buddy.testDesc', 'Ative o Premium na sua conta por 30 dias, sem pagamento, para testar tudo.')}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex items-center justify-between gap-4">
-              <p className="text-sm text-muted-foreground">
-                {testBuddy
-                  ? t('buddy.testActive', 'Premium de teste ativo nesta conta.')
-                  : t('buddy.testInactive', 'Premium de teste desativado.')}
-              </p>
-              <Switch
-                checked={testBuddy}
-                disabled={testBusy}
-                onCheckedChange={(v) => void handleTestBuddy(v)}
-                aria-label={t('buddy.testTitle', 'Modo de teste (somente CEO/admin)')}
-              />
-            </CardContent>
-          </Card>
-        )}
-
-        <section className="space-y-4 border-t border-border pt-6">
-          <h2 className="text-lg font-bold">{t('buddy.pro.benefitsTitle')}</h2>
-          <p className="text-sm text-muted-foreground">{t('buddy.pro.benefitsDesc')}</p>
-          <CardHeader>
-            <CardTitle>{t('buddy.toolsTitle', 'Ferramentas de estudo Buddy')}</CardTitle>
-            <CardDescription>
-              {t('buddy.toolsDesc', 'Gere flashcards, resumos e quizzes sobre qualquer tema.')}
-            </CardDescription>
-          </CardHeader>
-          <div>
-            {isBuddy ? (
-              <div id="tools" className="scroll-mt-24"><BuddyTools /></div>
-            ) : (
-              <div className="rounded-xl border-2 border-dashed border-accent/50 p-6 text-center">
-                <Crown className="mx-auto mb-2 h-6 w-6 text-accent" />
-                <p className="text-sm text-muted-foreground">
-                  {t('buddy.locked', 'Assine o plano Buddy para liberar as ferramentas premium.')}
-                </p>
+                <div className="flex gap-2">
+                  <Button onClick={handlePortal} disabled={busy} variant="outline" className="flex-1 sm:flex-none">
+                    {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {t('buddy.manage', 'Gerenciar assinatura')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => void refresh()}
+                    disabled={loading}
+                    aria-label={t('buddy.refresh', 'Atualizar status')}
+                    title={t('buddy.refresh', 'Atualizar status')}
+                  >
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                  </Button>
+                </div>
               </div>
-            )}
-          </div>
-        </section>
-
-        {isBuddy && (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('buddy.analyticsTitle', 'Suas estatísticas de estudo')}</CardTitle>
-              <CardDescription>{t('buddy.analyticsDesc', 'Acompanhe seu ritmo de aprendizagem.')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <dl className="grid grid-cols-2 border-t border-border sm:grid-cols-4">
                 {[
                   { label: t('buddy.statTotal', 'Total'), value: stats?.total ?? 0 },
                   { label: t('buddy.statStudies', 'Estudos'), value: stats?.studies ?? 0 },
                   { label: t('buddy.statExercises', 'Exercícios'), value: stats?.exercises ?? 0 },
                   { label: t('buddy.statPlans', 'Planos'), value: stats?.plans ?? 0 },
-                ].map((s) => (
-                  <div key={s.label} className="rounded-lg bg-muted/40 p-3 text-center">
-                    <p className="text-xl font-bold text-foreground">{s.value}</p>
-                    <p className="text-xs text-muted-foreground">{s.label}</p>
+                ].map((s, i) => (
+                  <div key={s.label} className={`px-4 py-3 sm:px-5 ${i % 2 ? 'border-l border-border' : ''} ${i === 2 ? 'sm:border-l' : ''} ${i >= 2 ? 'border-t border-border sm:border-t-0' : ''}`}>
+                    <dt className="text-xs text-muted-foreground">{s.label}</dt>
+                    <dd className="text-xl font-bold tabular-nums text-foreground">{s.value}</dd>
                   </div>
                 ))}
-              </div>
-              <Link to="/settings" className="mt-3 inline-block text-xs text-primary hover:underline">
-                {t('buddy.customizeLink', 'Personalizar cores do app')}
-              </Link>
-            </CardContent>
+              </dl>
+            </section>
 
-          </Card>
+            <div id="tools" className="scroll-mt-24"><BuddyTools /></div>
+
+            {included}
+
+            <Link to="/settings" className="inline-block text-sm text-primary hover:underline">
+              {t('buddy.customizeLink', 'Personalizar cores do app')}
+            </Link>
+          </>
+        ) : (
+          <>
+            {/* Oferta: preço e assinatura primeiro */}
+            <section className="rounded-2xl border border-accent/40 bg-card/60 p-5 sm:p-8">
+              <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                <div className="max-w-xl space-y-2">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-accent">
+                    <Crown className="h-4 w-4" aria-hidden />{t('buddy.title', 'Plano Buddy')}
+                  </p>
+                  <h2 className="font-display text-3xl font-black text-foreground sm:text-4xl">{t('buddy.ctaTitle', 'Turbine seus estudos')}</h2>
+                  <p className="text-muted-foreground">{t('buddy.pro.benefitsDesc')}</p>
+                </div>
+                <div className="flex flex-col gap-2 md:items-end">
+                  <p className="font-display text-3xl font-black text-foreground">{price}</p>
+                  <p className="text-sm text-muted-foreground">{t('buddy.ctaDesc', 'Cancele quando quiser, direto no portal do Stripe.')}</p>
+                </div>
+              </div>
+              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                <Button onClick={handleSubscribe} disabled={busy || loading} size="lg" className="flex-1 sm:flex-none sm:px-8">
+                  {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {t('buddy.subscribe', 'Assinar por apenas {{price}}', { price: formatPlanPrice(i18n.language) })}
+                </Button>
+                <Button variant="ghost" size="lg" onClick={() => void refresh()} disabled={loading}>
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('buddy.refresh', 'Atualizar status')}
+                </Button>
+              </div>
+            </section>
+
+            {included}
+
+            <section className="rounded-2xl border border-dashed border-accent/50 p-6 text-center">
+              <Lock className="mx-auto mb-2 h-5 w-5 text-accent" aria-hidden />
+              <p className="font-semibold text-foreground">{t('buddy.toolsTitle', 'Ferramentas de estudo Buddy')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t('buddy.locked', 'Assine o plano Buddy para liberar as ferramentas premium.')}
+              </p>
+            </section>
+          </>
+        )}
+
+        {isAdmin && (
+          <section className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4">
+            <div>
+              <p className="text-sm font-semibold text-foreground">{t('buddy.testTitle', 'Modo de teste (somente CEO/admin)')}</p>
+              <p className="text-sm text-muted-foreground">
+                {testBuddy
+                  ? t('buddy.testActive', 'Premium de teste ativo nesta conta.')
+                  : t('buddy.testDesc', 'Ative o Premium na sua conta por 30 dias, sem pagamento, para testar tudo.')}
+              </p>
+            </div>
+            <Switch
+              checked={testBuddy}
+              disabled={testBusy}
+              onCheckedChange={(v) => void handleTestBuddy(v)}
+              aria-label={t('buddy.testTitle', 'Modo de teste (somente CEO/admin)')}
+            />
+          </section>
         )}
       </main>
     </div>
