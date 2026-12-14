@@ -2148,6 +2148,27 @@
     "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "Платная подписка для этого аккаунта не найдена. Если вы оформили её на другой e-mail, войдите с ним или напишите в поддержку.",
     "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "Подтвердите e-mail по ссылке из письма, чтобы управлять подпиской.",
     "Tente de novo em alguns instantes.": "Попробуйте ещё раз через несколько секунд.",
-    "Pro de teste do admin, sem cobrança.": "Тестовый Pro администратора, без оплаты."
+    "Pro de teste do admin, sem cobrança.": "Тестовый Pro администратора, без оплаты.",
+    "A nova senha precisa ser diferente da antiga.": "Новый пароль должен отличаться от старого.",
+    "Confirmar código": "Подтвердить код",
+    "Código confirmado. Agora escolha a sua nova senha.": "Код подтверждён. Теперь выберите новый пароль.",
+    "Código errado ou vencido. Confira os números ou peça um novo código.": "Неверный или просроченный код. Проверьте цифры или запросите новый код.",
+    "Código": "Код",
+    "Digite o código": "Введите код",
+    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "Введите e-mail аккаунта. Мы отправим код для создания нового пароля.",
+    "Digite os números do código que chegou no seu e-mail.": "Введите цифры кода из письма.",
+    "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "Мы отправили код на {email}. Он действует недолго и только один раз.",
+    "Enviamos um novo código": "Мы отправили новый код",
+    "Enviar código": "Отправить код",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "Этот пароль легко угадать или он уже был в утечках. Выберите другой, не короче 6 символов.",
+    "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "Слишком много попыток подряд. Подождите несколько минут и попробуйте снова.",
+    "Não foi possível concluir agora. Tente de novo em alguns instantes.": "Сейчас не получилось. Попробуйте ещё раз через несколько секунд.",
+    "O código expirou durante a troca. Peça um novo código.": "Код истёк во время смены пароля. Запросите новый код.",
+    "Pronto! Você já está conectado com a nova senha.": "Готово! Вы вошли с новым паролем.",
+    "Reenviar código em {n} s": "Отправить снова через {n} с",
+    "Reenviar código": "Отправить код снова",
+    "Usar outro e-mail": "Использовать другой e-mail",
+    "Use só o código mais recente.": "Используйте только последний код.",
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Вы недавно запросили код. Попробуйте снова через {n} мин."
   }
 }

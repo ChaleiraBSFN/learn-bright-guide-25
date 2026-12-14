@@ -1,0 +1,73 @@
+/** Regras puras da recuperação de senha por código (testadas em node). */
+
+const HOUR = 3600_000;
+const COOLDOWN = 60_000;
+const MAX_PER_EMAIL = 5;
+const MAX_PER_IP = 20;
+
+export function normalizeEmail(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  if (email.length > 254) return null;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+}
+
+/** Decide se um novo código pode ser enviado, a partir dos pedidos da última hora. */
+export function rateDecision({ emailTimes, ipTimes, now }: { emailTimes: number[]; ipTimes: number[]; now: number }):
+  { allowed: true } | { allowed: false; retryAfter: number } {
+  const recent = (times: number[]) => times.filter((t) => now - t < HOUR).sort((a, b) => a - b);
+  const byEmail = recent(emailTimes);
+  const byIp = recent(ipTimes);
+  const waits: number[] = [];
+  const last = byEmail[byEmail.length - 1];
+  if (last !== undefined && now - last < COOLDOWN) waits.push(COOLDOWN - (now - last));
+  if (byEmail.length >= MAX_PER_EMAIL) waits.push(HOUR - (now - byEmail[byEmail.length - MAX_PER_EMAIL]));
+  if (byIp.length >= MAX_PER_IP) waits.push(HOUR - (now - byIp[byIp.length - MAX_PER_IP]));
+  if (!waits.length) return { allowed: true };
+  return { allowed: false, retryAfter: Math.ceil(Math.max(...waits) / 1000) };
+}
+
+const COPY = {
+  "pt-BR": {
+    subject: "Seu código para criar uma nova senha",
+    title: "Criar uma nova senha",
+    intro: "Use este código no Learn Buddy para criar uma nova senha:",
+    expire: "O código vale por pouco tempo e só pode ser usado uma vez.",
+    ignore: "Se você não pediu isso, ignore este e-mail. Sua senha continua a mesma.",
+  },
+  en: {
+    subject: "Your code to create a new password",
+    title: "Create a new password",
+    intro: "Use this code on Learn Buddy to create a new password:",
+    expire: "The code is valid for a short time and can only be used once.",
+    ignore: "If you didn't ask for this, ignore this email. Your password stays the same.",
+  },
+  es: {
+    subject: "Tu código para crear una nueva contraseña",
+    title: "Crear una nueva contraseña",
+    intro: "Usa este código en Learn Buddy para crear una nueva contraseña:",
+    expire: "El código vale por poco tiempo y solo se puede usar una vez.",
+    ignore: "Si no lo pediste, ignora este correo. Tu contraseña sigue igual.",
+  },
+} as const;
+
+/** Monta o e-mail com o código. O código é só dígitos, então nunca entra HTML de fora. */
+export function resetEmail(code: string, lang: unknown) {
+  if (!/^\d{4,10}$/.test(code)) throw new Error("invalid code");
+  const key = typeof lang === "string" && lang.toLowerCase().startsWith("en") ? "en"
+    : typeof lang === "string" && lang.toLowerCase().startsWith("es") ? "es"
+    : "pt-BR";
+  const c = COPY[key];
+  const html = `<!DOCTYPE html><html><body style="margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1f2937">
+<div style="max-width:480px;margin:0 auto;padding:32px 20px">
+<div style="background:#ffffff;border-radius:16px;padding:32px 24px;text-align:center">
+<p style="margin:0 0 4px;font-size:14px;color:#6b7280">Learn Buddy</p>
+<h1 style="margin:0 0 16px;font-size:22px">${c.title}</h1>
+<p style="margin:0 0 20px;font-size:15px">${c.intro}</p>
+<p style="margin:0 0 20px;font-size:34px;font-weight:700;letter-spacing:8px;font-family:Menlo,Consolas,monospace">${code}</p>
+<p style="margin:0 0 8px;font-size:13px;color:#6b7280">${c.expire}</p>
+<p style="margin:0;font-size:13px;color:#6b7280">${c.ignore}</p>
+</div></div></body></html>`;
+  const text = `${c.title}\n\n${c.intro}\n\n${code}\n\n${c.expire}\n${c.ignore}`;
+  return { subject: c.subject, html, text };
+}

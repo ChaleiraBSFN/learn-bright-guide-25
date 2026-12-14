@@ -1,3 +1,5 @@
+// Primeiro de tudo: guarda o aviso de recuperação de senha antes de o login ler o link.
+import "./lib/recoveryFlag";
 import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";

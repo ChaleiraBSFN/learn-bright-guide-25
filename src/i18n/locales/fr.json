@@ -2144,6 +2144,27 @@
     "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "Aucun abonnement payant trouvé sur ce compte. Si vous vous êtes abonné avec un autre e-mail, connectez-vous avec celui-ci ou contactez le support.",
     "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "Confirmez votre e-mail via le lien envoyé pour gérer l'abonnement.",
     "Tente de novo em alguns instantes.": "Réessayez dans quelques instants.",
-    "Pro de teste do admin, sem cobrança.": "Pro de test de l'admin, sans facturation."
+    "Pro de teste do admin, sem cobrança.": "Pro de test de l'admin, sans facturation.",
+    "A nova senha precisa ser diferente da antiga.": "Le nouveau mot de passe doit être différent de l'ancien.",
+    "Confirmar código": "Confirmer le code",
+    "Código confirmado. Agora escolha a sua nova senha.": "Code confirmé. Choisissez maintenant votre nouveau mot de passe.",
+    "Código errado ou vencido. Confira os números ou peça um novo código.": "Code incorrect ou expiré. Vérifiez les chiffres ou demandez un nouveau code.",
+    "Código": "Code",
+    "Digite o código": "Saisissez le code",
+    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "Saisissez l'e-mail de votre compte. Nous vous enverrons un code pour créer un nouveau mot de passe.",
+    "Digite os números do código que chegou no seu e-mail.": "Saisissez les chiffres du code reçu par e-mail.",
+    "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "Nous avons envoyé un code à {email}. Il est valable peu de temps et ne peut servir qu'une fois.",
+    "Enviamos um novo código": "Nouveau code envoyé",
+    "Enviar código": "Envoyer le code",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "Ce mot de passe est facile à deviner ou a déjà fuité. Choisissez-en un autre d'au moins 6 caractères.",
+    "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "Trop de tentatives d'affilée. Attendez quelques minutes et réessayez.",
+    "Não foi possível concluir agora. Tente de novo em alguns instantes.": "Impossible de terminer pour le moment. Réessayez dans quelques instants.",
+    "O código expirou durante a troca. Peça um novo código.": "Le code a expiré pendant le changement. Demandez un nouveau code.",
+    "Pronto! Você já está conectado com a nova senha.": "C'est fait ! Vous êtes connecté avec le nouveau mot de passe.",
+    "Reenviar código em {n} s": "Renvoyer le code dans {n} s",
+    "Reenviar código": "Renvoyer le code",
+    "Usar outro e-mail": "Utiliser un autre e-mail",
+    "Use só o código mais recente.": "Utilisez uniquement le code le plus récent.",
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Vous avez déjà demandé un code. Réessayez dans {n} min."
   }
 }

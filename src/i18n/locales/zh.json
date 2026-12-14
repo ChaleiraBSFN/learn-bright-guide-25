@@ -2144,6 +2144,27 @@
     "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "此账号未找到付费订阅。如果你用其他邮箱订阅，请用该邮箱登录或联系客服。",
     "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "请通过我们发送的链接确认邮箱，以管理订阅。",
     "Tente de novo em alguns instantes.": "请稍后再试。",
-    "Pro de teste do admin, sem cobrança.": "管理员测试版 Pro，不收费。"
+    "Pro de teste do admin, sem cobrança.": "管理员测试版 Pro，不收费。",
+    "A nova senha precisa ser diferente da antiga.": "新密码必须与旧密码不同。",
+    "Confirmar código": "确认验证码",
+    "Código confirmado. Agora escolha a sua nova senha.": "验证码已确认。现在请设置新密码。",
+    "Código errado ou vencido. Confira os números ou peça um novo código.": "验证码错误或已过期。请核对数字或重新获取验证码。",
+    "Código": "验证码",
+    "Digite o código": "输入验证码",
+    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "输入你账号的邮箱。我们会发送验证码，让你设置新密码。",
+    "Digite os números do código que chegou no seu e-mail.": "请输入邮件中收到的验证码数字。",
+    "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "我们已向 {email} 发送验证码。它的有效期很短，只能使用一次。",
+    "Enviamos um novo código": "已发送新的验证码",
+    "Enviar código": "发送验证码",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "这个密码容易被猜到或已出现在泄露数据中。请换一个至少 6 位的密码。",
+    "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "尝试次数过多。请等几分钟再试。",
+    "Não foi possível concluir agora. Tente de novo em alguns instantes.": "暂时无法完成，请稍后再试。",
+    "O código expirou durante a troca. Peça um novo código.": "更改过程中验证码已过期。请重新获取验证码。",
+    "Pronto! Você já está conectado com a nova senha.": "完成！你已使用新密码登录。",
+    "Reenviar código em {n} s": "{n} 秒后可重新发送",
+    "Reenviar código": "重新发送验证码",
+    "Usar outro e-mail": "使用其他邮箱",
+    "Use só o código mais recente.": "请只使用最新的验证码。",
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "你刚刚已请求过验证码。请 {n} 分钟后再试。"
   }
 }

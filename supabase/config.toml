@@ -50,3 +50,6 @@ verify_jwt = false
 
 [functions.study-session]
 verify_jwt = false
+
+[functions.password-reset-code]
+verify_jwt = false

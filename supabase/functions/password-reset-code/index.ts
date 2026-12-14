@@ -1,0 +1,80 @@
+import { Resend } from "npm:resend@4.0.0";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
+
+/**
+ * Recuperação de senha por código.
+ * O código é o OTP de recuperação do próprio Supabase (gerado sem enviar e-mail); o aluno o
+ * confirma no site com auth.verifyOtp, que cuida da validade e do uso único.
+ * A resposta é a mesma exista a conta ou não, para não revelar quais e-mails têm cadastro.
+ * Enquanto RESET_CODE_FROM (remetente de um domínio verificado no Resend) não estiver definido,
+ * responde method "link" e o site usa o e-mail com link do Supabase.
+ */
+const sha256 = async (s: string) =>
+  Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+  try {
+    if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    const body = await req.json().catch(() => ({}));
+    const email = normalizeEmail(body?.email);
+    if (!email) return json({ error: "invalid_email" }, 400);
+
+    const from = Deno.env.get("RESET_CODE_FROM");
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    if (!from || !resendKey) return json({ method: "link" });
+
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+    const [emailHash, ipHash] = await Promise.all([sha256(`email:${email}`), sha256(`ip:${ip}`)]);
+
+    const since = new Date(Date.now() - 3600_000).toISOString();
+    const [{ data: byEmail }, { data: byIp }] = await Promise.all([
+      admin.from("password_reset_requests").select("created_at").eq("email_hash", emailHash).gte("created_at", since),
+      admin.from("password_reset_requests").select("created_at").eq("ip_hash", ipHash).gte("created_at", since),
+    ]);
+    const decision = rateDecision({
+      emailTimes: (byEmail ?? []).map((r) => Date.parse(r.created_at)),
+      ipTimes: (byIp ?? []).map((r) => Date.parse(r.created_at)),
+      now: Date.now(),
+    });
+    if (!decision.allowed) return json({ error: "too_many", retryAfter: decision.retryAfter }, 429);
+
+    await admin.from("password_reset_requests").insert({ email_hash: emailHash, ip_hash: ipHash });
+    // limpeza leve: pedidos com mais de um dia não servem mais para o limite
+    await admin.from("password_reset_requests").delete().lt("created_at", new Date(Date.now() - 86400_000).toISOString());
+
+    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "recovery", email });
+    const code = link?.properties?.email_otp;
+    if (linkErr || !code) {
+      // conta inexistente (ou falha ao gerar): mesma resposta de sucesso
+      if (linkErr && !/not.?found/i.test(linkErr.message)) console.error("[password-reset-code] generateLink", linkErr.message);
+      return json({ method: "code" });
+    }
+
+    const mail = resetEmail(code, body?.lang);
+    const { error: sendErr } = await new Resend(resendKey).emails.send({
+      from,
+      to: [email],
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+    });
+    if (sendErr) {
+      // Remetente recusado (ex.: domínio não verificado): o site manda o e-mail com link do
+      // Supabase, para a pessoa nunca ficar esperando um código que não vai chegar.
+      console.error("[password-reset-code] resend", sendErr.message);
+      return json({ method: "link" });
+    }
+    return json({ method: "code" });
+  } catch (e) {
+    console.error("[password-reset-code] error", e instanceof Error ? e.message : String(e));
+    return json({ error: "request_failed" }, 500);
+  }
+});

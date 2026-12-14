@@ -11,6 +11,9 @@ import { Lock, Loader2, Eye, EyeOff, CheckCircle, Mail } from 'lucide-react';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { SEO } from '@/components/SEO';
 import learnBuddyLogo from '@/assets/learn-buddy-logo.png';
+import { tx } from '@/i18n/tx';
+import { resetErrorKind } from '@/lib/passwordReset';
+import { cameFromRecovery, clearRecoveryFlag } from '@/lib/recoveryFlag';
 
 const ResetPassword = () => {
   const { t } = useTranslation();
@@ -62,10 +65,14 @@ const ResetPassword = () => {
         setSessionReady(true);
       });
     } else {
-      // Give a moment for the auth state change listener to fire
-      setTimeout(() => {
+      // O login já leu o link antes desta página carregar: o vigia de main.tsx guardou o aviso.
+      void supabase.auth.getSession().then(({ data }) => {
+        if (data.session && cameFromRecovery()) {
+          setIsRecovery(true);
+          if (data.session.user?.email) setRecoveryEmail(data.session.user.email);
+        }
         setSessionReady(true);
-      }, 2000);
+      });
     }
 
     return () => subscription.unsubscribe();
@@ -93,8 +100,15 @@ const ResetPassword = () => {
     setSaving(false);
 
     if (error) {
-      toast({ title: t('settings.error'), description: t('settings.passwordUpdateError'), variant: 'destructive' });
+      const kind = resetErrorKind(error);
+      const description = kind === 'weak'
+        ? tx('Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.')
+        : kind === 'same'
+          ? tx('A nova senha precisa ser diferente da antiga.')
+          : t('settings.passwordUpdateError');
+      toast({ title: t('settings.error'), description, variant: 'destructive' });
     } else {
+      clearRecoveryFlag();
       setSuccess(true);
       toast({ title: t('settings.success'), description: t('settings.passwordUpdated') });
     }

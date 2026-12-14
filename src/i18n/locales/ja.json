@@ -2144,6 +2144,27 @@
     "Não encontramos uma assinatura paga nesta conta. Se você assinou com outro e-mail, entre com ele ou fale com o suporte.": "このアカウントに有料のサブスクリプションが見つかりません。別のメールで登録した場合は、そのメールでログインするかサポートにお問い合わせください。",
     "Confirme seu e-mail pelo link que enviamos para gerenciar a assinatura.": "サブスクリプションを管理するには、送信したリンクからメールを確認してください。",
     "Tente de novo em alguns instantes.": "しばらくしてからもう一度お試しください。",
-    "Pro de teste do admin, sem cobrança.": "管理者のテスト用Pro（請求なし）。"
+    "Pro de teste do admin, sem cobrança.": "管理者のテスト用Pro（請求なし）。",
+    "A nova senha precisa ser diferente da antiga.": "新しいパスワードは以前のものと違う必要があります。",
+    "Confirmar código": "コードを確認",
+    "Código confirmado. Agora escolha a sua nova senha.": "コードを確認しました。新しいパスワードを決めてください。",
+    "Código errado ou vencido. Confira os números ou peça um novo código.": "コードが違うか期限切れです。数字を確認するか、新しいコードを受け取ってください。",
+    "Código": "コード",
+    "Digite o código": "コードを入力",
+    "Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.": "アカウントのメールアドレスを入力してください。新しいパスワードを作るためのコードを送ります。",
+    "Digite os números do código que chegou no seu e-mail.": "メールに届いたコードの数字を入力してください。",
+    "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "{email} にコードを送りました。有効期限は短く、一度しか使えません。",
+    "Enviamos um novo código": "新しいコードを送りました",
+    "Enviar código": "コードを送信",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "このパスワードは推測されやすいか、流出したことがあります。6文字以上の別のパスワードにしてください。",
+    "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "試行回数が多すぎます。数分待ってからもう一度お試しください。",
+    "Não foi possível concluir agora. Tente de novo em alguns instantes.": "今は完了できませんでした。少ししてからもう一度お試しください。",
+    "O código expirou durante a troca. Peça um novo código.": "変更中にコードの期限が切れました。新しいコードを受け取ってください。",
+    "Pronto! Você já está conectado com a nova senha.": "完了！新しいパスワードでログインしています。",
+    "Reenviar código em {n} s": "{n} 秒後にコードを再送信",
+    "Reenviar código": "コードを再送信",
+    "Usar outro e-mail": "別のメールアドレスを使う",
+    "Use só o código mais recente.": "最新のコードだけを使ってください。",
+    "Você já pediu um código há pouco. Tente de novo em {n} min.": "少し前にコードを依頼しています。{n} 分後にもう一度お試しください。"
   }
 }

@@ -31,7 +31,6 @@ const Settings = () => {
   const [newEmail, setNewEmail] = useState('');
   const [savingName, setSavingName] = useState(false);
   const [savingEmail, setSavingEmail] = useState(false);
-  const [sendingReset, setSendingReset] = useState(false);
   const [showCurrentEmail, setShowCurrentEmail] = useState(false);
 
   if (!user) {
@@ -70,17 +69,9 @@ const Settings = () => {
     }
   };
 
-  const handleResetPassword = async () => {
-    setSendingReset(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(user.email!, {
-      redirectTo: 'https://studdybuddy.com.br/reset-password',
-    });
-    setSendingReset(false);
-    if (error) {
-      toast({ title: t('settings.error'), description: t('settings.resetError'), variant: 'destructive' });
-    } else {
-      toast({ title: t('settings.success'), description: t('settings.resetEmailSent') });
-    }
+  // Troca de senha pelo mesmo caminho da recuperação: código no e-mail e nova senha.
+  const handleResetPassword = () => {
+    navigate('/forgot-password', { state: { email: user.email ?? '' } });
   };
 
   return (
@@ -247,8 +238,7 @@ const Settings = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">{t('settings.passwordResetInfo')}</p>
-            <Button onClick={handleResetPassword} disabled={sendingReset} size="sm" variant="outline">
-              {sendingReset && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            <Button onClick={handleResetPassword} size="sm" variant="outline">
               {t('settings.sendResetEmail')}
             </Button>
           </CardContent>
