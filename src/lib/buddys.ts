@@ -178,43 +178,22 @@ export const SPECIES: Species[] = [
 
 export const speciesById = (id?: string | null) => SPECIES.find((s) => s.id === id);
 
-/** Benefícios de estudo do companheiro. */
-export interface Perks {
-  /** % a mais de XP nas respostas da rotina */
-  xpPct: number;
-  /** dicas sem custo de XP por sessão */
-  freeHints: number;
-  /** % a mais de XP ao resgatar missões */
-  missionPct: number;
-  /** escudos de sequência extras por semana */
-  extraShields: number;
-  /** multiplica a chance de chocar Brilhante */
-  shinyMult: number;
-}
-
-/** Quanto mais raro, mais benefícios e maiores. */
-export const RARITY_PERKS: Record<Rarity, Perks> = {
-  comum: { xpPct: 5, freeHints: 0, missionPct: 0, extraShields: 0, shinyMult: 1 },
-  raro: { xpPct: 10, freeHints: 1, missionPct: 0, extraShields: 0, shinyMult: 1 },
-  epico: { xpPct: 15, freeHints: 2, missionPct: 10, extraShields: 0, shinyMult: 1 },
-  lendario: { xpPct: 25, freeHints: 3, missionPct: 20, extraShields: 1, shinyMult: 1.5 },
-  supremo: { xpPct: 40, freeHints: 5, missionPct: 35, extraShields: 2, shinyMult: 2 },
-};
-
-const NO_PERKS: Perks = { xpPct: 0, freeHints: 0, missionPct: 0, extraShields: 0, shinyMult: 1 };
+// Tabela e regras dos benefícios ficam em buddyPerks (testadas com node).
+export { BASE_COMBO_CAP, NO_PERKS, RARITY_PERKS, finishBonus, perkLines, scoreAnswer, type Perks } from "./buddyPerks";
+import { NO_PERKS, RARITY_PERKS, type Perks } from "./buddyPerks";
 
 /**
- * Benefícios de um Buddy: base da raridade + fase (+ XP da trilha de maestria) (Jovem +3% XP, Mestre +6% XP e +1 dica),
- * +3% XP por cópia extra (até 3), +5% XP se estiver na versão Brilhante.
+ * Benefícios de um Buddy: base da raridade + fase (Jovem +5% XP; Mestre +10% XP, +1 dica e combo +1)
+ * + XP da trilha de maestria, +5% XP por cópia extra (até 3), +8% XP se estiver na versão Brilhante.
  */
 export function perksOf(sp: Species | undefined, own: OwnedBuddy | undefined): Perks {
   if (!sp || !own) return { ...NO_PERKS };
   const p = { ...RARITY_PERKS[sp.rarity] };
   const st = stageOf(own.xp).index;
-  p.xpPct += st === 1 ? 3 : st === 2 ? 6 : 0;
-  if (st === 2) p.freeHints += 1;
-  p.xpPct += (Math.min(MAX_COPIES, own.count) - 1) * 3;
-  if (own.useShiny) p.xpPct += 5;
+  p.xpPct += st === 1 ? 5 : st === 2 ? 10 : 0;
+  if (st === 2) { p.freeHints += 1; p.comboCap += 1; }
+  p.xpPct += (Math.min(MAX_COPIES, own.count) - 1) * 5;
+  if (own.useShiny) p.xpPct += 8;
   p.xpPct += masteryXpBonus(masteryOf(sp, own.mastery ?? 0).level);
   return p;
 }
@@ -232,16 +211,6 @@ export function activePerks(s: BuddyState): Perks {
   return p;
 }
 
-/** Linhas para mostrar os benefícios (em português; traduza com tx ao exibir). */
-export function perkLines(p: Perks): Array<{ key: keyof Perks; text: string; value: number }> {
-  const out: Array<{ key: keyof Perks; text: string; value: number }> = [];
-  if (p.xpPct) out.push({ key: "xpPct", text: "+{n}% de XP nas respostas", value: p.xpPct });
-  if (p.freeHints) out.push({ key: "freeHints", text: p.freeHints === 1 ? "{n} dica grátis por sessão" : "{n} dicas grátis por sessão", value: p.freeHints });
-  if (p.missionPct) out.push({ key: "missionPct", text: "+{n}% de XP nas missões", value: p.missionPct });
-  if (p.extraShields) out.push({ key: "extraShields", text: p.extraShields === 1 ? "+{n} escudo de sequência por semana" : "+{n} escudos de sequência por semana", value: p.extraShields });
-  if (p.shinyMult > 1) out.push({ key: "shinyMult", text: "{n}x mais chance de Brilhante", value: p.shinyMult });
-  return out;
-}
 
 
 export function stageOf(xp: number): { key: StageKey; label: string; index: number; next: number | null; from: number } {

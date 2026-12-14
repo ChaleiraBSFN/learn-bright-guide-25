@@ -352,7 +352,7 @@ export default function Buddys() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-muted-foreground">{tx("Extras: Jovem +3% e Mestre +6% de XP (e +1 dica); cada cópia repetida +3% (até {t} cópias); versão Brilhante +5%; a cada 5 Buddys diferentes, +1% para todos.").replace("{t}", String(MAX_COPIES))}</p>
+                  <p className="text-xs text-muted-foreground">{tx("Extras: Jovem +5% e Mestre +10% de XP (e +1 dica e combo +1); cada cópia repetida +5% (até {t} cópias); versão Brilhante +8%; a cada 5 Buddys diferentes, +1% para todos.").replace("{t}", String(MAX_COPIES))}</p>
                 </section>
             </TabsContent>
             <TabsContent value="regras" className="mt-4">
@@ -439,7 +439,7 @@ export default function Buddys() {
                             <Button size="sm" variant={own.useShiny ? "outline" : "hero"} className="rounded-full" onClick={() => (uid ? void setShinyServer(uid, open.id, false) : setShinyLook(uid, open.id, false))}>{tx("Normal")}</Button>
                             <Button size="sm" variant={own.useShiny ? "hero" : "outline"} className="rounded-full" onClick={() => (uid ? void setShinyServer(uid, open.id, true) : setShinyLook(uid, open.id, true))}>✨ {tx("Brilhante")}</Button>
                           </div>
-                          <p className="text-[11px] text-muted-foreground">{tx("Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +5% de XP.")}</p>
+                          <p className="text-[11px] text-muted-foreground">{tx("Você tem a versão Brilhante: cores raras e faíscas douradas. Usando ela, o Buddy dá +8% de XP.")}</p>
                         </>
                       ) : (
                         <p className="text-[11px] text-muted-foreground">{tx("Ainda sem versão Brilhante. Ela pode nascer de qualquer ovo, com cores raras e faíscas douradas (1 em 15; no Pro, 1 em 8).")}</p>

@@ -84,7 +84,7 @@ export function HatchDialog({ result, onClose, gift }: { result: StudyResult | n
             </div>
             {result.hatched && !result.hatched.isNew && (
               <p className="text-xs text-muted-foreground">
-                {tx("Cópia {n} de {t}: +3% de XP no benefício dele e mais perto de evoluir.").replace("{n}", String(result.hatched.copies)).replace("{t}", String(MAX_COPIES))}
+                {tx("Cópia {n} de {t}: +5% de XP no benefício dele e mais perto de evoluir.").replace("{n}", String(result.hatched.copies)).replace("{t}", String(MAX_COPIES))}
               </p>
             )}
             <div className="flex flex-col gap-2 pt-2 sm:flex-row">

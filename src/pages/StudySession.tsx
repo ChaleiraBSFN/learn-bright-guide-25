@@ -25,7 +25,7 @@ import { tx } from "@/i18n/tx";
 import { trackMission } from "@/lib/missions";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useBuddys } from "@/hooks/useBuddys";
-import { activePerks, familyFor, finishSession, MIN_SESSION, nextTier, speciesById, stageOf, tierFor, type StudyResult, type Tier, type TierKey } from "@/lib/buddys";
+import { activePerks, familyFor, finishBonus, finishSession, scoreAnswer, MIN_SESSION, nextTier, speciesById, stageOf, tierFor, type StudyResult, type Tier, type TierKey } from "@/lib/buddys";
 import { finishServerSession, startServerSession, type MasteryGain } from "@/lib/buddysServer";
 import { masteryOf } from "@/lib/buddyMastery";
 import { BuddyArt, EggArt } from "@/components/buddys/BuddyArt";
@@ -75,6 +75,8 @@ const StudySession = () => {
   const [hintsUsed, setHintsUsed] = useState(0); // dicas abertas nesta sessão
   const [hintFreeFor, setHintFreeFor] = useState<Record<number, boolean>>({}); // pergunta -> dica foi grátis
   const [bonusXp, setBonusXp] = useState(0);
+  const [comboSavesUsed, setComboSavesUsed] = useState(0); // erros desta sessão que o Buddy perdoou no combo
+  const finishGrantedRef = useRef(false); // bônus de fim de sessão já entregue
 
   // Estudo por foto: o tema e as perguntas vêm da foto que o aluno mandou.
   const [photo, setPhoto] = useState<{ analysis: PhotoAnalysis; mode: PhotoMode } | null>(null);
@@ -222,6 +224,8 @@ const StudySession = () => {
     setHintsUsed(0);
     setHintFreeFor({});
     setBonusXp(0);
+    setComboSavesUsed(0);
+    finishGrantedRef.current = false;
     setCombo(0);
     setPendingNext(null);
     setNextAt(null);
@@ -264,7 +268,14 @@ const StudySession = () => {
     if (phase !== "finished" || savedRef.current) return;
     savedRef.current = true;
     const minutes = Math.max(1, Math.round(elapsedBeforeRef.current / 60));
-    appendLog({ date: dayKey(), topic, minutes, questions: answeredCount, correct: correctCount, xp: xp + minutes });
+    // Bônus do Buddy por terminar a sessão (uma vez por sessão, mesmo se ela for estendida)
+    const fin = finishGrantedRef.current ? 0 : finishBonus(perks, answeredCount);
+    if (fin > 0) {
+      finishGrantedRef.current = true;
+      setXp((x) => x + fin);
+      setBonusXp((b) => b + fin);
+    }
+    appendLog({ date: dayKey(), topic, minutes, questions: answeredCount, correct: correctCount, xp: xp + fin + minutes });
     trackMission("session");
     // Buddys: o tempo total da sessão escolhe o ovo; os minutos novos viram XP do companheiro
     const sessionMinutes = Math.floor(elapsedBeforeRef.current / 60);
@@ -359,11 +370,13 @@ const StudySession = () => {
         { ...baseParams(), numero: idx + 1, pergunta: current.pergunta + figureToText(current.figura), resposta },
         { withNext: false },
       );
-      const newCombo = ev.correta ? combo + 1 : 0;
-      const hintCost = showHint && !hintFreeFor[idx] ? -2 : 0;
-      const base = Math.max(1, ev.nota * 2 + (ev.correta ? Math.min(newCombo, 5) * 2 : 0) + hintCost);
-      const extra = Math.round((base * perks.xpPct) / 100);
-      const gained = base + extra;
+      const { extra, gained, combo: newCombo, saved } = scoreAnswer({
+        nota: ev.nota, correta: ev.correta, combo, savesUsed: comboSavesUsed, hintPaid: showHint && !hintFreeFor[idx], perks,
+      });
+      if (saved) {
+        setComboSavesUsed((n) => n + 1);
+        toast({ title: tx("Seu Buddy segurou o combo!"), description: tx("Esse erro não zerou seus acertos seguidos.") });
+      }
       setCombo(newCombo);
       setXp((x) => x + gained);
       setBonusXp((b) => b + extra);
