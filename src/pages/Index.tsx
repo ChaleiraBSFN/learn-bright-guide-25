@@ -942,7 +942,7 @@ const Index = () => {
               initial="initial"
               animate="animate"
               exit="exit"
-              className="mobile-home flex min-h-[calc(100dvh-5.5rem)] flex-col pb-44"
+              className="mobile-home flex min-h-[calc(100dvh-5.5rem)] flex-col pb-52"
             >
               <div className="space-y-3 empty:hidden">
                 <Suspense fallback={null}><UpdateNoticeBanner /></Suspense>

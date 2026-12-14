@@ -910,3 +910,8 @@ html[data-expanded="true"] .lb-expand-container {
 @media (prefers-reduced-motion: reduce) {
   .event-fall, .event-burst, .event-sway, .event-flap, .event-flicker, .event-spin { animation: none; }
 }
+
+/* Esconde o selo "Edit with Lovable" que o Lovable injeta no site publicado. */
+#lovable-badge {
+  display: none !important;
+}

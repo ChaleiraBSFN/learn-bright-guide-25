@@ -35,12 +35,13 @@ export const MobileComposer = ({
 }: MobileComposerProps) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Cresce com o texto até umas 5 linhas.
+  // Começa com 2 linhas e cresce com o texto até 40% da altura da tela.
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 136)}px`;
+    const cap = Math.max(160, Math.round(window.innerHeight * 0.4));
+    el.style.height = `${Math.min(el.scrollHeight, cap)}px`;
   }, [value]);
 
   const submit = (e?: FormEvent) => {
@@ -106,7 +107,7 @@ export const MobileComposer = ({
         </button>
         <textarea
           ref={inputRef}
-          rows={1}
+          rows={2}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
@@ -115,7 +116,7 @@ export const MobileComposer = ({
           enterKeyHint="send"
           placeholder={placeholder}
           aria-label={placeholder}
-          className="max-h-[136px] min-h-[40px] flex-1 resize-none bg-transparent px-1 py-2 text-base leading-6 text-foreground outline-none placeholder:text-muted-foreground"
+          className="max-h-[40dvh] min-h-[64px] flex-1 resize-none bg-transparent px-1 py-2 text-base leading-6 text-foreground outline-none placeholder:text-muted-foreground"
         />
         <button
           type="submit"

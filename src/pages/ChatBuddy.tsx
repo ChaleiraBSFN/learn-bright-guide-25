@@ -270,7 +270,9 @@ const ChatBuddy = () => {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    // No celular cabe bem mais texto: até 40% da altura da tela.
+    const cap = window.innerWidth < 768 ? Math.max(160, Math.round(window.innerHeight * 0.4)) : 160;
+    el.style.height = `${Math.min(el.scrollHeight, cap)}px`;
   }, [input]);
 
   // If we navigated in with state, persist it as the current session
@@ -700,7 +702,7 @@ const ChatBuddy = () => {
               onKeyDown={onKey}
               onPaste={onPaste}
               placeholder={t("chatBuddy.placeholder", "Pergunte qualquer coisa…")}
-              className="flex-1 min-h-[44px] max-h-40 resize-none border-0 bg-transparent focus-visible:ring-0 text-sm px-2 py-2"
+              className="flex-1 min-h-[64px] max-h-[40dvh] resize-none border-0 bg-transparent focus-visible:ring-0 text-base px-2 py-2 md:min-h-[44px] md:max-h-40 md:text-sm"
               rows={1}
             />
             {loading ? (
