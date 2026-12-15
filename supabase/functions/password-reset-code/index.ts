@@ -132,6 +132,7 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (sender.kind !== "resend") return json({ error: "send_failed", reason: "other" }, 502);
     const { data: sent, error: sendErr } = await new Resend(sender.key).emails.send({
       from: sender.from,
       to: [email],
