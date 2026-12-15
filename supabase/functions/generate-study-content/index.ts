@@ -479,14 +479,16 @@ If the image contains exercises, the "exerciciosIdentificados" array MUST have t
 
     // === CACHE SAVE (24h) ===
     if (cacheKey) {
-      serviceClient
-        .from('ai_response_cache')
-        .upsert({
-          cache_key: cacheKey,
-          endpoint: 'generate-study-content',
-          response: studyContent,
-          expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-        }, { onConflict: 'cache_key' })
+      Promise.resolve(
+        serviceClient
+          .from('ai_response_cache')
+          .upsert({
+            cache_key: cacheKey,
+            endpoint: 'generate-study-content',
+            response: studyContent,
+            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          }, { onConflict: 'cache_key' })
+      )
         .then(() => console.log('[Cache] SAVED', cacheKey!.slice(0, 12)))
         .catch((e: any) => console.error('[Cache] save failed:', e?.message));
     }
