@@ -104,7 +104,7 @@ export function mergeSiteSettings(raw: unknown): SiteSettings {
 }
 
 /** Caminho de bloco do Ad Manager: /código-da-rede/nome-do-bloco */
-export const isValidAdUnitPath = (p: string) => /^\/\d{3,20}(\/[\w.\-]+)+$/.test(p.trim());
+export const isValidAdUnitPath = (p: string) => /^\/\d{3,20}(\/[\w.-]+)+$/.test(p.trim());
 
 export const SITE_SETTINGS_EVENT = "lb_site_settings_changed";
 

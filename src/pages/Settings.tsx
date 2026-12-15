@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,7 +18,7 @@ import { formatPlanPrice } from '@/lib/currency';
 
 const Settings = () => {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { profile, updateProfile } = useProfile();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -33,10 +33,20 @@ const Settings = () => {
   const [savingEmail, setSavingEmail] = useState(false);
   const [showCurrentEmail, setShowCurrentEmail] = useState(false);
 
-  if (!user) {
-    navigate('/auth');
-    return null;
+  // O perfil chega depois da tela abrir: preenche o nome quando ele chega (sem apagar o que a pessoa digitou).
+  useEffect(() => {
+    if (profile?.display_name) setDisplayName((cur) => cur || profile.display_name || '');
+  }, [profile?.display_name]);
+
+  // Espera a sessão carregar: antes, recarregar a página logado mandava para o login.
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
   }
+  if (!user) return <Navigate to="/auth" replace />;
 
   const handleUpdateName = async () => {
     if (!displayName.trim() || displayName.trim().length < 2) {

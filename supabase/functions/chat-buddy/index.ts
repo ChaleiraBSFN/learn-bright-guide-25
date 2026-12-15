@@ -2,6 +2,7 @@ import { resolveGeminiModel } from "../_shared/gemini-models.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { geminiSseToText } from "./sse.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -294,48 +295,8 @@ serve(async (req) => {
       );
     }
 
-    // Transform Gemini SSE into a plain text delta stream
-    const stream = new ReadableStream({
-      async start(controller) {
-        const reader = upstream!.body!.getReader();
-        const decoder = new TextDecoder();
-        const encoder = new TextEncoder();
-        let buffer = "";
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop() ?? "";
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith("data:")) continue;
-              const payload = trimmed.slice(5).trim();
-              if (!payload || payload === "[DONE]") continue;
-              try {
-                const json = JSON.parse(payload);
-                const parts = json?.candidates?.[0]?.content?.parts;
-                if (Array.isArray(parts)) {
-                  for (const p of parts) {
-                    if (typeof p?.text === "string" && p.text.length > 0) {
-                      controller.enqueue(encoder.encode(p.text));
-                    }
-                  }
-                }
-              } catch { /* ignore malformed chunk */ }
-            }
-          }
-          controller.close();
-        } catch (e) {
-          console.error("[chat-buddy] stream error", e);
-          try { controller.close(); } catch {}
-        }
-      },
-      cancel() {
-        try { upstream!.body!.cancel(); } catch {}
-      },
-    });
+    // SSE do Gemini → texto puro (sse.ts, testado em node)
+    const stream = geminiSseToText(upstream.body);
 
     return new Response(stream, {
       headers: {

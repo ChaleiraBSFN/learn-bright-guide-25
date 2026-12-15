@@ -2183,6 +2183,8 @@
     "Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.": "刚刚已请求过恢复邮件。请等待 1 分钟后再试。",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.": "这个密码容易被猜到或已出现在泄露数据中。请换一个。",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.": "这个密码容易被猜到或已出现在泄露数据中。请换一个，混合使用单词、数字和符号。",
-    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "短时间内从这里注册次数过多。请等几分钟后再试。"
+    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "短时间内从这里注册次数过多。请等几分钟后再试。",
+    "Ops! Essa página não existe.": "哎呀！这个页面不存在。",
+    "Voltar para o início": "返回首页"
   }
 }

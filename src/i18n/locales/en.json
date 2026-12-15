@@ -2177,6 +2177,8 @@
     "Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.": "A recovery email was just requested. Wait 1 minute and try again.",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.": "This password is easy to guess or has appeared in data leaks. Choose another.",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.": "This password is easy to guess or has appeared in data leaks. Choose another, mixing words, numbers and symbols.",
-    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "Too many sign-ups from here in a short time. Wait a few minutes and try again."
+    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "Too many sign-ups from here in a short time. Wait a few minutes and try again.",
+    "Ops! Essa página não existe.": "Oops! This page doesn't exist.",
+    "Voltar para o início": "Back to home"
   }
 }

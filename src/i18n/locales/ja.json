@@ -2183,6 +2183,8 @@
     "Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.": "復旧メールが今リクエストされたばかりです。1分待ってからもう一度お試しください。",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.": "このパスワードは推測されやすいか、過去に流出しています。別のものを選んでください。",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.": "このパスワードは推測されやすいか、過去に流出しています。単語・数字・記号を組み合わせた別のものを選んでください。",
-    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "短時間にここから多くの登録がありました。数分待ってからもう一度お試しください。"
+    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "短時間にここから多くの登録がありました。数分待ってからもう一度お試しください。",
+    "Ops! Essa página não existe.": "おっと！このページは存在しません。",
+    "Voltar para o início": "ホームに戻る"
   }
 }

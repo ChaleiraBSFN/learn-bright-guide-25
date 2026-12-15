@@ -1,12 +1,13 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { SEO } from "@/components/SEO";
+import { tx } from "@/i18n/tx";
 
 const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    console.warn("404:", location.pathname);
   }, [location.pathname]);
 
   return (
@@ -14,9 +15,9 @@ const NotFound = () => {
       <SEO title="Página não encontrada — Learn Buddy" description="A página que você procurou não existe no Learn Buddy." path="/404" />
       <div className="text-center">
         <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
+        <p className="mb-4 text-xl text-muted-foreground">{tx("Ops! Essa página não existe.")}</p>
         <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
+          {tx("Voltar para o início")}
         </a>
       </div>
     </div>
