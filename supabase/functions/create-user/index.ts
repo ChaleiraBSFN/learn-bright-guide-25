@@ -59,8 +59,8 @@ serve(async (req) => {
       });
     }
 
-    if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
-      return new Response(JSON.stringify({ error: "A senha deve ter pelo menos 8 caracteres." }), {
+    if (typeof password !== 'string' || password.length < 6 || password.length > 128) {
+      return new Response(JSON.stringify({ error: "A senha deve ter pelo menos 6 caracteres." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
