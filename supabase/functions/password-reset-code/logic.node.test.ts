@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, pickSender, rateDecision, resetEmail } from "./logic.ts";
+import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, pickSender, rateDecision, resetEmail, smtpFailureReason } from "./logic.ts";
 
 test("e-mail é normalizado e validado", () => {
   assert.equal(normalizeEmail("  Aluno@Exemplo.COM "), "aluno@exemplo.com");
@@ -90,4 +90,13 @@ test("remetente: Gmail do site quando configurado, senão Resend, senão nenhum 
   assert.equal(pickSender({ GMAIL_USER: "site@gmail.com" }), null);
   assert.equal(pickSender({ GMAIL_USER: "não é e-mail", GMAIL_APP_PASSWORD: "abcdefghijklmnop" }), null);
   assert.equal(pickSender({}), null);
+});
+
+test("motivo da falha do Gmail vira uma categoria sem dados sensíveis", () => {
+  assert.equal(smtpFailureReason({ code: "EAUTH", message: "Invalid login: 535-5.7.8 Username and Password not accepted" }), "auth");
+  assert.equal(smtpFailureReason({ code: "ETIMEDOUT", message: "Connection timeout" }), "timeout");
+  assert.equal(smtpFailureReason({ message: "send timeout" }), "timeout");
+  assert.equal(smtpFailureReason({ code: "ECONNECTION", message: "connect ECONNREFUSED" }), "connection");
+  assert.equal(smtpFailureReason({ code: "EENVELOPE", message: "No recipients defined" }), "other");
+  assert.equal(smtpFailureReason("boom"), "other");
 });

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { signupErrorCode } from "./logic.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,7 +34,7 @@ serve(async (req) => {
         _user_id: rateLimitId, _endpoint: 'create-user', _max_requests: 5, _window_minutes: 60
       });
       if (isAllowed === false) {
-        return new Response(JSON.stringify({ error: "Muitas tentativas. Tente novamente mais tarde." }), {
+        return new Response(JSON.stringify({ error: "Muitas tentativas. Tente novamente mais tarde.", code: "rate" }), {
           status: 429,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -84,10 +85,11 @@ serve(async (req) => {
 
 
     if (error) {
-      // Generic error to prevent email enumeration
+      // Senha fraca/vazada e limite são informados; o resto fica genérico (não revela contas existentes).
       console.error("[create-user] signup error:", error.message);
-      return new Response(JSON.stringify({ error: "Erro ao criar conta. Tente novamente." }), {
-        status: 400,
+      const code = signupErrorCode(error as { code?: string; message?: string; status?: number });
+      return new Response(JSON.stringify({ error: "Erro ao criar conta. Tente novamente.", code }), {
+        status: code === "rate" ? 429 : 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

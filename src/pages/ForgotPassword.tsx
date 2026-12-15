@@ -117,7 +117,7 @@ const ForgotPassword = () => {
       return true;
     }
     // Muitos pedidos: o servidor diz quantos segundos faltam.
-    let body: { error?: string; retryAfter?: number } | null = null;
+    let body: { error?: string; retryAfter?: number; reason?: string } | null = null;
     try {
       const ctx = (error as { context?: Response } | null)?.context;
       body = ctx && typeof ctx.json === 'function' ? await ctx.clone().json() : null;
@@ -131,6 +131,11 @@ const ForgotPassword = () => {
       fail(tx('Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.'));
       return false;
     }
+    if (body?.error === 'send_failed') {
+      // O código foi gerado mas o e-mail não saiu; o login só libera outro envio depois de 1 minuto.
+      fail(tx('Não conseguimos enviar o código agora. Espere 1 minuto e tente de novo.') + (body.reason ? ` (${body.reason})` : ''));
+      return false;
+    }
     if (body?.error === 'invalid_email') {
       fail(t('auth.invalidEmail'));
       return false;
@@ -140,7 +145,9 @@ const ForgotPassword = () => {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (linkErr) {
-      fail(resetErrorKind(linkErr) === 'rate' ? errorText('rate') : t('settings.resetError'));
+      fail(resetErrorKind(linkErr) === 'rate'
+        ? tx('Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.')
+        : t('settings.resetError'));
       return false;
     }
     toast({ title: tx('E-mail enviado!'), description: t('auth.resetEmailSentDesc') });

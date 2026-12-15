@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Mail, Lock, Loader2, User, Calendar, Globe, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { tx } from '@/i18n/tx';
 import { z } from 'zod';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { supabase } from '@/integrations/supabase/client';
@@ -156,6 +157,29 @@ const Auth = () => {
           });
           
           if (fnError) {
+            // Respostas 4xx chegam como erro: o corpo traz o motivo (senha fraca, limite).
+            let body: { code?: string } | null = null;
+            try {
+              const ctx = (fnError as { context?: Response }).context;
+              body = ctx && typeof ctx.json === 'function' ? await ctx.clone().json() : null;
+            } catch { /* corpo ilegível */ }
+            if (body?.code === 'weak_password') {
+              setErrors({ password: tx('Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.') });
+              toast({
+                title: t('auth.signupError'),
+                description: tx('Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.'),
+                variant: 'destructive',
+              });
+              return;
+            }
+            if (body?.code === 'rate') {
+              toast({
+                title: t('auth.signupError'),
+                description: tx('Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.'),
+                variant: 'destructive',
+              });
+              return;
+            }
             throw new Error(fnError.message || 'Function error');
           }
           

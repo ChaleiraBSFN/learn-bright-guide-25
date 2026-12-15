@@ -2172,6 +2172,11 @@
     "Código entregue no seu e-mail.": "Código entregado en tu correo.",
     "O código não foi entregue. Confira o e-mail ou peça outro.": "El código no se entregó. Revisa el correo o pide otro.",
     "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "Enviamos el código a {email}. Llega en instantes; si no está en la bandeja de entrada, revisa el spam.",
-    "Código enviado para o seu e-mail.": "Código enviado a tu correo."
+    "Código enviado para o seu e-mail.": "Código enviado a tu correo.",
+    "Não conseguimos enviar o código agora. Espere 1 minuto e tente de novo.": "No pudimos enviar el código ahora. Espera 1 minuto e inténtalo de nuevo.",
+    "Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.": "Se acaba de pedir un correo de recuperación. Espera 1 minuto e inténtalo de nuevo.",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.": "Esta contraseña es fácil de adivinar o ya apareció en filtraciones. Elige otra.",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.": "Esta contraseña es fácil de adivinar o ya apareció en filtraciones. Elige otra, mezclando palabras, números y símbolos.",
+    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "Demasiados registros desde aquí en poco tiempo. Espera unos minutos e inténtalo de nuevo."
   }
 }

@@ -2178,6 +2178,11 @@
     "Código entregue no seu e-mail.": "验证码已送达你的邮箱。",
     "O código não foi entregue. Confira o e-mail ou peça outro.": "验证码未能送达。请检查邮箱地址或重新获取。",
     "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "我们已将验证码发送到 {email}。马上就会送达；如果收件箱里没有，请查看垃圾邮件。",
-    "Código enviado para o seu e-mail.": "验证码已发送到你的邮箱。"
+    "Código enviado para o seu e-mail.": "验证码已发送到你的邮箱。",
+    "Não conseguimos enviar o código agora. Espere 1 minuto e tente de novo.": "暂时无法发送验证码。请等待 1 分钟后再试。",
+    "Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.": "刚刚已请求过恢复邮件。请等待 1 分钟后再试。",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.": "这个密码容易被猜到或已出现在泄露数据中。请换一个。",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.": "这个密码容易被猜到或已出现在泄露数据中。请换一个，混合使用单词、数字和符号。",
+    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "短时间内从这里注册次数过多。请等几分钟后再试。"
   }
 }

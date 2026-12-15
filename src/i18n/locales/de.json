@@ -2178,6 +2178,11 @@
     "Código entregue no seu e-mail.": "Code an deine E-Mail zugestellt.",
     "O código não foi entregue. Confira o e-mail ou peça outro.": "Der Code wurde nicht zugestellt. Prüfe die E-Mail oder fordere einen neuen an.",
     "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "Wir haben den Code an {email} gesendet. Er kommt gleich an; falls nicht im Posteingang, sieh im Spam nach.",
-    "Código enviado para o seu e-mail.": "Code an deine E-Mail gesendet."
+    "Código enviado para o seu e-mail.": "Code an deine E-Mail gesendet.",
+    "Não conseguimos enviar o código agora. Espere 1 minuto e tente de novo.": "Wir konnten den Code gerade nicht senden. Warte 1 Minute und versuche es erneut.",
+    "Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.": "Gerade wurde eine Wiederherstellungs-E-Mail angefordert. Warte 1 Minute und versuche es erneut.",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.": "Dieses Passwort ist leicht zu erraten oder war schon in Datenlecks. Wähle ein anderes.",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.": "Dieses Passwort ist leicht zu erraten oder war schon in Datenlecks. Wähle ein anderes mit Wörtern, Zahlen und Symbolen.",
+    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "Zu viele Registrierungen von hier in kurzer Zeit. Warte ein paar Minuten und versuche es erneut."
   }
 }

@@ -107,3 +107,16 @@ export function pickSender(env: Record<string, string | undefined>): Sender | nu
   if (env.RESET_CODE_FROM && env.RESEND_API_KEY) return { kind: "resend", from: env.RESET_CODE_FROM, key: env.RESEND_API_KEY };
   return null;
 }
+
+export type SmtpFailure = "auth" | "timeout" | "connection" | "other";
+
+/** Classifica a falha do envio pelo Gmail sem repassar a mensagem original (que pode ter dados da conta). */
+export function smtpFailureReason(err: unknown): SmtpFailure {
+  const e = (typeof err === "object" && err !== null ? err : {}) as { code?: string; message?: string };
+  const code = e.code ?? "";
+  const msg = (e.message ?? "").toLowerCase();
+  if (code === "EAUTH" || msg.includes("invalid login") || msg.includes("username and password")) return "auth";
+  if (code === "ETIMEDOUT" || msg.includes("timeout")) return "timeout";
+  if (code === "ECONNECTION" || code === "ESOCKET" || msg.includes("econnrefused") || msg.includes("econnreset")) return "connection";
+  return "other";
+}

@@ -2,7 +2,7 @@ import { Resend } from "npm:resend@4.0.0";
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, pickSender, rateDecision, resetEmail } from "./logic.ts";
+import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, pickSender, rateDecision, resetEmail, smtpFailureReason } from "./logic.ts";
 
 /**
  * Recuperação de senha por código.
@@ -15,7 +15,9 @@ import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, pickSender
  * foi entregue (só o estado: enviado, entregue ou falhou; nada do conteúdo nem do destinatário).
  * Remetente: o Gmail do site (segredos GMAIL_USER e GMAIL_APP_PASSWORD, uma "senha de app" do
  * Google, enviado pela porta 465) ou, sem ele, o Resend com domínio verificado (RESET_CODE_FROM).
- * Sem nenhum dos dois, ou se o envio falhar, responde method "link" e o site usa o e-mail com link.
+ * Sem nenhum dos dois, responde method "link" e o site usa o e-mail com link (por isso a conta é
+ * conferida com auth_email_exists, sem gerar código: gerar marca a recuperação e o login recusa outro
+ * envio por 1 minuto). Se o envio do código falhar, responde send_failed com o motivo em categoria.
  */
 const sha256 = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
@@ -64,16 +66,12 @@ Deno.serve(async (req) => {
     // limpeza leve: pedidos com mais de um dia não servem mais para o limite
     await admin.from("password_reset_requests").delete().lt("created_at", new Date(Date.now() - 86400_000).toISOString());
 
-    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "recovery", email });
-    const code = link?.properties?.email_otp;
-    if (linkErr && isMissingAccount(linkErr)) return json({ error: "no_account" }, 404);
-    if (linkErr || !code) {
-      // falha inesperada ao gerar o código: o site cai no e-mail com link
-      console.error("[password-reset-code] generateLink", linkErr?.message ?? "no otp");
-      return json({ method: "link" });
-    }
+    // A conta existe? Conferido sem gerar código, para não gastar o minuto entre recuperações.
+    const { data: exists, error: existsErr } = await admin.rpc("auth_email_exists", { _email: email });
+    if (existsErr) console.error("[password-reset-code] exists", existsErr.message);
+    if (!existsErr && exists === false) return json({ error: "no_account" }, 404);
 
-    // Conta existe. Sem remetente configurado, o site manda o e-mail com link do Supabase.
+    // Sem remetente configurado, o site manda o e-mail com link do próprio login.
     const sender = pickSender({
       GMAIL_USER: Deno.env.get("GMAIL_USER"),
       GMAIL_APP_PASSWORD: Deno.env.get("GMAIL_APP_PASSWORD"),
@@ -81,6 +79,14 @@ Deno.serve(async (req) => {
       RESEND_API_KEY: Deno.env.get("RESEND_API_KEY"),
     });
     if (!sender) return json({ method: "link" });
+
+    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "recovery", email });
+    const code = link?.properties?.email_otp;
+    if (linkErr && isMissingAccount(linkErr)) return json({ error: "no_account" }, 404);
+    if (linkErr || !code) {
+      console.error("[password-reset-code] generateLink", linkErr?.message ?? "no otp");
+      return json({ error: "send_failed", reason: "other" }, 502);
+    }
 
     const mail = resetEmail(code, body?.lang);
 
@@ -91,6 +97,9 @@ Deno.serve(async (req) => {
           port: 465,
           secure: true,
           auth: { user: sender.user, pass: sender.pass },
+          connectionTimeout: 10_000,
+          greetingTimeout: 10_000,
+          socketTimeout: 20_000,
         });
         const info = await transport.sendMail({
           from: { name: "Learn Buddy", address: sender.user },
@@ -103,9 +112,11 @@ Deno.serve(async (req) => {
         // O Gmail aceitou: não há como saber depois se chegou, então a tela só avisa que foi enviado.
         return json({ method: "code", emailId: null, via: "gmail" });
       } catch (e) {
-        // Senha de app errada, conta bloqueada ou limite diário: o site manda o e-mail com link.
-        console.error("[password-reset-code] gmail", e instanceof Error ? e.message : String(e));
-        return json({ method: "link" });
+        // Senha de app errada, conexão recusada ou limite diário. Não dá para cair no e-mail com link
+        // agora: o código acabou de ser gerado e o login recusa outro envio por 1 minuto.
+        const reason = smtpFailureReason(e);
+        console.error("[password-reset-code] gmail", reason, e instanceof Error ? e.message : String(e));
+        return json({ error: "send_failed", reason }, 502);
       }
     }
 
@@ -117,10 +128,8 @@ Deno.serve(async (req) => {
       text: mail.text,
     });
     if (sendErr) {
-      // Remetente recusado (ex.: domínio não verificado): o site manda o e-mail com link do
-      // Supabase, para a pessoa nunca ficar esperando um código que não vai chegar.
       console.error("[password-reset-code] resend", sendErr.message);
-      return json({ method: "link" });
+      return json({ error: "send_failed", reason: "other" }, 502);
     }
     return json({ method: "code", emailId: sent?.id ?? null });
   } catch (e) {

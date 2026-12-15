@@ -2172,6 +2172,11 @@
     "Código entregue no seu e-mail.": "Code delivered to your email.",
     "O código não foi entregue. Confira o e-mail ou peça outro.": "The code wasn't delivered. Check the email or request another.",
     "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "We sent the code to {email}. It arrives in a moment; if it's not in your inbox, check spam.",
-    "Código enviado para o seu e-mail.": "Code sent to your email."
+    "Código enviado para o seu e-mail.": "Code sent to your email.",
+    "Não conseguimos enviar o código agora. Espere 1 minuto e tente de novo.": "We couldn't send the code right now. Wait 1 minute and try again.",
+    "Um e-mail de recuperação acabou de ser pedido. Espere 1 minuto e tente de novo.": "A recovery email was just requested. Wait 1 minute and try again.",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra.": "This password is easy to guess or has appeared in data leaks. Choose another.",
+    "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, misturando palavras, números e símbolos.": "This password is easy to guess or has appeared in data leaks. Choose another, mixing words, numbers and symbols.",
+    "Muitos cadastros feitos daqui em pouco tempo. Espere alguns minutos e tente de novo.": "Too many sign-ups from here in a short time. Wait a few minutes and try again."
   }
 }
