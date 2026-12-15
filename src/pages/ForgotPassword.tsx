@@ -15,8 +15,11 @@ import { cleanCode, resetErrorKind, type ResetErrorKind } from '@/lib/passwordRe
 import learnBuddyLogo from '@/assets/learn-buddy-logo.png';
 
 type Step = 'email' | 'code' | 'password' | 'link' | 'done';
+type Delivery = 'sent' | 'delivered' | 'failed' | 'unknown';
 
-const RESEND_WAIT = 60;
+const RESEND_WAIT = 20;
+const POLL_MS = 3000;
+const POLL_TRIES = 40;
 
 /**
  * Recuperar senha por código: e-mail → código que chega no e-mail → nova senha.
@@ -37,12 +40,46 @@ const ForgotPassword = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [wait, setWait] = useState(0);
+  const [emailId, setEmailId] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<Delivery | null>(null);
 
   useEffect(() => {
     if (wait <= 0) return;
     const id = window.setTimeout(() => setWait((w) => w - 1), 1000);
     return () => window.clearTimeout(id);
   }, [wait]);
+
+  // Depois do envio, pergunta ao servidor se o e-mail já chegou e avisa quando chegar.
+  useEffect(() => {
+    if (!emailId) return;
+    let stopped = false;
+    let tries = 0;
+    let timer = 0;
+    const check = async () => {
+      if (stopped) return;
+      tries += 1;
+      const { data } = await supabase.functions.invoke('password-reset-code', { body: { action: 'status', id: emailId } });
+      if (stopped) return;
+      const status = (data?.status ?? 'unknown') as Delivery;
+      if (status === 'delivered') {
+        setDelivery('delivered');
+        toast({ title: tx('Código entregue!'), description: tx('O código já chegou no seu e-mail. Se não estiver na caixa de entrada, olhe o spam.') });
+        return;
+      }
+      if (status === 'failed') {
+        setDelivery('failed');
+        toast({ title: tx('O código não foi entregue'), description: tx('O seu e-mail recusou a mensagem. Confira o endereço ou peça outro código.'), variant: 'destructive' });
+        return;
+      }
+      if (status === 'unknown' || tries >= POLL_TRIES) {
+        setDelivery((d) => (d === 'sent' ? 'unknown' : d));
+        return;
+      }
+      timer = window.setTimeout(() => void check(), POLL_MS);
+    };
+    timer = window.setTimeout(() => void check(), POLL_MS);
+    return () => { stopped = true; window.clearTimeout(timer); };
+  }, [emailId, toast]);
 
   const fail = (description: string) => toast({ title: t('settings.error'), description, variant: 'destructive' });
 
@@ -58,12 +95,21 @@ const ForgotPassword = () => {
   const cleanEmail = email.trim().toLowerCase();
 
   /** Pede o código. Devolve false se nada foi enviado. */
-  const requestCode = async (): Promise<boolean> => {
+  const requestCode = async (again = false): Promise<boolean> => {
     const { data, error } = await supabase.functions.invoke('password-reset-code', {
       body: { email: cleanEmail, lang: i18n.language },
     });
     if (!error && data?.method === 'code') {
       setWait(RESEND_WAIT);
+      const id = typeof data?.emailId === 'string' ? data.emailId : null;
+      setEmailId(id);
+      setDelivery(id ? 'sent' : 'unknown');
+      toast({
+        title: again ? tx('Novo código enviado!') : tx('Código enviado!'),
+        description: (again
+          ? tx('Mandamos um novo código para {email}. Use só o mais recente.')
+          : tx('Mandamos o código para {email}. Avisamos aqui quando ele chegar.')).replace('{email}', cleanEmail),
+      });
       return true;
     }
     // Muitos pedidos: o servidor diz quantos segundos faltam.
@@ -74,7 +120,7 @@ const ForgotPassword = () => {
     } catch { /* corpo ilegível */ }
     if (body?.error === 'too_many') {
       const minutes = Math.max(1, Math.ceil((body.retryAfter ?? 60) / 60));
-      fail(tx('Você já pediu um código há pouco. Tente de novo em {n} min.').replace('{n}', String(minutes)));
+      fail(tx('Você já pediu o código 6 vezes nesta hora. Tente de novo em {n} min.').replace('{n}', String(minutes)));
       return false;
     }
     if (body?.error === 'no_account') {
@@ -93,6 +139,7 @@ const ForgotPassword = () => {
       fail(resetErrorKind(linkErr) === 'rate' ? errorText('rate') : t('settings.resetError'));
       return false;
     }
+    toast({ title: tx('E-mail enviado!'), description: t('auth.resetEmailSentDesc') });
     setStep('link');
     return false;
   };
@@ -118,10 +165,7 @@ const ForgotPassword = () => {
     if (wait > 0 || loading) return;
     setLoading(true);
     try {
-      if (await requestCode()) {
-        setCode('');
-        toast({ title: tx('Enviamos um novo código'), description: tx('Use só o código mais recente.') });
-      }
+      if (await requestCode(true)) setCode('');
     } finally {
       setLoading(false);
     }
@@ -236,6 +280,24 @@ const ForgotPassword = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {delivery && delivery !== 'unknown' && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`flex items-center gap-2 rounded-lg border p-3 text-sm ${
+                delivery === 'failed' ? 'border-destructive/40 text-destructive' : 'border-primary/30 text-foreground'
+              }`}
+            >
+              {delivery === 'sent' && <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-primary" />}
+              {delivery === 'delivered' && <CheckCircle className="h-4 w-4 flex-shrink-0 text-primary" />}
+              {delivery === 'failed' && <AlertTriangle className="h-4 w-4 flex-shrink-0" />}
+              <span>
+                {delivery === 'sent' && tx('Código enviado. Esperando chegar no seu e-mail…')}
+                {delivery === 'delivered' && tx('Código entregue no seu e-mail.')}
+                {delivery === 'failed' && tx('O código não foi entregue. Confira o e-mail ou peça outro.')}
+              </span>
+            </div>
+          )}
           <form onSubmit={handleCode} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="recovery-code">{tx('Código')}</Label>
@@ -268,7 +330,7 @@ const ForgotPassword = () => {
                 ? tx('Reenviar código em {n} s').replace('{n}', String(wait))
                 : tx('Reenviar código')}
             </button>
-            <button type="button" onClick={() => setStep('email')} className="text-muted-foreground hover:underline">
+            <button type="button" onClick={() => { setEmailId(null); setDelivery(null); setStep('email'); }} className="text-muted-foreground hover:underline">
               {tx('Usar outro e-mail')}
             </button>
           </div>

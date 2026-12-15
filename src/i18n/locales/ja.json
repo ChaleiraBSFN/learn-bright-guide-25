@@ -2153,7 +2153,6 @@
     "Digite o código": "コードを入力",
     "Digite os números do código que chegou no seu e-mail.": "メールに届いたコードの数字を入力してください。",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "{email} にコードを送りました。有効期限は短く、一度しか使えません。",
-    "Enviamos um novo código": "新しいコードを送りました",
     "Enviar código": "コードを送信",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "このパスワードは推測されやすいか、流出したことがあります。6文字以上の別のパスワードにしてください。",
     "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "試行回数が多すぎます。数分待ってからもう一度お試しください。",
@@ -2163,9 +2162,20 @@
     "Reenviar código em {n} s": "{n} 秒後にコードを再送信",
     "Reenviar código": "コードを再送信",
     "Usar outro e-mail": "別のメールアドレスを使う",
-    "Use só o código mais recente.": "最新のコードだけを使ってください。",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "少し前にコードを依頼しています。{n} 分後にもう一度お試しください。",
     "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "このメールアドレスのアカウントはありません。アカウントに登録したメールアドレスを入力してください。",
-    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "アカウントに登録したメールアドレスを入力してください。そこにコードを送ります。そのコードで新しいパスワードを作れます。"
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "アカウントに登録したメールアドレスを入力してください。そこにコードを送ります。そのコードで新しいパスワードを作れます。",
+    "Código entregue!": "コードが届きました！",
+    "O código já chegou no seu e-mail. Se não estiver na caixa de entrada, olhe o spam.": "コードがメールに届きました。受信トレイにない場合は迷惑メールを確認してください。",
+    "O código não foi entregue": "コードを届けられませんでした",
+    "O seu e-mail recusou a mensagem. Confira o endereço ou peça outro código.": "メールがメッセージを受け取れませんでした。アドレスを確認するか、別のコードを依頼してください。",
+    "Novo código enviado!": "新しいコードを送信しました！",
+    "Código enviado!": "コードを送信しました！",
+    "Mandamos um novo código para {email}. Use só o mais recente.": "{email} に新しいコードを送りました。最新のコードだけを使ってください。",
+    "Mandamos o código para {email}. Avisamos aqui quando ele chegar.": "{email} にコードを送りました。届いたらここでお知らせします。",
+    "Você já pediu o código 6 vezes nesta hora. Tente de novo em {n} min.": "この1時間ですでに6回コードを依頼しています。{n}分後にもう一度お試しください。",
+    "E-mail enviado!": "メールを送信しました！",
+    "Código enviado. Esperando chegar no seu e-mail…": "コードを送信しました。メールに届くのを待っています…",
+    "Código entregue no seu e-mail.": "コードがメールに届きました。",
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "コードを届けられませんでした。メールアドレスを確認するか、別のコードを依頼してください。"
   }
 }

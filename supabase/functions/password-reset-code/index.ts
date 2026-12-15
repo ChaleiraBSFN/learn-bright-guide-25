@@ -1,7 +1,7 @@
 import { Resend } from "npm:resend@4.0.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
+import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
 
 /**
  * Recuperação de senha por código.
@@ -9,6 +9,9 @@ import { isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./lo
  * confirma no site com auth.verifyOtp, que cuida da validade e do uso único.
  * Se não existir conta com o e-mail digitado, responde no_account (pedido do dono do site); o limite
  * de 20 pedidos por hora por aparelho impede varrer muitos e-mails para descobrir quem tem cadastro.
+ * Limite: 6 pedidos por e-mail por hora e 20 por aparelho (IP) por hora.
+ * Depois de enviar, devolve o id do e-mail; com { action: "status", id } a tela pergunta se ele já
+ * foi entregue (só o estado: enviado, entregue ou falhou; nada do conteúdo nem do destinatário).
  * Enquanto RESET_CODE_FROM (remetente de um domínio verificado no Resend) não estiver definido,
  * responde method "link" e o site usa o e-mail com link do Supabase.
  */
@@ -24,6 +27,18 @@ Deno.serve(async (req) => {
   try {
     if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     const body = await req.json().catch(() => ({}));
+
+    if (body?.action === "status") {
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      if (!isEmailId(body?.id) || !resendKey) return json({ status: "unknown" });
+      const { data, error } = await new Resend(resendKey).emails.get(body.id);
+      if (error) {
+        console.error("[password-reset-code] status", error.message);
+        return json({ status: "unknown" });
+      }
+      return json({ status: deliveryStatus((data as { last_event?: unknown } | null)?.last_event) });
+    }
+
     const email = normalizeEmail(body?.email);
     if (!email) return json({ error: "invalid_email" }, 400);
 
@@ -62,7 +77,7 @@ Deno.serve(async (req) => {
     if (!from || !resendKey) return json({ method: "link" });
 
     const mail = resetEmail(code, body?.lang);
-    const { error: sendErr } = await new Resend(resendKey).emails.send({
+    const { data: sent, error: sendErr } = await new Resend(resendKey).emails.send({
       from,
       to: [email],
       subject: mail.subject,
@@ -75,7 +90,7 @@ Deno.serve(async (req) => {
       console.error("[password-reset-code] resend", sendErr.message);
       return json({ method: "link" });
     }
-    return json({ method: "code" });
+    return json({ method: "code", emailId: sent?.id ?? null });
   } catch (e) {
     console.error("[password-reset-code] error", e instanceof Error ? e.message : String(e));
     return json({ error: "request_failed" }, 500);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
+import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
 
 test("e-mail é normalizado e validado", () => {
   assert.equal(normalizeEmail("  Aluno@Exemplo.COM "), "aluno@exemplo.com");
@@ -17,13 +17,14 @@ test("primeiro pedido passa", () => {
   assert.deepEqual(rateDecision({ emailTimes: [], ipTimes: [], now }), { allowed: true });
 });
 
-test("novo pedido do mesmo e-mail antes de 60 s espera o restante", () => {
-  assert.deepEqual(rateDecision({ emailTimes: [ago(20)], ipTimes: [ago(20)], now }), { allowed: false, retryAfter: 40 });
+test("pedidos seguidos do mesmo e-mail passam sem espera, até o 6º", () => {
+  const five = [ago(50), ago(40), ago(30), ago(20), ago(5)];
+  assert.deepEqual(rateDecision({ emailTimes: five, ipTimes: five, now }), { allowed: true });
 });
 
-test("no máximo 5 pedidos por e-mail por hora", () => {
-  const five = [ago(3000), ago(2500), ago(2000), ago(1500), ago(100)];
-  const r = rateDecision({ emailTimes: five, ipTimes: five, now });
+test("no máximo 6 pedidos por e-mail por hora", () => {
+  const six = [ago(3000), ago(2500), ago(2000), ago(1500), ago(1000), ago(100)];
+  const r = rateDecision({ emailTimes: six, ipTimes: six, now });
   assert.equal(r.allowed, false);
   // libera quando o mais antigo da janela completar 1 hora
   assert.equal(r.retryAfter, 600);
@@ -62,4 +63,19 @@ test("e-mail sem conta é reconhecido pela resposta do login", () => {
   assert.equal(isMissingAccount({ message: "anything", code: "user_not_found" }), true);
   assert.equal(isMissingAccount({ message: "Database error", status: 500 }), false);
   assert.equal(isMissingAccount(null), false);
+});
+
+test("estado da entrega do e-mail vem do último evento do Resend", () => {
+  for (const e of ["delivered", "opened", "clicked", "complained"]) assert.equal(deliveryStatus(e), "delivered");
+  for (const e of ["bounced", "failed", "canceled"]) assert.equal(deliveryStatus(e), "failed");
+  for (const e of ["queued", "scheduled", "sent", "delivery_delayed"]) assert.equal(deliveryStatus(e), "sent");
+  assert.equal(deliveryStatus(undefined), "unknown");
+  assert.equal(deliveryStatus(42), "unknown");
+});
+
+test("só aceita consultar entrega com id no formato do Resend", () => {
+  assert.equal(isEmailId("4ef9a417-02e9-4d39-ad75-9611e0fcc33c"), true);
+  assert.equal(isEmailId("../emails"), false);
+  assert.equal(isEmailId(""), false);
+  assert.equal(isEmailId(null), false);
 });

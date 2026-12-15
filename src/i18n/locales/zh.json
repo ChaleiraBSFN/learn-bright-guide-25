@@ -2153,7 +2153,6 @@
     "Digite o código": "输入验证码",
     "Digite os números do código que chegou no seu e-mail.": "请输入邮件中收到的验证码数字。",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "我们已向 {email} 发送验证码。它的有效期很短，只能使用一次。",
-    "Enviamos um novo código": "已发送新的验证码",
     "Enviar código": "发送验证码",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "这个密码容易被猜到或已出现在泄露数据中。请换一个至少 6 位的密码。",
     "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "尝试次数过多。请等几分钟再试。",
@@ -2163,9 +2162,20 @@
     "Reenviar código em {n} s": "{n} 秒后可重新发送",
     "Reenviar código": "重新发送验证码",
     "Usar outro e-mail": "使用其他邮箱",
-    "Use só o código mais recente.": "请只使用最新的验证码。",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "你刚刚已请求过验证码。请 {n} 分钟后再试。",
     "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "没有使用此邮箱的账号。请输入你账号注册时使用的邮箱。",
-    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "请输入账号注册时使用的邮箱。我们会把验证码发到这个邮箱，用它来设置新密码。"
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "请输入账号注册时使用的邮箱。我们会把验证码发到这个邮箱，用它来设置新密码。",
+    "Código entregue!": "验证码已送达！",
+    "O código já chegou no seu e-mail. Se não estiver na caixa de entrada, olhe o spam.": "验证码已到达你的邮箱。如果收件箱里没有，请查看垃圾邮件。",
+    "O código não foi entregue": "验证码未能送达",
+    "O seu e-mail recusou a mensagem. Confira o endereço ou peça outro código.": "你的邮箱拒收了这封邮件。请检查地址或重新获取验证码。",
+    "Novo código enviado!": "新验证码已发送！",
+    "Código enviado!": "验证码已发送！",
+    "Mandamos um novo código para {email}. Use só o mais recente.": "我们已向 {email} 发送了新验证码。请只使用最新的那个。",
+    "Mandamos o código para {email}. Avisamos aqui quando ele chegar.": "我们已将验证码发送到 {email}。送达后会在这里提醒你。",
+    "Você já pediu o código 6 vezes nesta hora. Tente de novo em {n} min.": "你这一小时内已经获取了 6 次验证码。请在 {n} 分钟后再试。",
+    "E-mail enviado!": "邮件已发送！",
+    "Código enviado. Esperando chegar no seu e-mail…": "验证码已发送，正在等待送达你的邮箱…",
+    "Código entregue no seu e-mail.": "验证码已送达你的邮箱。",
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "验证码未能送达。请检查邮箱地址或重新获取。"
   }
 }

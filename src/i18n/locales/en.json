@@ -2147,7 +2147,6 @@
     "Digite o código": "Enter the code",
     "Digite os números do código que chegou no seu e-mail.": "Enter the digits of the code sent to your email.",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "We sent a code to {email}. It's valid for a short time and can only be used once.",
-    "Enviamos um novo código": "We sent a new code",
     "Enviar código": "Send code",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "This password is easy to guess or has appeared in data leaks. Choose another one with at least 6 characters.",
     "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "Too many attempts in a row. Wait a few minutes and try again.",
@@ -2157,9 +2156,20 @@
     "Reenviar código em {n} s": "Resend code in {n} s",
     "Reenviar código": "Resend code",
     "Usar outro e-mail": "Use another email",
-    "Use só o código mais recente.": "Use only the most recent code.",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "You asked for a code a moment ago. Try again in {n} min.",
     "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "There's no account with this email. Enter the email registered on your account.",
-    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Enter the email registered on your account. We'll send a code to it, and with the code you create a new password."
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Enter the email registered on your account. We'll send a code to it, and with the code you create a new password.",
+    "Código entregue!": "Code delivered!",
+    "O código já chegou no seu e-mail. Se não estiver na caixa de entrada, olhe o spam.": "The code has reached your email. If it's not in your inbox, check spam.",
+    "O código não foi entregue": "The code wasn't delivered",
+    "O seu e-mail recusou a mensagem. Confira o endereço ou peça outro código.": "Your email provider rejected the message. Check the address or request another code.",
+    "Novo código enviado!": "New code sent!",
+    "Código enviado!": "Code sent!",
+    "Mandamos um novo código para {email}. Use só o mais recente.": "We sent a new code to {email}. Use only the latest one.",
+    "Mandamos o código para {email}. Avisamos aqui quando ele chegar.": "We sent the code to {email}. We'll let you know here when it arrives.",
+    "Você já pediu o código 6 vezes nesta hora. Tente de novo em {n} min.": "You've already requested the code 6 times this hour. Try again in {n} min.",
+    "E-mail enviado!": "Email sent!",
+    "Código enviado. Esperando chegar no seu e-mail…": "Code sent. Waiting for it to reach your email…",
+    "Código entregue no seu e-mail.": "Code delivered to your email.",
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "The code wasn't delivered. Check the email or request another."
   }
 }

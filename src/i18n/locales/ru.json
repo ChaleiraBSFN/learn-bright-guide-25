@@ -2157,7 +2157,6 @@
     "Digite o código": "Введите код",
     "Digite os números do código que chegou no seu e-mail.": "Введите цифры кода из письма.",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "Мы отправили код на {email}. Он действует недолго и только один раз.",
-    "Enviamos um novo código": "Мы отправили новый код",
     "Enviar código": "Отправить код",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "Этот пароль легко угадать или он уже был в утечках. Выберите другой, не короче 6 символов.",
     "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "Слишком много попыток подряд. Подождите несколько минут и попробуйте снова.",
@@ -2167,9 +2166,20 @@
     "Reenviar código em {n} s": "Отправить снова через {n} с",
     "Reenviar código": "Отправить код снова",
     "Usar outro e-mail": "Использовать другой e-mail",
-    "Use só o código mais recente.": "Используйте только последний код.",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Вы недавно запросили код. Попробуйте снова через {n} мин.",
     "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "Аккаунта с таким e-mail нет. Введите e-mail, указанный в вашем аккаунте.",
-    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Введите e-mail, указанный в аккаунте. Мы отправим на него код для создания нового пароля."
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Введите e-mail, указанный в аккаунте. Мы отправим на него код для создания нового пароля.",
+    "Código entregue!": "Код доставлен!",
+    "O código já chegou no seu e-mail. Se não estiver na caixa de entrada, olhe o spam.": "Код пришёл на вашу почту. Если его нет во «Входящих», проверьте «Спам».",
+    "O código não foi entregue": "Код не доставлен",
+    "O seu e-mail recusou a mensagem. Confira o endereço ou peça outro código.": "Ваша почта отклонила письмо. Проверьте адрес или запросите новый код.",
+    "Novo código enviado!": "Новый код отправлен!",
+    "Código enviado!": "Код отправлен!",
+    "Mandamos um novo código para {email}. Use só o mais recente.": "Мы отправили новый код на {email}. Используйте только последний.",
+    "Mandamos o código para {email}. Avisamos aqui quando ele chegar.": "Мы отправили код на {email}. Сообщим здесь, когда он придёт.",
+    "Você já pediu o código 6 vezes nesta hora. Tente de novo em {n} min.": "Вы уже запросили код 6 раз за этот час. Попробуйте снова через {n} мин.",
+    "E-mail enviado!": "Письмо отправлено!",
+    "Código enviado. Esperando chegar no seu e-mail…": "Код отправлен. Ждём, когда он придёт на почту…",
+    "Código entregue no seu e-mail.": "Код доставлен на вашу почту.",
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "Код не доставлен. Проверьте e-mail или запросите новый."
   }
 }

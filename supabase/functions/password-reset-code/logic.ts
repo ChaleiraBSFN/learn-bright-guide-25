@@ -1,8 +1,7 @@
 /** Regras puras da recuperação de senha por código (testadas em node). */
 
 const HOUR = 3600_000;
-const COOLDOWN = 60_000;
-const MAX_PER_EMAIL = 5;
+const MAX_PER_EMAIL = 6;
 const MAX_PER_IP = 20;
 
 export function normalizeEmail(value: unknown): string | null {
@@ -19,8 +18,6 @@ export function rateDecision({ emailTimes, ipTimes, now }: { emailTimes: number[
   const byEmail = recent(emailTimes);
   const byIp = recent(ipTimes);
   const waits: number[] = [];
-  const last = byEmail[byEmail.length - 1];
-  if (last !== undefined && now - last < COOLDOWN) waits.push(COOLDOWN - (now - last));
   if (byEmail.length >= MAX_PER_EMAIL) waits.push(HOUR - (now - byEmail[byEmail.length - MAX_PER_EMAIL]));
   if (byIp.length >= MAX_PER_IP) waits.push(HOUR - (now - byIp[byIp.length - MAX_PER_IP]));
   if (!waits.length) return { allowed: true };
@@ -77,4 +74,19 @@ export function isMissingAccount(err: { message?: string; code?: string; status?
   if (!err) return false;
   if (err.code === "user_not_found") return true;
   return /not.?found/i.test(err.message ?? "") && (err.status === undefined || err.status === 404 || err.status === 400 || err.status === 422);
+}
+
+export type Delivery = "sent" | "delivered" | "failed" | "unknown";
+
+/** Traduz o último evento do Resend no que a tela mostra ao aluno. */
+export function deliveryStatus(lastEvent: unknown): Delivery {
+  if (typeof lastEvent !== "string") return "unknown";
+  if (["delivered", "opened", "clicked", "complained"].includes(lastEvent)) return "delivered";
+  if (["bounced", "failed", "canceled"].includes(lastEvent)) return "failed";
+  return "sent";
+}
+
+/** Id de e-mail do Resend (UUID); qualquer outra coisa é recusada antes de chamar a API. */
+export function isEmailId(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }

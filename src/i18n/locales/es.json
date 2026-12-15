@@ -2147,7 +2147,6 @@
     "Digite o código": "Escribe el código",
     "Digite os números do código que chegou no seu e-mail.": "Escribe los números del código que llegó a tu correo.",
     "Enviamos um código para {email}. Ele vale por pouco tempo e só pode ser usado uma vez.": "Enviamos un código a {email}. Vale por poco tiempo y solo se puede usar una vez.",
-    "Enviamos um novo código": "Enviamos un código nuevo",
     "Enviar código": "Enviar código",
     "Essa senha é fácil de adivinhar ou já apareceu em vazamentos. Escolha outra, com pelo menos 6 caracteres.": "Esta contraseña es fácil de adivinar o ya apareció en filtraciones. Elige otra con al menos 6 caracteres.",
     "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.": "Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.",
@@ -2157,9 +2156,20 @@
     "Reenviar código em {n} s": "Reenviar código en {n} s",
     "Reenviar código": "Reenviar código",
     "Usar outro e-mail": "Usar otro correo",
-    "Use só o código mais recente.": "Usa solo el código más reciente.",
-    "Você já pediu um código há pouco. Tente de novo em {n} min.": "Ya pediste un código hace poco. Inténtalo de nuevo en {n} min.",
     "Não existe conta com esse e-mail. Digite o e-mail cadastrado na sua conta.": "No hay ninguna cuenta con este correo. Escribe el correo registrado en tu cuenta.",
-    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Escribe el correo registrado en tu cuenta. Te enviaremos un código y con él creas una nueva contraseña."
+    "Digite o e-mail cadastrado na sua conta. Vamos enviar um código para ele, e com o código você cria uma nova senha.": "Escribe el correo registrado en tu cuenta. Te enviaremos un código y con él creas una nueva contraseña.",
+    "Código entregue!": "¡Código entregado!",
+    "O código já chegou no seu e-mail. Se não estiver na caixa de entrada, olhe o spam.": "El código ya llegó a tu correo. Si no está en la bandeja de entrada, revisa el spam.",
+    "O código não foi entregue": "El código no se entregó",
+    "O seu e-mail recusou a mensagem. Confira o endereço ou peça outro código.": "Tu correo rechazó el mensaje. Revisa la dirección o pide otro código.",
+    "Novo código enviado!": "¡Nuevo código enviado!",
+    "Código enviado!": "¡Código enviado!",
+    "Mandamos um novo código para {email}. Use só o mais recente.": "Enviamos un nuevo código a {email}. Usa solo el más reciente.",
+    "Mandamos o código para {email}. Avisamos aqui quando ele chegar.": "Enviamos el código a {email}. Te avisaremos aquí cuando llegue.",
+    "Você já pediu o código 6 vezes nesta hora. Tente de novo em {n} min.": "Ya pediste el código 6 veces en esta hora. Inténtalo de nuevo en {n} min.",
+    "E-mail enviado!": "¡Correo enviado!",
+    "Código enviado. Esperando chegar no seu e-mail…": "Código enviado. Esperando que llegue a tu correo…",
+    "Código entregue no seu e-mail.": "Código entregado en tu correo.",
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "El código no se entregó. Revisa el correo o pide otro."
   }
 }
