@@ -1546,6 +1546,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      auth_email_exists: { Args: { _email: string }; Returns: boolean }
       buddy_admin_hatch: {
         Args: {
           _family: string
