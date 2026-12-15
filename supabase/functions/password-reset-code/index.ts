@@ -80,6 +80,27 @@ Deno.serve(async (req) => {
     });
     if (!sender) return json({ method: "link" });
 
+    // Gmail: confere o login ANTES de gerar o código. Se a senha de app for recusada, o site manda o
+    // e-mail com link do próprio login (ainda dá, pois nenhum código foi gerado) em vez de dar erro.
+    let transport: ReturnType<typeof nodemailer.createTransport> | null = null;
+    if (sender.kind === "gmail") {
+      transport = nodemailer.createTransport({
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        auth: { user: sender.user, pass: sender.pass },
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 20_000,
+      });
+      try {
+        await transport.verify();
+      } catch (e) {
+        console.error("[password-reset-code] gmail verify", smtpFailureReason(e), e instanceof Error ? e.message : String(e));
+        return json({ method: "link", fallback: "gmail_" + smtpFailureReason(e) });
+      }
+    }
+
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "recovery", email });
     const code = link?.properties?.email_otp;
     if (linkErr && isMissingAccount(linkErr)) return json({ error: "no_account" }, 404);
@@ -90,17 +111,8 @@ Deno.serve(async (req) => {
 
     const mail = resetEmail(code, body?.lang);
 
-    if (sender.kind === "gmail") {
+    if (sender.kind === "gmail" && transport) {
       try {
-        const transport = nodemailer.createTransport({
-          host: "smtp.gmail.com",
-          port: 465,
-          secure: true,
-          auth: { user: sender.user, pass: sender.pass },
-          connectionTimeout: 10_000,
-          greetingTimeout: 10_000,
-          socketTimeout: 20_000,
-        });
         const info = await transport.sendMail({
           from: { name: "Learn Buddy", address: sender.user },
           to: email,
