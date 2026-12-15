@@ -2176,6 +2176,8 @@
     "E-mail enviado!": "メールを送信しました！",
     "Código enviado. Esperando chegar no seu e-mail…": "コードを送信しました。メールに届くのを待っています…",
     "Código entregue no seu e-mail.": "コードがメールに届きました。",
-    "O código não foi entregue. Confira o e-mail ou peça outro.": "コードを届けられませんでした。メールアドレスを確認するか、別のコードを依頼してください。"
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "コードを届けられませんでした。メールアドレスを確認するか、別のコードを依頼してください。",
+    "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "{email} にコードを送りました。まもなく届きます。受信トレイにない場合は迷惑メールを確認してください。",
+    "Código enviado para o seu e-mail.": "コードをメールに送信しました。"
   }
 }

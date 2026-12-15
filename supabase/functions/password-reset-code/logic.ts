@@ -90,3 +90,20 @@ export function deliveryStatus(lastEvent: unknown): Delivery {
 export function isEmailId(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
+
+export type Sender =
+  | { kind: "gmail"; user: string; pass: string }
+  | { kind: "resend"; from: string; key: string };
+
+/**
+ * Por onde sai o e-mail com o código: o Gmail do site (GMAIL_USER + GMAIL_APP_PASSWORD, uma
+ * "senha de app" do Google) tem prioridade; senão o Resend com domínio verificado; senão nenhum,
+ * e o site manda o e-mail com link do próprio login.
+ */
+export function pickSender(env: Record<string, string | undefined>): Sender | null {
+  const user = normalizeEmail(env.GMAIL_USER);
+  const pass = (env.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, "");
+  if (user && pass) return { kind: "gmail", user, pass };
+  if (env.RESET_CODE_FROM && env.RESEND_API_KEY) return { kind: "resend", from: env.RESET_CODE_FROM, key: env.RESEND_API_KEY };
+  return null;
+}

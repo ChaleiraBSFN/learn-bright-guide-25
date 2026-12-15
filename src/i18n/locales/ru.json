@@ -2180,6 +2180,8 @@
     "E-mail enviado!": "Письмо отправлено!",
     "Código enviado. Esperando chegar no seu e-mail…": "Код отправлен. Ждём, когда он придёт на почту…",
     "Código entregue no seu e-mail.": "Код доставлен на вашу почту.",
-    "O código não foi entregue. Confira o e-mail ou peça outro.": "Код не доставлен. Проверьте e-mail или запросите новый."
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "Код не доставлен. Проверьте e-mail или запросите новый.",
+    "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "Мы отправили код на {email}. Он придёт через мгновение; если его нет во «Входящих», проверьте «Спам».",
+    "Código enviado para o seu e-mail.": "Код отправлен на вашу почту."
   }
 }

@@ -2170,6 +2170,8 @@
     "E-mail enviado!": "¡Correo enviado!",
     "Código enviado. Esperando chegar no seu e-mail…": "Código enviado. Esperando que llegue a tu correo…",
     "Código entregue no seu e-mail.": "Código entregado en tu correo.",
-    "O código não foi entregue. Confira o e-mail ou peça outro.": "El código no se entregó. Revisa el correo o pide otro."
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "El código no se entregó. Revisa el correo o pide otro.",
+    "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "Enviamos el código a {email}. Llega en instantes; si no está en la bandeja de entrada, revisa el spam.",
+    "Código enviado para o seu e-mail.": "Código enviado a tu correo."
   }
 }

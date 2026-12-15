@@ -2176,6 +2176,8 @@
     "E-mail enviado!": "E-Mail gesendet!",
     "Código enviado. Esperando chegar no seu e-mail…": "Code gesendet. Warten, bis er in deinem Postfach ankommt…",
     "Código entregue no seu e-mail.": "Code an deine E-Mail zugestellt.",
-    "O código não foi entregue. Confira o e-mail ou peça outro.": "Der Code wurde nicht zugestellt. Prüfe die E-Mail oder fordere einen neuen an."
+    "O código não foi entregue. Confira o e-mail ou peça outro.": "Der Code wurde nicht zugestellt. Prüfe die E-Mail oder fordere einen neuen an.",
+    "Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.": "Wir haben den Code an {email} gesendet. Er kommt gleich an; falls nicht im Posteingang, sieh im Spam nach.",
+    "Código enviado para o seu e-mail.": "Code an deine E-Mail gesendet."
   }
 }

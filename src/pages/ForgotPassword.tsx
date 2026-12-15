@@ -15,7 +15,8 @@ import { cleanCode, resetErrorKind, type ResetErrorKind } from '@/lib/passwordRe
 import learnBuddyLogo from '@/assets/learn-buddy-logo.png';
 
 type Step = 'email' | 'code' | 'password' | 'link' | 'done';
-type Delivery = 'sent' | 'delivered' | 'failed' | 'unknown';
+// accepted: o envio foi aceito, mas o remetente (Gmail) não informa a entrega depois.
+type Delivery = 'sent' | 'accepted' | 'delivered' | 'failed' | 'unknown';
 
 const RESEND_WAIT = 20;
 const POLL_MS = 3000;
@@ -103,12 +104,15 @@ const ForgotPassword = () => {
       setWait(RESEND_WAIT);
       const id = typeof data?.emailId === 'string' ? data.emailId : null;
       setEmailId(id);
-      setDelivery(id ? 'sent' : 'unknown');
+      setDelivery(id ? 'sent' : 'accepted');
       toast({
         title: again ? tx('Novo código enviado!') : tx('Código enviado!'),
         description: (again
           ? tx('Mandamos um novo código para {email}. Use só o mais recente.')
-          : tx('Mandamos o código para {email}. Avisamos aqui quando ele chegar.')).replace('{email}', cleanEmail),
+          : id
+            ? tx('Mandamos o código para {email}. Avisamos aqui quando ele chegar.')
+            : tx('Mandamos o código para {email}. Ele chega em instantes; se não estiver na caixa de entrada, olhe o spam.')
+        ).replace('{email}', cleanEmail),
       });
       return true;
     }
@@ -289,11 +293,12 @@ const ForgotPassword = () => {
               }`}
             >
               {delivery === 'sent' && <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-primary" />}
-              {delivery === 'delivered' && <CheckCircle className="h-4 w-4 flex-shrink-0 text-primary" />}
+              {(delivery === 'delivered' || delivery === 'accepted') && <CheckCircle className="h-4 w-4 flex-shrink-0 text-primary" />}
               {delivery === 'failed' && <AlertTriangle className="h-4 w-4 flex-shrink-0" />}
               <span>
                 {delivery === 'sent' && tx('Código enviado. Esperando chegar no seu e-mail…')}
                 {delivery === 'delivered' && tx('Código entregue no seu e-mail.')}
+                {delivery === 'accepted' && tx('Código enviado para o seu e-mail.')}
                 {delivery === 'failed' && tx('O código não foi entregue. Confira o e-mail ou peça outro.')}
               </span>
             </div>

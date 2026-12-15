@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
+import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, pickSender, rateDecision, resetEmail } from "./logic.ts";
 
 test("e-mail é normalizado e validado", () => {
   assert.equal(normalizeEmail("  Aluno@Exemplo.COM "), "aluno@exemplo.com");
@@ -78,4 +78,16 @@ test("só aceita consultar entrega com id no formato do Resend", () => {
   assert.equal(isEmailId("../emails"), false);
   assert.equal(isEmailId(""), false);
   assert.equal(isEmailId(null), false);
+});
+
+test("remetente: Gmail do site quando configurado, senão Resend, senão nenhum (link)", () => {
+  assert.deepEqual(pickSender({ GMAIL_USER: "Site@Gmail.com", GMAIL_APP_PASSWORD: "abcd efgh ijkl mnop" }),
+    { kind: "gmail", user: "site@gmail.com", pass: "abcdefghijklmnop" });
+  assert.deepEqual(pickSender({ GMAIL_USER: "site@gmail.com", GMAIL_APP_PASSWORD: "abcdefghijklmnop", RESET_CODE_FROM: "x <a@b.com>", RESEND_API_KEY: "re_1" }),
+    { kind: "gmail", user: "site@gmail.com", pass: "abcdefghijklmnop" });
+  assert.deepEqual(pickSender({ RESET_CODE_FROM: "LB <a@b.com>", RESEND_API_KEY: "re_1" }),
+    { kind: "resend", from: "LB <a@b.com>", key: "re_1" });
+  assert.equal(pickSender({ GMAIL_USER: "site@gmail.com" }), null);
+  assert.equal(pickSender({ GMAIL_USER: "não é e-mail", GMAIL_APP_PASSWORD: "abcdefghijklmnop" }), null);
+  assert.equal(pickSender({}), null);
 });

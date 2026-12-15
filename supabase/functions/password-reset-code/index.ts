@@ -1,7 +1,8 @@
 import { Resend } from "npm:resend@4.0.0";
+import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, rateDecision, resetEmail } from "./logic.ts";
+import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, pickSender, rateDecision, resetEmail } from "./logic.ts";
 
 /**
  * Recuperação de senha por código.
@@ -12,8 +13,9 @@ import { deliveryStatus, isEmailId, isMissingAccount, normalizeEmail, rateDecisi
  * Limite: 6 pedidos por e-mail por hora e 20 por aparelho (IP) por hora.
  * Depois de enviar, devolve o id do e-mail; com { action: "status", id } a tela pergunta se ele já
  * foi entregue (só o estado: enviado, entregue ou falhou; nada do conteúdo nem do destinatário).
- * Enquanto RESET_CODE_FROM (remetente de um domínio verificado no Resend) não estiver definido,
- * responde method "link" e o site usa o e-mail com link do Supabase.
+ * Remetente: o Gmail do site (segredos GMAIL_USER e GMAIL_APP_PASSWORD, uma "senha de app" do
+ * Google, enviado pela porta 465) ou, sem ele, o Resend com domínio verificado (RESET_CODE_FROM).
+ * Sem nenhum dos dois, ou se o envio falhar, responde method "link" e o site usa o e-mail com link.
  */
 const sha256 = async (s: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
@@ -72,13 +74,43 @@ Deno.serve(async (req) => {
     }
 
     // Conta existe. Sem remetente configurado, o site manda o e-mail com link do Supabase.
-    const from = Deno.env.get("RESET_CODE_FROM");
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    if (!from || !resendKey) return json({ method: "link" });
+    const sender = pickSender({
+      GMAIL_USER: Deno.env.get("GMAIL_USER"),
+      GMAIL_APP_PASSWORD: Deno.env.get("GMAIL_APP_PASSWORD"),
+      RESET_CODE_FROM: Deno.env.get("RESET_CODE_FROM"),
+      RESEND_API_KEY: Deno.env.get("RESEND_API_KEY"),
+    });
+    if (!sender) return json({ method: "link" });
 
     const mail = resetEmail(code, body?.lang);
-    const { data: sent, error: sendErr } = await new Resend(resendKey).emails.send({
-      from,
+
+    if (sender.kind === "gmail") {
+      try {
+        const transport = nodemailer.createTransport({
+          host: "smtp.gmail.com",
+          port: 465,
+          secure: true,
+          auth: { user: sender.user, pass: sender.pass },
+        });
+        const info = await transport.sendMail({
+          from: { name: "Learn Buddy", address: sender.user },
+          to: email,
+          subject: mail.subject,
+          html: mail.html,
+          text: mail.text,
+        });
+        if (!info.accepted?.length) throw new Error("not accepted");
+        // O Gmail aceitou: não há como saber depois se chegou, então a tela só avisa que foi enviado.
+        return json({ method: "code", emailId: null, via: "gmail" });
+      } catch (e) {
+        // Senha de app errada, conta bloqueada ou limite diário: o site manda o e-mail com link.
+        console.error("[password-reset-code] gmail", e instanceof Error ? e.message : String(e));
+        return json({ method: "link" });
+      }
+    }
+
+    const { data: sent, error: sendErr } = await new Resend(sender.key).emails.send({
+      from: sender.from,
       to: [email],
       subject: mail.subject,
       html: mail.html,
