@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { DEFAULT_STUDY_PROFILE, parseStudyProfile, type StudyProfile } from "@/lib/studyProfile";
+import { DEFAULT_STUDY_PROFILE, aiProfilePayload, parseStudyProfile, type StudyProfile } from "@/lib/studyProfile";
+import { adaptiveExplanation, readScores } from "@/lib/studyPerformance";
 
 // Com login: fica nos dados da conta (vale em qualquer aparelho); a cópia neste
 // navegador é só um atalho. Sem login: fica só neste navegador.
@@ -61,4 +62,18 @@ export function useStudyProfile() {
   /** Enquanto o login carrega, ainda não dá para saber se a conta já respondeu. */
   const ready = !loading;
   return { profile, save, ready };
+}
+
+/**
+ * Perfil que vai para a IA. Com "Adaptativa", o nível das explicações segue os
+ * últimos resultados de exercícios deste aluno neste navegador.
+ */
+export function useAiProfile() {
+  const { user } = useAuth();
+  const owner = user?.id ?? null;
+  return useCallback(() => {
+    const p = readLocal();
+    const auto = p.explanation === "adaptive" ? adaptiveExplanation(readScores(owner)) : null;
+    return aiProfilePayload(auto ? { ...p, explanation: auto } : p);
+  }, [owner]);
 }

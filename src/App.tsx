@@ -26,6 +26,7 @@ const Auth = lazy(() => import("./pages/Auth"));
 const Admin = lazy(() => import("./pages/Admin"));
 const ManageUsers = lazy(() => import("./pages/ManageUsers"));
 const SupportAdmin = lazy(() => import("./pages/SupportAdmin"));
+const FeedbackAdmin = lazy(() => import("./pages/FeedbackAdmin"));
 const Install = lazy(() => import("./pages/Install"));
 const EngineNoticesAdmin = lazy(() => import("./pages/EngineNoticesAdmin"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -100,6 +101,7 @@ const AppContent = () => {
             <Route path="/admin" element={<Admin />} />
             <Route path="/manage-users" element={<ManageUsers />} />
             <Route path="/support-admin" element={<SupportAdmin />} />
+            <Route path="/feedback-admin" element={<FeedbackAdmin />} />
             <Route path="/install" element={<Install />} />
             <Route path="/engine-notices" element={<EngineNoticesAdmin />} />
             <Route path="/settings" element={<Settings />} />

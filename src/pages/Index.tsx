@@ -7,8 +7,8 @@ import { StudyForm } from "@/components/StudyForm";
 import { Hero } from "@/components/home/Hero";
 import { IntroScreen } from "@/components/home/IntroScreen";
 import { TodayPanel } from "@/components/home/TodayPanel";
-import { useStudyProfile, currentStudyProfile } from "@/hooks/useStudyProfile";
-import { aiProfilePayload, levelForGrade, resolveComplexity } from "@/lib/studyProfile";
+import { useStudyProfile, currentStudyProfile, useAiProfile } from "@/hooks/useStudyProfile";
+import { levelForGrade, resolveComplexity } from "@/lib/studyProfile";
 import { SimpleHome, type SimpleChoice } from "@/components/profile/SimpleHome";
 import { StudyProfileChip } from "@/components/profile/StudyProfileChip";
 
@@ -56,6 +56,7 @@ const EventBuddyBanner = lazy(() => import("@/components/buddys/EventBuddyBanner
 const UpdateNoticeBanner = lazy(() => import("@/components/UpdateNoticeBanner").then((m) => ({ default: m.UpdateNoticeBanner })));
 const AdSenseSlot = lazy(() => import("@/components/AdSenseSlot").then((m) => ({ default: m.AdSenseSlot })));
 const ProHomePanel = lazy(() => import("@/components/buddy/ProHomePanel").then((m) => ({ default: m.ProHomePanel })));
+const ContentFeedback = lazy(() => import("@/components/feedback/ContentFeedback").then((m) => ({ default: m.ContentFeedback })));
 const GradeWelcomeDialog = lazy(() => import("@/components/profile/GradeWelcomeDialog").then((m) => ({ default: m.GradeWelcomeDialog })));
 /** Nível dos atalhos rápidos: o do ano escolar do aluno (antes era sempre "medio", que no servidor é faculdade). */
 const quickLevel = () => levelForGrade(currentStudyProfile().grade) || "medio";
@@ -227,6 +228,7 @@ const Index = () => {
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const aiProfile = useAiProfile();
   useEffect(() => { if (user) setIntroOpen(false); }, [user]);
   const { hasCredits, consumeCredit } = useCredits();
   const [isTranslating, setIsTranslating] = useState(false);
@@ -405,7 +407,7 @@ const Index = () => {
             dataProva: data.dataProva,
             notaAlvo: data.notaAlvo,
             modoResumo: data.modoResumo,
-            perfil: aiProfilePayload(currentStudyProfile()),
+            perfil: aiProfile(),
 
           }),
           signal: controller.signal,
@@ -551,7 +553,7 @@ const Index = () => {
             quantidade: data.quantidade, dificuldade: data.dificuldade,
             idioma: i18n.language,
             imagemBase64: data.imagemBase64,
-            perfil: aiProfilePayload(currentStudyProfile()),
+            perfil: aiProfile(),
           }),
           signal: controller.signal,
         }
@@ -642,7 +644,7 @@ const Index = () => {
           body: JSON.stringify({
             tema: data.tema, nivel: data.nivel, dias: data.dias,
             duvidas: data.duvidas, idioma: i18n.language,
-            perfil: aiProfilePayload(currentStudyProfile()),
+            perfil: aiProfile(),
           }),
           signal: controller.signal,
         }
@@ -1272,6 +1274,8 @@ const Index = () => {
                 />
               </Suspense>
 
+              <Suspense fallback={null}><ContentFeedback key={`study-${currentTema}`} tool="study" topic={currentTema} /></Suspense>
+
               {/* Ads accompany a finished, substantial lesson — never forms or navigation. */}
               {siteSettings.ads.studyResult && studyContent.demonstracoes?.passos?.length > 0 && studyContent.resumo?.conteudo && (
                 <div className="mt-8">
@@ -1304,6 +1308,8 @@ const Index = () => {
                 />
               </Suspense>
 
+              <Suspense fallback={null}><ContentFeedback key={`ex-${exerciseContent.titulo}`} tool="exercises" topic={exerciseContent.titulo} /></Suspense>
+
               {/* Um anúncio só depois de uma lista de exercícios completa, longe dos botões. */}
               {siteSettings.ads.exerciseResult && (exerciseContent.exercicios?.length ?? 0) >= 3 && (
                 <div className="mt-10">
@@ -1335,6 +1341,9 @@ const Index = () => {
                   }}
                   isGeneratingExercise={isExerciseLoading}
                 />
+              </Suspense>
+              <Suspense fallback={null}>
+                <ContentFeedback key={`plan-${currentPlanTema}`} tool="plan" topic={currentPlanTema || planContent.planoEstudo.titulo} />
               </Suspense>
             </motion.div>
           ) : null}
@@ -1556,6 +1565,9 @@ const Index = () => {
       <footer className="mt-12 hidden border-t border-border bg-muted/30 py-6 md:block">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground space-y-2 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
           <p>{t('footer.developed')}</p>
+          <p className="text-xs">
+            {tx("Desenvolvimento: Equipe de Desenvolvimento da Learn Buddy")} · {tx("CEO: Marcelo Macedo")}
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <Link to="/privacy" className="text-primary hover:underline font-medium">
               {t('footer.privacy', 'Política de Privacidade')}
@@ -1564,7 +1576,7 @@ const Index = () => {
               {t('footer.terms', 'Termos de Uso')}
             </Link>
             <Link to="/about" className="text-primary hover:underline font-medium">
-              {t('footer.about', 'Sobre e Contato')}
+              {tx("Sobre nós")}
             </Link>
           </div>
         </div>

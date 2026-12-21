@@ -5,6 +5,8 @@ import { useToast } from "@/hooks/use-toast";
 import { tx } from "@/i18n/tx";
 import { cn } from "@/lib/utils";
 import { useStudyProfile } from "@/hooks/useStudyProfile";
+import { useAuth } from "@/hooks/useAuth";
+import { adaptiveExplanation, readScores } from "@/lib/studyPerformance";
 import { resolveComplexity, type Complexity, type Detail, type Explanation, type StudyProfile } from "@/lib/studyProfile";
 import { GradePicker } from "./GradePicker";
 
@@ -57,6 +59,8 @@ function Options<T extends string>({ label, value, options, onChange }: {
 /** "Minha experiência de estudos": ano escolar, interface, explicações e quantidade de informação. */
 export function StudyExperiencePanel({ onSaved }: { onSaved?: () => void }) {
   const { profile, save } = useStudyProfile();
+  const { user } = useAuth();
+  const adaptiveNow = adaptiveExplanation(readScores(user?.id));
   const { toast } = useToast();
   const [draft, setDraft] = useState<StudyProfile>(profile);
   useEffect(() => setDraft(profile), [profile]);
@@ -87,6 +91,13 @@ export function StudyExperiencePanel({ onSaved }: { onSaved?: () => void }) {
         </p>
       )}
       <Options label={tx("Dificuldade das explicações")} value={draft.explanation} options={EXPLANATION} onChange={(explanation) => set({ explanation })} />
+      {draft.explanation === "adaptive" && (
+        <p className="-mt-3 text-xs text-muted-foreground">
+          {adaptiveNow
+            ? tx("Pelos seus últimos exercícios, as explicações estão no nível: {nivel}.").replace("{nivel}", tx(EXPLANATION.find((e) => e.id === adaptiveNow)?.label ?? ""))
+            : tx("Depois de 3 listas de exercícios corrigidas, o Buddy ajusta o nível pelo seu desempenho.")}
+        </p>
+      )}
       <Options label={tx("Quantidade de informações")} value={draft.detail} options={DETAIL} onChange={(detail) => set({ detail })} />
       <p className="text-xs text-muted-foreground">
         {tx("Nenhuma ferramenta fica bloqueada: a interface simples só mostra menos coisas de uma vez.")}

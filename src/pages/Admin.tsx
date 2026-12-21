@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { Button } from '@/components/ui/button';
 import {
-  AlertTriangle, ArrowLeft, ArrowUpRight, BarChart3, Cpu, Crown, Egg, Home, Images, LayoutDashboard, Loader2, Map,
+  AlertTriangle, ArrowLeft, Flag, ArrowUpRight, BarChart3, Cpu, Crown, Egg, Home, Images, LayoutDashboard, Loader2, Map,
   Megaphone, MessageCircle, MessagesSquare, Settings2, Shield, ToggleLeft, Tv,
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
@@ -28,6 +28,7 @@ const NAV: { key: Tab; label: string; icon: typeof Home; group: string }[] = [
 const TOOLS = [
   { path: '/manage-users', label: 'Usuários e estatísticas', desc: 'Contas, uso e visitas', icon: BarChart3 },
   { path: '/support-admin', label: 'Suporte', desc: 'Responder mensagens', icon: MessageCircle },
+  { path: '/feedback-admin', label: 'Avisos e avaliações', desc: 'Erros avisados e notas dos conteúdos', icon: Flag },
   { path: '/carousel-banners', label: 'Banners do carrossel', desc: 'Cards da página inicial', icon: Images },
   { path: '/section-flags', label: 'Seções em desenvolvimento', desc: 'Liga/desliga abas com aviso', icon: ToggleLeft },
   { path: '/update-notices', label: 'Avisos de atualização', desc: 'Novidades em destaque', icon: Megaphone },

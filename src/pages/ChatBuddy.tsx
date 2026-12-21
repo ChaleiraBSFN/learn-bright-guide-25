@@ -18,8 +18,7 @@ import { tx } from "@/i18n/tx";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileTopBar } from "@/components/mobile/MobileTopBar";
 import { MobileDrawer, fetchHistoryContent, type RecentEntry } from "@/components/mobile/MobileDrawer";
-import { currentStudyProfile } from "@/hooks/useStudyProfile";
-import { aiProfilePayload } from "@/lib/studyProfile";
+import { useAiProfile } from "@/hooks/useStudyProfile";
 
 const FloatingActions = lazy(() => import("@/components/FloatingActions").then((m) => ({ default: m.FloatingActions })));
 
@@ -225,6 +224,7 @@ const ChatBubble = memo(function ChatBubble({ m, isLast, streaming, onRegenerate
 const ChatBuddy = () => {
   const { settings: site } = useSiteSettings();
   const { t, i18n } = useTranslation();
+  const aiProfile = useAiProfile();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -376,7 +376,7 @@ const ChatBuddy = () => {
       const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-buddy`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ messages: recent, idioma: i18n.language, perfil: aiProfilePayload(currentStudyProfile()) }),
+        body: JSON.stringify({ messages: recent, idioma: i18n.language, perfil: aiProfile() }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {

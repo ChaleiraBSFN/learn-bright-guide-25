@@ -7,8 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { FormattedExplanation } from "@/components/FormattedExplanation";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
-import { currentStudyProfile } from "@/hooks/useStudyProfile";
-import { aiProfilePayload } from "@/lib/studyProfile";
+import { useAiProfile } from "@/hooks/useStudyProfile";
 
 interface Msg {
   role: "user" | "model";
@@ -33,6 +32,7 @@ const SUGGESTION_KEYS = [
 
 export function StudyChat({ tema, contexto }: StudyChatProps) {
   const { t, i18n } = useTranslation();
+  const aiProfile = useAiProfile();
   const { toast } = useToast();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -70,7 +70,7 @@ export function StudyChat({ tema, contexto }: StudyChatProps) {
           contexto: contexto.slice(0, 6000),
           idioma: i18n.language,
           messages: next.slice(-10).map((m) => ({ role: m.role, text: m.text })),
-          perfil: aiProfilePayload(currentStudyProfile()),
+          perfil: aiProfile(),
         },
       });
       if (error) throw error;

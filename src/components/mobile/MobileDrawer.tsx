@@ -234,8 +234,9 @@ export const MobileDrawer = ({ open, onOpenChange, onNewStudy, onMode, onPanel, 
             <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <Link to="/privacy" onClick={close}>{t("footer.privacy", "Política de Privacidade")}</Link>
               <Link to="/terms" onClick={close}>{t("footer.terms", "Termos de Uso")}</Link>
-              <Link to="/about" onClick={close}>{t("footer.about", "Sobre e Contato")}</Link>
+              <Link to="/about" onClick={close}>{tx("Sobre nós")}</Link>
             </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">{tx("Desenvolvimento: Equipe de Desenvolvimento da Learn Buddy")} · {tx("CEO: Marcelo Macedo")}</p>
           </div>
         </SheetContent>
       </Sheet>

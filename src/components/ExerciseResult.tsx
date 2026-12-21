@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAchievements } from "@/hooks/useAchievements";
+import { useAuth } from "@/hooks/useAuth";
+import { recordScore } from "@/lib/studyPerformance";
 import { ImagesSection } from "./sections/ImagesSection";
 import { AnswerTopics, SmartText } from "./exercises/AnswerTopics";
 import { prettyMath } from "@/lib/prettyMath";
@@ -39,6 +41,7 @@ export function ExerciseResult({ content, aiImages, webImages, imagesLoading }: 
   const imagesOn = useFeature("images").on;
   const { toast } = useToast();
   const { checkAndUnlock } = useAchievements();
+  const { user } = useAuth();
 
   const handleAnswer = (exerciseIndex: number, answer: string) => {
     if (revealed[exerciseIndex]) return;
@@ -61,7 +64,10 @@ export function ExerciseResult({ content, aiImages, webImages, imagesLoading }: 
     });
     const totalObjective = content.exercicios.filter(e => e.tipo === "objetiva").length;
     const totalSubjCorrect = content.exercicios.filter((e, i) => e.tipo === "dissertativa" && corrections[i]?.correto).length;
-    setScore({ correct: correct, total: totalObjective + Object.keys(corrections).filter(k => content.exercicios[Number(k)]?.tipo === "dissertativa").length || content.exercicios.length });
+    const total = totalObjective + Object.keys(corrections).filter(k => content.exercicios[Number(k)]?.tipo === "dissertativa").length || content.exercicios.length;
+    setScore({ correct: correct, total });
+    // Alimenta a dificuldade "Adaptativa" das explicações (só neste navegador).
+    if (!score) recordScore(user?.id, correct, total);
     
     // Evaluate achievements mapped to quiz scores dynamically
     checkAndUnlock('quiz_score', correct);
