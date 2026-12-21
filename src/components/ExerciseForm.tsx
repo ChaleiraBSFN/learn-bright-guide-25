@@ -8,6 +8,8 @@ import { GraduationCap, Dumbbell, Hash, Zap } from "lucide-react";
 import { ExerciseFormData } from "@/types/exercises";
 import { ImageUpload } from "./ImageUpload";
 import { tx } from "@/i18n/tx";
+import { currentStudyProfile } from "@/hooks/useStudyProfile";
+import { levelForGrade } from "@/lib/studyProfile";
 
 interface ExerciseFormProps {
   onSubmit: (data: ExerciseFormData) => void;
@@ -17,7 +19,8 @@ interface ExerciseFormProps {
 
 export function ExerciseForm({ onSubmit, isLoading, presetTema }: ExerciseFormProps) {
   const [tema, setTema] = useState(presetTema ?? "");
-  const [nivel, setNivel] = useState("");
+  // Começa no nível do ano escolar do aluno (dá para trocar).
+  const [nivel, setNivel] = useState(() => levelForGrade(currentStudyProfile().grade));
   const [quantidade, setQuantidade] = useState("5");
   const [dificuldade, setDificuldade] = useState("variado");
   const [imagemBase64, setImagemBase64] = useState<string | undefined>();

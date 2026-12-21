@@ -1,4 +1,5 @@
 import { resolveGeminiModel } from "../_shared/gemini-models.ts";
+import { parseStudentProfile, studentProfileInstruction } from "../_shared/student-profile.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
@@ -14,6 +15,7 @@ const requestSchema = z.object({
   dias: z.number().int().min(1).max(30),
   duvidas: z.string().max(1000).optional().nullable(),
   idioma: z.enum(["pt-BR", "en", "es", "fr", "de", "it", "ja", "zh", "ru"]).optional().default("pt-BR"),
+  perfil: z.unknown().optional(),
 });
 
 const sanitize = (s: string) => s.replace(/[<>]/g, '').replace(/```/g, '').trim();
@@ -147,7 +149,7 @@ serve(async (req) => {
     }
     const { tema, nivel, dias, duvidas, idioma } = parsed.data;
 
-    const prompt = buildPrompt(sanitize(tema), sanitize(nivel), dias, duvidas ? sanitize(duvidas) : null, idioma);
+    const prompt = buildPrompt(sanitize(tema), sanitize(nivel), dias, duvidas ? sanitize(duvidas) : null, idioma) + studentProfileInstruction(parseStudentProfile(parsed.data.perfil));
     const maxTokens = Math.min(2000 + dias * 250, 12000);
 
     const keys = [

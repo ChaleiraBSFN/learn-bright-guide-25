@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getGeminiKeys, callGeminiPool } from "../_shared/gemini-pool.ts";
+import { parseStudentProfile, studentProfileInstruction } from "../_shared/student-profile.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,6 +23,7 @@ const requestSchema = z.object({
     )
     .min(1)
     .max(12),
+  perfil: z.unknown().optional(),
 });
 
 const langMap: Record<string, string> = {
@@ -131,7 +133,7 @@ Um exemplo concreto e curto, passo a passo quando fizer sentido.
 **Resumo**
 1 frase fácil de lembrar.
 
-Termine SEMPRE com uma pergunta curta oferecendo o próximo passo.
+Termine SEMPRE com uma pergunta curta oferecendo o próximo passo.${studentProfileInstruction(parseStudentProfile(parsed.data.perfil))}
 
 REGRAS:
 - Idioma obrigatório: ${lang}.

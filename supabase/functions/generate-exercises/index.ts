@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { parseStudentProfile, studentProfileInstruction } from "../_shared/student-profile.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { callGeminiPool, getGeminiKeys } from "../_shared/gemini-pool.ts";
@@ -18,6 +19,7 @@ const requestSchema = z.object({
   imagemBase64: z.string().optional().nullable(),
   primeBoost: z.boolean().optional().default(false),
   rapido: z.boolean().optional().default(false),
+  perfil: z.unknown().optional(),
 });
 
 const sanitize = (str: string): string => str.replace(/[<>]/g, '').replace(/```/g, '').trim();
@@ -160,6 +162,7 @@ serve(async (req) => {
     }
 
     const { tema, nivel, quantidade, dificuldade, idioma, imagemBase64, primeBoost, rapido } = validationResult.data;
+    const perfil = parseStudentProfile(validationResult.data.perfil);
     const lang = languageMap[idioma] || "Português (Brasil)";
     const seed = Math.floor(Math.random() * 1000000);
 
@@ -257,7 +260,7 @@ Rules: Vary difficulty within the calibration. ONLY JSON output.`;
     const { text: content } = await callGeminiPool({
       models: GEMINI_MODELS,
       keys: geminiKeys,
-      prompt,
+      prompt: prompt + studentProfileInstruction(perfil),
       maxTokens: dynamicMaxTokens,
       temperature: 0.7,
       imagemBase64,

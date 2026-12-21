@@ -1,0 +1,64 @@
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { DEFAULT_STUDY_PROFILE, parseStudyProfile, type StudyProfile } from "@/lib/studyProfile";
+
+// Com login: fica nos dados da conta (vale em qualquer aparelho); a cópia neste
+// navegador é só um atalho. Sem login: fica só neste navegador.
+const STORAGE_KEY = "lb_study_profile";
+const EVENT = "lb_study_profile_changed";
+
+const readLocal = (): StudyProfile => {
+  try {
+    return parseStudyProfile(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null"));
+  } catch {
+    return { ...DEFAULT_STUDY_PROFILE };
+  }
+};
+
+const writeLocal = (p: StudyProfile) => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch { /* modo privado */ }
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: p }));
+};
+
+/** Perfil atual sem React (para montar pedidos à IA). */
+export const currentStudyProfile = readLocal;
+
+export function useStudyProfile() {
+  const { user, loading } = useAuth();
+  const [profile, setProfile] = useState<StudyProfile>(readLocal);
+  const accountRaw = user?.user_metadata?.study_profile;
+
+  // Ao entrar: a conta manda; se a conta ainda não tem perfil, leva o deste aparelho para ela.
+  useEffect(() => {
+    if (loading || !user) return;
+    if (accountRaw) {
+      const fromAccount = parseStudyProfile(accountRaw);
+      writeLocal(fromAccount);
+      setProfile(fromAccount);
+    } else {
+      const local = readLocal();
+      if (local.answered) void supabase.auth.updateUser({ data: { study_profile: local } });
+    }
+  }, [loading, user, accountRaw]);
+
+  useEffect(() => {
+    const onChange = (e: Event) => setProfile((e as CustomEvent<StudyProfile>).detail);
+    window.addEventListener(EVENT, onChange);
+    return () => window.removeEventListener(EVENT, onChange);
+  }, []);
+
+  const save = useCallback(async (patch: Partial<StudyProfile>) => {
+    const next = parseStudyProfile({ ...readLocal(), ...patch, answered: true });
+    writeLocal(next);
+    if (user) {
+      const { error } = await supabase.auth.updateUser({ data: { study_profile: next } });
+      if (error) return false;
+    }
+    return true;
+  }, [user]);
+
+  /** Enquanto o login carrega, ainda não dá para saber se a conta já respondeu. */
+  const ready = !loading;
+  return { profile, save, ready };
+}

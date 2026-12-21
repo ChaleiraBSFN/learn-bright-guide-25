@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { parseStudentProfile, studentProfileInstruction } from "../_shared/student-profile.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { callGeminiPool, getGeminiKeys } from "../_shared/gemini-pool.ts";
@@ -22,6 +23,7 @@ const requestSchema = z.object({
   dataProva: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
   notaAlvo: z.number().min(0).max(10).optional().nullable(),
   modoResumo: z.boolean().optional().default(false),
+  perfil: z.unknown().optional(),
 });
 
 interface StudyContext {
@@ -402,6 +404,7 @@ serve(async (req) => {
     }
 
     const { tema, nivel, prazo, duvidas, idioma, imagemBase64, rapido, objetivo, dataProva, notaAlvo, modoResumo } = validationResult.data;
+    const perfil = parseStudentProfile(validationResult.data.perfil);
     const imageAnalysisInstruction = imagemBase64
       ? `\n\nIMPORTANT: An image was provided. ${tema === 'Análise da imagem enviada' || nivel === 'auto' ? 'The user did NOT provide a topic, level or deadline — INFER the topic and appropriate education level FROM the image content itself, then build the entire study material around what you see in the image.' : ''} Analyze the image carefully. If it contains exercises or questions, SOLVE each one step by step. Include in the JSON an additional field "analiseImagem" with this structure:
 "analiseImagem": {
@@ -414,7 +417,7 @@ serve(async (req) => {
 If the image contains exercises, the "exerciciosIdentificados" array MUST have the solved exercises. If no exercises, omit that field but still include "conceitosExtraidos" with concepts visible in the image. Your text must still follow the JSON format strictly.`
       : "";
 
-    const prompt = buildPrompt(sanitize(tema), sanitize(nivel), prazo, duvidas ? sanitize(duvidas) : null, idioma, isPremium, { objetivo, dataProva, notaAlvo, modoResumo }) + imageAnalysisInstruction;
+    const prompt = buildPrompt(sanitize(tema), sanitize(nivel), prazo, duvidas ? sanitize(duvidas) : null, idioma, isPremium, { objetivo, dataProva, notaAlvo, modoResumo }) + studentProfileInstruction(perfil) + imageAnalysisInstruction;
     const { temperature } = getSubjectStyle(tema);
     
     const maxTokens = rapido ? 5000 : (isPremium ? 9000 : 6000);
@@ -427,7 +430,7 @@ If the image contains exercises, the "exerciciosIdentificados" array MUST have t
     // === CACHE LOOKUP (24h) — só quando não houve imagem ===
     let cacheKey: string | null = null;
     if (!imagemBase64) {
-      const keyInput = JSON.stringify({ tema, nivel, prazo, duvidas, idioma, isPremium, boardVersion: 6, objetivo, modoResumo, dataProva, notaAlvo });
+      const keyInput = JSON.stringify({ tema, nivel, prazo, duvidas, idioma, isPremium, boardVersion: 6, objetivo, modoResumo, dataProva, notaAlvo, perfil });
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(keyInput));
       cacheKey = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
 

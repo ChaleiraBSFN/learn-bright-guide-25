@@ -1,4 +1,5 @@
 import { resolveGeminiModel } from "../_shared/gemini-models.ts";
+import { parseStudentProfile, studentProfileInstruction } from "../_shared/student-profile.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
@@ -23,6 +24,7 @@ const messageSchema = z.object({
 const requestSchema = z.object({
   messages: z.array(messageSchema).min(1).max(40),
   idioma: z.string().nullable().optional().transform(v => v || "pt-BR"),
+  perfil: z.unknown().optional(),
 });
 
 const langMap: Record<string, string> = {
@@ -200,7 +202,7 @@ serve(async (req) => {
 
     const { messages, idioma } = parsed.data;
     const langName = langMap[idioma || "pt-BR"] || "português brasileiro";
-    const systemInstruction = buildSystemInstruction(langName);
+    const systemInstruction = buildSystemInstruction(langName) + studentProfileInstruction(parseStudentProfile(parsed.data.perfil));
 
     let hasImage = false;
     const contents = messages.map(m => {

@@ -1,0 +1,56 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  DEFAULT_STUDY_PROFILE, GRADE_GROUPS, aiProfilePayload, levelForGrade, parseStudyProfile, resolveComplexity,
+} from "./studyProfile.ts";
+
+test("lista os 16 anos e modalidades em 4 grupos", () => {
+  assert.equal(GRADE_GROUPS.length, 4);
+  assert.equal(GRADE_GROUPS.flatMap((g) => g.grades).length, 16);
+});
+
+test("perfil inválido ou vazio volta ao padrão", () => {
+  assert.deepEqual(parseStudyProfile(null), DEFAULT_STUDY_PROFILE);
+  assert.deepEqual(parseStudyProfile("x"), DEFAULT_STUDY_PROFILE);
+  assert.deepEqual(parseStudyProfile({ grade: "ef99", complexity: "mega" }), DEFAULT_STUDY_PROFILE);
+});
+
+test("perfil válido é mantido", () => {
+  const p = parseStudyProfile({ grade: "ef5", complexity: "complete", explanation: "basic", detail: "short", answered: true });
+  assert.deepEqual(p, { grade: "ef5", complexity: "complete", explanation: "basic", detail: "short", answered: true });
+});
+
+test("interface automática segue o ano escolar", () => {
+  const auto = (grade: string | null) => resolveComplexity(parseStudyProfile({ grade, complexity: "auto" }));
+  assert.equal(auto("ef1"), "simple");
+  assert.equal(auto("ef5"), "simple");
+  assert.equal(auto("ef6"), "balanced");
+  assert.equal(auto("ef9"), "balanced");
+  assert.equal(auto("em1"), "complete");
+  assert.equal(auto("enem"), "complete");
+  assert.equal(auto("vestibular"), "complete");
+  assert.equal(auto("concursos"), "complete");
+  assert.equal(auto("outros"), "complete");
+  assert.equal(auto(null), "complete");
+});
+
+test("escolha manual vence o ano escolar", () => {
+  assert.equal(resolveComplexity(parseStudyProfile({ grade: "em3", complexity: "simple" })), "simple");
+  assert.equal(resolveComplexity(parseStudyProfile({ grade: "ef2", complexity: "complete" })), "complete");
+});
+
+test("nível do formulário sugerido pelo ano", () => {
+  assert.equal(levelForGrade("ef3"), "fundamental1");
+  assert.equal(levelForGrade("ef8"), "fundamental2");
+  assert.equal(levelForGrade("em2"), "fundamental2");
+  assert.equal(levelForGrade("enem"), "fundamental2");
+  assert.equal(levelForGrade("vestibular"), "vestibular");
+  assert.equal(levelForGrade("concursos"), "medio");
+  assert.equal(levelForGrade("outros"), "");
+  assert.equal(levelForGrade(null), "");
+});
+
+test("a IA só recebe os códigos do perfil", () => {
+  assert.deepEqual(aiProfilePayload(parseStudyProfile({ grade: "ef4", explanation: "adaptive", detail: "normal" })), { serie: "ef4", explicacao: "adaptive", detalhe: "normal" });
+  assert.equal(aiProfilePayload(DEFAULT_STUDY_PROFILE), null);
+});

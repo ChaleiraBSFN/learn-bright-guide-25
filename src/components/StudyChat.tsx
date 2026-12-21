@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { FormattedExplanation } from "@/components/FormattedExplanation";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
+import { currentStudyProfile } from "@/hooks/useStudyProfile";
+import { aiProfilePayload } from "@/lib/studyProfile";
 
 interface Msg {
   role: "user" | "model";
@@ -21,9 +23,11 @@ interface StudyChatProps {
 }
 
 const SUGGESTION_KEYS = [
-  { key: "exercise", fallback: "Quero tentar um exercício" },
   { key: "simpler", fallback: "Explica de um jeito mais simples" },
   { key: "example", fallback: "Me dá outro exemplo" },
+  { key: "deeper", fallback: "Aprofunda essa explicação" },
+  { key: "exercise", fallback: "Quero tentar um exercício" },
+  { key: "summary", fallback: "Resume o conteúdo" },
   { key: "exam", fallback: "Como isso cai na prova?" },
 ];
 
@@ -66,6 +70,7 @@ export function StudyChat({ tema, contexto }: StudyChatProps) {
           contexto: contexto.slice(0, 6000),
           idioma: i18n.language,
           messages: next.slice(-10).map((m) => ({ role: m.role, text: m.text })),
+          perfil: aiProfilePayload(currentStudyProfile()),
         },
       });
       if (error) throw error;

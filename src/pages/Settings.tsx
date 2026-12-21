@@ -15,6 +15,8 @@ import { useAccent, ACCENT_PRESETS } from '@/hooks/useAccent';
 import { useSubscription } from '@/hooks/useSubscription';
 import { SEO } from '@/components/SEO';
 import { usePlanPrice } from '@/hooks/usePlanPrice';
+import { StudyExperiencePanel } from '@/components/profile/StudyExperiencePanel';
+import { tx } from '@/i18n/tx';
 
 const Settings = () => {
   const { t, i18n } = useTranslation();
@@ -95,6 +97,17 @@ const Settings = () => {
         </Button>
 
         <h1 className="text-2xl font-bold text-foreground mb-6">{t('settings.title')}</h1>
+
+        {/* Ano escolar e preferências de estudo */}
+        <Card id="experiencia" className="mb-4 scroll-mt-24">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">⚙️ {tx('Minha experiência de estudos')}</CardTitle>
+            <CardDescription>{tx('O ano escolar define a configuração inicial. Depois, ajuste do seu jeito.')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <StudyExperiencePanel />
+          </CardContent>
+        </Card>
 
         {/* Theme */}
         <Card className="mb-4">

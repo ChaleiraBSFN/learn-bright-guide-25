@@ -32,6 +32,8 @@ import {
 import { StudyFormData, StudyGoal } from "@/types/study";
 import { setExamMode } from "@/lib/examMode";
 import { ImageUpload } from "./ImageUpload";
+import { currentStudyProfile } from "@/hooks/useStudyProfile";
+import { levelForGrade } from "@/lib/studyProfile";
 
 interface StudyFormProps {
   onSubmit: (data: StudyFormData) => void;
@@ -77,7 +79,8 @@ export function StudyForm({ onSubmit, isLoading, presetTema, presetModoResumo }:
   const [notaAlvo, setNotaAlvo] = useState("");
   const [modoResumo, setModoResumo] = useState(false);
   const [tema, setTema] = useState("");
-  const [nivel, setNivel] = useState("");
+  // Começa no nível do ano escolar do aluno (dá para trocar).
+  const [nivel, setNivel] = useState(() => levelForGrade(currentStudyProfile().grade));
   const [duvidas, setDuvidas] = useState("");
   const [imagemBase64, setImagemBase64] = useState<string | undefined>();
   const temaRef = useRef<HTMLInputElement>(null);

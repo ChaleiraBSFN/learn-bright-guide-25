@@ -1366,7 +1366,9 @@
       "exercise": "Quero tentar um exercício",
       "simpler": "Explica de um jeito mais simples",
       "example": "Me dá outro exemplo",
-      "exam": "Como isso cai na prova?"
+      "exam": "Como isso cai na prova?",
+      "deeper": "Aprofunda essa explicação",
+      "summary": "Resume o conteúdo"
     }
   },
   "account": {
