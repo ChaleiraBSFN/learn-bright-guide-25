@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Crown } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
-import { formatPlanPrice } from '@/lib/currency';
+import { usePlanPrice } from '@/hooks/usePlanPrice';
+import { PlanPriceTag } from '@/components/PlanPriceTag';
 import { tx } from '@/i18n/tx';
 import { COMPARE, CompareTable } from '@/components/pro/CompareTable';
 
@@ -13,7 +14,7 @@ export const PlanComparison = () => {
   const navigate = useNavigate();
   const { isBuddy } = useSubscription();
   const reduce = useReducedMotion();
-  const price = formatPlanPrice(i18n.language);
+  const { price } = usePlanPrice();
   // No início mostra as diferenças mais fortes; a lista completa fica na página Pro.
   const rows = COMPARE.filter((r) => r.free !== r.pro).slice(0, 9);
 
@@ -43,7 +44,7 @@ export const PlanComparison = () => {
                 </motion.div>
               </div>
               <div className="space-y-1">
-                <p className="font-display text-3xl font-black">{price}<span className="text-base font-semibold text-muted-foreground">{tx('/mês')}</span></p>
+                <PlanPriceTag />
                 <p className="text-sm text-foreground/70">{tx('Plano Buddy · acesso a tudo')}</p>
               </div>
             </div>

@@ -9,7 +9,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
 import { useSubscription } from "@/hooks/useSubscription";
-import { formatPlanPrice } from "@/lib/currency";
+import { usePlanPrice } from "@/hooks/usePlanPrice";
+import { PlanPriceTag } from "@/components/PlanPriceTag";
 import { tx } from "@/i18n/tx";
 import { CompareTable } from "@/components/pro/CompareTable";
 import { BuddysBanner } from "@/components/buddys/BuddysBanner";
@@ -57,7 +58,7 @@ const ProPage = () => {
   const { i18n } = useTranslation();
   const reduce = useReducedMotion();
   const { isBuddy, loading, subscriptionEnd } = useSubscription();
-  const price = formatPlanPrice(i18n.language);
+  const { price } = usePlanPrice();
   const { settings: site } = useSiteSettings();
   const renew = subscriptionEnd ? new Date(subscriptionEnd).toLocaleDateString(i18n.language) : null;
 
@@ -154,7 +155,7 @@ const ProPage = () => {
                   </motion.div>
                 </div>
                 <div className="space-y-1">
-                  <p className="font-display text-3xl font-black">{price}<span className="text-base font-semibold text-muted-foreground">{tx("/mês")}</span></p>
+                  <PlanPriceTag />
                   <p className="text-sm text-foreground/70">{tx("Plano Buddy · acesso a tudo")}</p>
                 </div>
               </div>

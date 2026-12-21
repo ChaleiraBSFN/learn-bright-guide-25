@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { refreshSiteSettings } from "@/hooks/useSiteSettings";
+import { MAX_PROMO_PERCENT, planPricing } from "@/lib/currency";
 import { DEFAULT_SITE_SETTINGS, isSafeDownloadUrl, isValidAdUnitPath, mergeSiteSettings, type SiteSettings } from "@/lib/siteSettings";
 
 export type SettingsSection = "site" | "features" | "ads" | "chat" | "pro";
@@ -59,6 +60,18 @@ const ListEditor = ({ items, onChange, placeholder }: { items: string[]; onChang
   );
 };
 
+/** ISO salvo no banco <-> valor do campo datetime-local (hora deste computador). */
+const isoToLocalInput = (iso: string) => {
+  const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+const localInputToIso = (v: string) => {
+  const d = new Date(v);
+  return v && !Number.isNaN(d.getTime()) ? d.toISOString() : "";
+};
+
 const Card = ({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) => (
   <section className="liquid-glass space-y-4 rounded-2xl p-5">
     <div>
@@ -94,9 +107,18 @@ export function SiteSettingsEditor({ section }: { section: SettingsSection }) {
       toast({ title: "Bloco do Ad Manager inválido", description: "Use o formato /código-da-rede/nome-do-bloco.", variant: "destructive" });
       return;
     }
+    if (s.promo.enabled && s.promo.endsAt && Date.parse(s.promo.endsAt) <= Date.now()) {
+      toast({ title: "A data final da promoção já passou", description: "Escolha uma data no futuro ou deixe o campo vazio.", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     const clean: SiteSettings = {
       ...s,
+      promo: {
+        ...s.promo,
+        percent: Math.min(MAX_PROMO_PERCENT, Math.max(1, Math.round(Number(s.promo.percent) || 1))),
+        label: s.promo.label.trim(),
+      },
       rewardedAds: {
         ...s.rewardedAds,
         adUnitPath: s.rewardedAds.adUnitPath.trim(),
@@ -217,6 +239,39 @@ export function SiteSettingsEditor({ section }: { section: SettingsSection }) {
           <Field label="Perguntas sugeridas"><ListEditor items={s.chat.suggestions} onChange={(v) => set("chat", { suggestions: v })} placeholder="Ex.: Me explique fotossíntese" /></Field>
         </Card>
       )}
+
+      {section === "pro" && (() => {
+        const preview = planPricing("pt-BR", { ...s.promo, enabled: true, endsAt: "" });
+        return (
+          <Card title="Promoção do Pro" desc="Desconto em porcentagem. Vale no site e no pagamento do Stripe ao mesmo tempo. Quem já assina não muda de preço.">
+            <Toggle label="Promoção ligada" hint="Desligada, todo mundo paga o preço normal." checked={s.promo.enabled} onChange={(v) => set("promo", { enabled: v })} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Desconto (%)" hint={`De 1 a ${MAX_PROMO_PERCENT}.`}>
+                <Input type="number" inputMode="numeric" min={1} max={MAX_PROMO_PERCENT} step={1} value={s.promo.percent}
+                  onChange={(e) => set("promo", { percent: Math.min(MAX_PROMO_PERCENT, Math.max(0, Math.round(Number(e.target.value) || 0))) })} />
+              </Field>
+              <Field label="Nome da promoção" hint="Opcional, ex.: Volta às aulas"><Input value={s.promo.label} maxLength={30} onChange={(e) => set("promo", { label: e.target.value })} /></Field>
+            </div>
+            <Field label="Por quanto tempo o assinante paga menos">
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant={s.promo.duration === "once" ? "default" : "outline"} onClick={() => set("promo", { duration: "once" })}>Só no 1º mês</Button>
+                <Button type="button" size="sm" variant={s.promo.duration === "forever" ? "default" : "outline"} onClick={() => set("promo", { duration: "forever" })}>Todas as mensalidades</Button>
+              </div>
+            </Field>
+            <Field label="Termina em" hint="Opcional. Vazio = fica valendo até você desligar.">
+              <div className="flex gap-2">
+                <Input type="datetime-local" value={isoToLocalInput(s.promo.endsAt)} onChange={(e) => set("promo", { endsAt: localInputToIso(e.target.value) })} />
+                {s.promo.endsAt && <Button type="button" variant="outline" size="icon" aria-label="Limpar data final" onClick={() => set("promo", { endsAt: "" })}><X className="h-4 w-4" /></Button>}
+              </div>
+            </Field>
+            <p className="rounded-xl bg-primary/10 p-3 text-sm">
+              {preview.promo
+                ? <>Com {preview.promo.percent}% de desconto: <strong>{preview.price}/mês</strong> (preço normal {preview.original}).</>
+                : <>Escolha um desconto de 1 a {MAX_PROMO_PERCENT}%. Preço normal: {preview.original}/mês.</>}
+            </p>
+          </Card>
+        );
+      })()}
 
       {section === "pro" && (
         <Card title="Página Buddy Pro" desc="Textos de destaque da página /pro. Os benefícios e o preço vêm do plano real.">

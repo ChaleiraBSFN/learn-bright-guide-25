@@ -1,3 +1,4 @@
+import type { PlanPromoSettings } from "@/lib/currency";
 /**
  * Configurações do site editáveis no painel admin.
  * Ficam em ai_config (section 'site_settings'): leitura pública, escrita só de admin (RLS).
@@ -31,6 +32,8 @@ export interface SiteSettings {
   rewardedAds: { enabled: boolean; adUnitPath: string; creditsPerAd: number; dailyLimit: number };
   chat: { title: string; subtitle: string; welcome: string; suggestions: string[] };
   pro: { headline: string; highlight: string; subheadline: string; ctaLabel: string };
+  /** Promoção do plano Pro: o servidor aplica o mesmo desconto no pagamento do Stripe. */
+  promo: PlanPromoSettings;
   /** Instalador do app para PC (Windows). */
   app: { windowsUrl: string; windowsVersion: string };
 }
@@ -77,6 +80,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     suggestions: [],
   },
   pro: { headline: "Estude no modo", highlight: "lenda.", subheadline: "", ctaLabel: "" },
+  promo: { enabled: false, percent: 20, duration: "once", endsAt: "", label: "" },
   app: {
     windowsUrl: "https://github.com/ChaleiraBSFN/learn-bright-guide-25/releases/latest/download/LearnBuddy-Setup.exe",
     windowsVersion: "",

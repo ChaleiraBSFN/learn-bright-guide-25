@@ -14,10 +14,11 @@ import { useTheme } from '@/hooks/useTheme';
 import { useAccent, ACCENT_PRESETS } from '@/hooks/useAccent';
 import { useSubscription } from '@/hooks/useSubscription';
 import { SEO } from '@/components/SEO';
-import { formatPlanPrice } from '@/lib/currency';
+import { usePlanPrice } from '@/hooks/usePlanPrice';
 
 const Settings = () => {
   const { t, i18n } = useTranslation();
+  const { price: planPrice } = usePlanPrice();
   const { user, loading: authLoading } = useAuth();
   const { profile, updateProfile } = useProfile();
   const navigate = useNavigate();
@@ -175,9 +176,7 @@ const Settings = () => {
               </div>
               {!isBuddy && (
 <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate('/buddy')}>
-                  {t('plans.upgradeCta', 'Assinar por apenas {{price}}', {
-                    price: formatPlanPrice(i18n.language),
-                  })}
+                  {t('plans.upgradeCta', 'Assinar por apenas {{price}}', { price: planPrice })}
                 </Button>
               )}
             </div>

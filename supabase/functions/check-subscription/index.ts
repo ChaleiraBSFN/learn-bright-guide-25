@@ -2,8 +2,8 @@ import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { findCustomerId, hasVerifiedEmail } from "../_shared/stripe-customer.ts";
-
-const BUDDY_PRICE_ID = "price_1U81rtE1geDw4HorwUkDFTUa";
+import { BUDDY_PRICE_ID, isBuddyPrice } from "../_shared/buddy-plan.ts";
+import { buddyProductId } from "../_shared/buddy-stripe.ts";
 const MONTHLY_CREDITS = 30;
 
 Deno.serve(async (req) => {
@@ -68,9 +68,10 @@ Deno.serve(async (req) => {
     }
 
     const subs = await stripe.subscriptions.list({ customer: customerId, status: "active", limit: 5 });
-    // Só a assinatura do preço do Buddy Pro libera o plano (antes qualquer assinatura ativa servia).
+    // Só a assinatura do Buddy Pro libera o plano: o preço antigo ou um preço do mesmo produto.
+    const productId = await buddyProductId(stripe).catch(() => null);
     const buddySub = subs.data.find((s) =>
-      s.items.data.some((i) => i.price.id === BUDDY_PRICE_ID)
+      s.items.data.some((i) => isBuddyPrice(i.price, productId))
     );
 
     if (!buddySub) {

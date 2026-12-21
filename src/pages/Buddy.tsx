@@ -12,7 +12,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { Switch } from '@/components/ui/switch';
 import { useSubscription } from '@/hooks/useSubscription';
-import { formatPlanPrice } from '@/lib/currency';
+import { usePlanPrice } from '@/hooks/usePlanPrice';
+import { PlanPriceTag } from '@/components/PlanPriceTag';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useFeature } from "@/hooks/useFeature";
@@ -199,7 +200,7 @@ const Buddy = () => {
     t('buddy.pro.mission'),
     'benefitMap', 'benefitReview', 'benefitCards', 'benefitQuiz', 'benefitSettings', 'benefitLibrary', 'benefitExport', 'benefitFocus',
   ].map((k, i) => (i === 0 ? k : t(`buddy.pro.${k}`)));
-  const price = t('plans.buddyPrice', '{{price}}/mês', { price: formatPlanPrice(i18n.language) });
+  const { price: planPrice } = usePlanPrice();
 
   const included = (
     <section aria-labelledby="buddy-included" className="space-y-4">
@@ -299,7 +300,6 @@ const Buddy = () => {
                       {subscriptionEnd
                         ? t('buddy.renewsOn', 'Renova em {{date}}', { date: new Date(subscriptionEnd).toLocaleDateString() })
                         : t('buddy.activeDesc', 'Assinatura ativa.')}
-                      {' · '}{price}
                     </p>
                     {cancelAtPeriodEnd && (
                       <p className="text-sm text-muted-foreground">
@@ -364,14 +364,14 @@ const Buddy = () => {
                   <p className="text-muted-foreground">{t('buddy.pro.benefitsDesc')}</p>
                 </div>
                 <div className="flex flex-col gap-2 md:items-end">
-                  <p className="font-display text-3xl font-black text-foreground">{price}</p>
+                  <PlanPriceTag className="md:text-right" priceClassName="text-foreground" />
                   <p className="text-sm text-muted-foreground">{t('buddy.ctaDesc', 'Cancele quando quiser, direto no portal do Stripe.')}</p>
                 </div>
               </div>
               <div className="mt-6 flex flex-col gap-2 sm:flex-row">
                 <Button onClick={handleSubscribe} disabled={busy || loading} size="lg" className="flex-1 sm:flex-none sm:px-8">
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {t('buddy.subscribe', 'Assinar por apenas {{price}}', { price: formatPlanPrice(i18n.language) })}
+                  {t('buddy.subscribe', 'Assinar por apenas {{price}}', { price: planPrice })}
                 </Button>
                 <Button variant="ghost" size="lg" onClick={() => void refresh()} disabled={loading}>
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('buddy.refresh', 'Atualizar status')}

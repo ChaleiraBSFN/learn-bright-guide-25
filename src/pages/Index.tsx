@@ -13,7 +13,7 @@ import { StudyContent, StudyFormData, StudyPlanContent, StudyPlanFormData } from
 import { ExerciseContent, ExerciseFormData } from "@/types/exercises";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useFeature } from "@/hooks/useFeature";
-import { BookOpen, Brain, Sparkles, ArrowLeft, Dumbbell, PenTool, History, Loader2, Languages, CalendarDays, BarChart3, Crown, MessageCircle } from "lucide-react";
+import { BookOpen, Brain, Sparkles, ArrowLeft, Dumbbell, PenTool, History, Loader2, Languages, CalendarDays, BarChart3, Crown, MessageCircle, Award } from "lucide-react";
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -52,6 +52,7 @@ const EventBuddyBanner = lazy(() => import("@/components/buddys/EventBuddyBanner
 const UpdateNoticeBanner = lazy(() => import("@/components/UpdateNoticeBanner").then((m) => ({ default: m.UpdateNoticeBanner })));
 const AdSenseSlot = lazy(() => import("@/components/AdSenseSlot").then((m) => ({ default: m.AdSenseSlot })));
 const ProHomePanel = lazy(() => import("@/components/buddy/ProHomePanel").then((m) => ({ default: m.ProHomePanel })));
+const DifferentialTab = lazy(() => import("@/components/home/DifferentialTab").then((m) => ({ default: m.DifferentialTab })));
 const ProBenefitsTab = lazy(() => import("@/components/buddy/ProBenefitsTab").then((m) => ({ default: m.ProBenefitsTab })));
 const PlanComparison = lazy(() => import("@/components/PlanComparison").then((m) => ({ default: m.PlanComparison })));
 const SocialProof = lazy(() => import("@/components/home/SocialProof").then((m) => ({ default: m.SocialProof })));
@@ -1076,6 +1077,7 @@ const Index = () => {
                   <TabsTrigger value="plan" className="workspace-tab"><CalendarDays className="h-4 w-4" /><span>{t('tabs.plan')}</span></TabsTrigger>
                   <TabsTrigger value="history" className="workspace-tab"><History className="h-4 w-4" /><span>{t('tabs.history')}</span></TabsTrigger>
                   <TabsTrigger value="account" className="workspace-tab"><BarChart3 className="h-4 w-4" /><span>{t('tabs.account', 'Conta')}</span></TabsTrigger>
+                  <TabsTrigger value="why" className="workspace-tab"><Award className="h-4 w-4" /><span>{tx("Diferencial")}</span></TabsTrigger>
                   <TabsTrigger value="pro" aria-label={t("proHub.tab")} className="workspace-tab workspace-tab--pro"><Crown className="h-4 w-4" /><span>Pro</span></TabsTrigger>
                 </TabsList>
 
@@ -1108,6 +1110,12 @@ const Index = () => {
                             presetTema={planPreset?.tema}
                             presetDias={planPreset?.dias}
                           />
+                        </Suspense>
+                      </div>
+                    ) : activeTab === "why" ? (
+                      <div className="workspace-panel">
+                        <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
+                          <DifferentialTab onStart={() => setActiveTab(settings.studyGenEnabled ? "study" : settings.exercisesEnabled ? "exercises" : "plan")} />
                         </Suspense>
                       </div>
                     ) : activeTab === "pro" ? (
