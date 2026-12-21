@@ -2276,6 +2276,12 @@
     "Perguntar ao Buddy": "问 Buddy",
     "Tire uma dúvida conversando.": "聊天解决疑问。",
     "Meu progresso": "我的进度",
-    "Veja o que você já conquistou.": "看看你已经取得的成绩。"
+    "Veja o que você já conquistou.": "看看你已经取得的成绩。",
+    "Só até {data}": "仅限至 {data}",
+    "Resgatar": "领取",
+    "Ver": "查看",
+    "Esconder este aviso até amanhã": "隐藏此通知直到明天",
+    "{nome}: Buddy de {evento}": "{nome}：{evento} Buddy",
+    "{nome} de presente!": "{nome} 免费领！"
   }
 }

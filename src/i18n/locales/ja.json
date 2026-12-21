@@ -2276,6 +2276,12 @@
     "Perguntar ao Buddy": "Buddyに質問",
     "Tire uma dúvida conversando.": "会話で疑問を解決しよう。",
     "Meu progresso": "自分の進み具合",
-    "Veja o que você já conquistou.": "これまでの成果を見よう。"
+    "Veja o que você já conquistou.": "これまでの成果を見よう。",
+    "Só até {data}": "{data}まで",
+    "Resgatar": "受け取る",
+    "Ver": "見る",
+    "Esconder este aviso até amanhã": "このお知らせを明日まで隠す",
+    "{nome}: Buddy de {evento}": "{nome}：{evento}のBuddy",
+    "{nome} de presente!": "{nome}をプレゼント！"
   }
 }

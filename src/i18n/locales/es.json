@@ -2270,6 +2270,12 @@
     "Perguntar ao Buddy": "Preguntar a Buddy",
     "Tire uma dúvida conversando.": "Resuelve una duda conversando.",
     "Meu progresso": "Mi progreso",
-    "Veja o que você já conquistou.": "Mira lo que ya conseguiste."
+    "Veja o que você já conquistou.": "Mira lo que ya conseguiste.",
+    "Só até {data}": "Solo hasta el {data}",
+    "Resgatar": "Canjear",
+    "Ver": "Ver",
+    "Esconder este aviso até amanhã": "Ocultar este aviso hasta mañana",
+    "{nome}: Buddy de {evento}": "{nome}: Buddy de {evento}",
+    "{nome} de presente!": "¡{nome} de regalo!"
   }
 }

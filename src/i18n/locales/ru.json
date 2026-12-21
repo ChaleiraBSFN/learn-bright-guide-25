@@ -2280,6 +2280,12 @@
     "Perguntar ao Buddy": "Спросить Buddy",
     "Tire uma dúvida conversando.": "Разберись с вопросом в чате.",
     "Meu progresso": "Мой прогресс",
-    "Veja o que você já conquistou.": "Посмотри, чего ты уже добился."
+    "Veja o que você já conquistou.": "Посмотри, чего ты уже добился.",
+    "Só até {data}": "Только до {data}",
+    "Resgatar": "Забрать",
+    "Ver": "Открыть",
+    "Esconder este aviso até amanhã": "Скрыть это объявление до завтра",
+    "{nome}: Buddy de {evento}": "{nome}: Buddy события «{evento}»",
+    "{nome} de presente!": "{nome} в подарок!"
   }
 }

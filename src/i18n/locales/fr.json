@@ -2276,6 +2276,12 @@
     "Perguntar ao Buddy": "Demander à Buddy",
     "Tire uma dúvida conversando.": "Pose ta question en discutant.",
     "Meu progresso": "Mes progrès",
-    "Veja o que você já conquistou.": "Vois ce que tu as déjà accompli."
+    "Veja o que você já conquistou.": "Vois ce que tu as déjà accompli.",
+    "Só até {data}": "Jusqu’au {data} seulement",
+    "Resgatar": "Récupérer",
+    "Ver": "Voir",
+    "Esconder este aviso até amanhã": "Masquer cet avis jusqu’à demain",
+    "{nome}: Buddy de {evento}": "{nome} : Buddy de {evento}",
+    "{nome} de presente!": "{nome} en cadeau !"
   }
 }

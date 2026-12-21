@@ -2276,6 +2276,12 @@
     "Perguntar ao Buddy": "Buddy fragen",
     "Tire uma dúvida conversando.": "Kläre eine Frage im Gespräch.",
     "Meu progresso": "Mein Fortschritt",
-    "Veja o que você já conquistou.": "Sieh dir an, was du schon geschafft hast."
+    "Veja o que você já conquistou.": "Sieh dir an, was du schon geschafft hast.",
+    "Só até {data}": "Nur bis {data}",
+    "Resgatar": "Abholen",
+    "Ver": "Ansehen",
+    "Esconder este aviso até amanhã": "Diesen Hinweis bis morgen ausblenden",
+    "{nome}: Buddy de {evento}": "{nome}: {evento}-Buddy",
+    "{nome} de presente!": "{nome} geschenkt!"
   }
 }

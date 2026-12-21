@@ -2270,6 +2270,12 @@
     "Perguntar ao Buddy": "Ask Buddy",
     "Tire uma dúvida conversando.": "Clear up a doubt by chatting.",
     "Meu progresso": "My progress",
-    "Veja o que você já conquistou.": "See what you've achieved."
+    "Veja o que você já conquistou.": "See what you've achieved.",
+    "Só até {data}": "Until {data} only",
+    "Resgatar": "Claim",
+    "Ver": "View",
+    "Esconder este aviso até amanhã": "Hide this notice until tomorrow",
+    "{nome}: Buddy de {evento}": "{nome}: {evento} Buddy",
+    "{nome} de presente!": "{nome} as a gift!"
   }
 }

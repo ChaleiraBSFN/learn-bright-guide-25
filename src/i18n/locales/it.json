@@ -2276,6 +2276,12 @@
     "Perguntar ao Buddy": "Chiedi a Buddy",
     "Tire uma dúvida conversando.": "Risolvi un dubbio chiacchierando.",
     "Meu progresso": "I miei progressi",
-    "Veja o que você já conquistou.": "Guarda cosa hai già ottenuto."
+    "Veja o que você já conquistou.": "Guarda cosa hai già ottenuto.",
+    "Só até {data}": "Solo fino al {data}",
+    "Resgatar": "Riscatta",
+    "Ver": "Vedi",
+    "Esconder este aviso até amanhã": "Nascondi questo avviso fino a domani",
+    "{nome}: Buddy de {evento}": "{nome}: Buddy di {evento}",
+    "{nome} de presente!": "{nome} in regalo!"
   }
 }

@@ -51,22 +51,29 @@ export function BuddyGiftBannerView({ gift, loggedIn, claiming, onClaim, onSignu
     <section
       data-testid="buddy-gift-banner"
       aria-label={tx("Presente de Buddy")}
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl bg-gradient-to-r from-primary/10 via-card/70 to-secondary/10 p-4 ring-1 ring-primary/25 sm:flex-nowrap sm:p-5"
+      className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-primary/10 via-card/70 to-secondary/10 p-2.5 ring-1 ring-primary/25 sm:gap-4 sm:rounded-3xl sm:p-5"
     >
-      <div className="flex w-14 shrink-0 items-center justify-center sm:w-20">
+      {/* No celular: faixa de uma linha; etiquetas e recado só no PC. */}
+      <div className="flex w-11 shrink-0 items-center justify-center sm:w-20">
         {shown ? (
-          <BuddyArt species={shown} shiny={gift.claimed ? gift.claimedShiny : gift.shiny} stage="filhote" size={72} still />
+          <>
+            <span className="sm:hidden"><BuddyArt species={shown} shiny={gift.claimed ? gift.claimedShiny : gift.shiny} stage="filhote" size={44} still /></span>
+            <span className="hidden sm:block"><BuddyArt species={shown} shiny={gift.claimed ? gift.claimedShiny : gift.shiny} stage="filhote" size={72} still /></span>
+          </>
         ) : (
-          <EggArt tier={gift.tier} progress={phase === "today" ? 1 : 0.5} size={64} still />
+          <>
+            <span className="sm:hidden"><EggArt tier={gift.tier} progress={phase === "today" ? 1 : 0.5} size={40} still /></span>
+            <span className="hidden sm:block"><EggArt tier={gift.tier} progress={phase === "today" ? 1 : 0.5} size={64} still /></span>
+          </>
         )}
       </div>
-      <div className="min-w-0 flex-1 basis-[200px] space-y-1">
-        <p className="flex items-start gap-2 font-display text-base font-black leading-snug sm:text-lg">
-          <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-          <span>{title}</span>
+      <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
+        <p className="flex items-start gap-2 font-display text-sm font-black leading-tight sm:text-lg sm:leading-snug">
+          <Gift className="mt-0.5 hidden h-5 w-5 shrink-0 text-primary sm:block" aria-hidden="true" />
+          <span className="line-clamp-2 sm:line-clamp-none">{title}</span>
         </p>
-        <p className="text-sm font-semibold text-muted-foreground">{sub}</p>
-        <div className="flex flex-wrap gap-1.5 pt-1">
+        <p className="line-clamp-1 text-xs font-semibold text-muted-foreground sm:line-clamp-none sm:text-sm">{sub}</p>
+        <div className="hidden flex-wrap gap-1.5 pt-1 sm:flex">
           {phase === "before" && (
             <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-bold text-primary">
               {left === 1 ? tx("Falta 1 dia") : tx("Faltam {n} dias").replace("{n}", String(left))}
@@ -82,19 +89,24 @@ export function BuddyGiftBannerView({ gift, loggedIn, claiming, onClaim, onSignu
             <span className="rounded-full bg-[#FDE047]/20 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-[#FDE047]">✨ {tx("Brilhante garantido")}</span>
           )}
         </div>
-        {gift.message && !gift.claimed && <p className="pt-1 text-sm italic text-muted-foreground">“{gift.message}”</p>}
+        {gift.message && !gift.claimed && <p className="hidden pt-1 text-sm italic text-muted-foreground sm:block">“{gift.message}”</p>}
       </div>
-      <div className="w-full shrink-0 empty:hidden sm:w-auto">
+      <div className="shrink-0 empty:hidden">
         {phase === "today" && loggedIn && !gift.claimed && (
-          <Button variant="hero" className="w-full gap-2 rounded-full sm:w-auto" onClick={onClaim} disabled={claiming}>
-            <Gift className="h-4 w-4" />{claiming ? tx("Abrindo o presente…") : tx("Resgatar meu Buddy")}
+          <Button variant="hero" className="h-9 gap-2 rounded-full px-4 sm:h-10" onClick={onClaim} disabled={claiming}>
+            <Gift className="h-4 w-4" />
+            {claiming ? tx("Abrindo o presente…") : (
+              <><span className="sm:hidden">{tx("Resgatar")}</span><span className="hidden sm:inline">{tx("Resgatar meu Buddy")}</span></>
+            )}
           </Button>
         )}
         {!loggedIn && (
-          <Button variant="hero" className="w-full rounded-full sm:w-auto" onClick={onSignup}>{tx("Criar conta")}</Button>
+          <Button variant="hero" className="h-9 rounded-full px-4 sm:h-10" onClick={onSignup}>{tx("Criar conta")}</Button>
         )}
         {gift.claimed && (
-          <Button variant="outline" className="w-full rounded-full sm:w-auto" onClick={onOpenCollection}>{tx("Ver meus Buddys")}</Button>
+          <Button variant="outline" className="h-9 rounded-full px-4 sm:h-10" onClick={onOpenCollection}>
+            <span className="sm:hidden">{tx("Ver")}</span><span className="hidden sm:inline">{tx("Ver meus Buddys")}</span>
+          </Button>
         )}
       </div>
     </section>
