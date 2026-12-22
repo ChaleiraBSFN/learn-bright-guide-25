@@ -69,12 +69,14 @@ export function parseStudyProfile(raw: unknown): StudyProfile {
   const r = raw as Record<string, unknown>;
   const pick = <T extends string>(v: unknown, set: Set<string>, fallback: T): T =>
     typeof v === "string" && set.has(v) ? (v as T) : fallback;
+  const grade = typeof r.grade === "string" && GRADE_IDS.has(r.grade) ? (r.grade as GradeId) : null;
   return {
-    grade: typeof r.grade === "string" && GRADE_IDS.has(r.grade) ? (r.grade as GradeId) : null,
+    grade,
     complexity: pick(r.complexity, COMPLEXITIES, DEFAULT_STUDY_PROFILE.complexity),
     explanation: pick(r.explanation, EXPLANATIONS, DEFAULT_STUDY_PROFILE.explanation),
     detail: pick(r.detail, DETAILS, DEFAULT_STUDY_PROFILE.detail),
-    answered: r.answered === true,
+    // O ano é obrigatório: quem pulou a pergunta (quando dava) volta a ser perguntado.
+    answered: r.answered === true && grade !== null,
   };
 }
 

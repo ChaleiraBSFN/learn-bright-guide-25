@@ -102,7 +102,7 @@ export function StudyExperiencePanel({ onSaved }: { onSaved?: () => void }) {
       <p className="text-xs text-muted-foreground">
         {tx("Nenhuma ferramenta fica bloqueada: a interface simples só mostra menos coisas de uma vez.")}
       </p>
-      <Button onClick={() => void submit()} disabled={busy || (!dirty && profile.answered)} className="gap-2">
+      <Button onClick={() => void submit()} disabled={busy || !draft.grade || (!dirty && profile.answered)} className="gap-2">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
         {tx("Salvar preferências")}
       </Button>

@@ -7,22 +7,24 @@ import { useStudyProfile } from "@/hooks/useStudyProfile";
 import { type GradeId } from "@/lib/studyProfile";
 import { GradePicker } from "./GradePicker";
 
-/** Pergunta do primeiro acesso: aparece uma vez (respondida ou pulada) e depois só nas configurações. */
+/** Pergunta obrigatória do primeiro acesso: só fecha com um ano escolhido. Depois, muda nas configurações. */
 export function GradeWelcomeDialog() {
   const { profile, save, ready } = useStudyProfile();
   const [grade, setGrade] = useState<GradeId | null>(null);
   const [busy, setBusy] = useState(false);
   const open = ready && !profile.answered;
 
-  const finish = async (picked: GradeId | null) => {
+  const finish = async () => {
+    if (!grade) return;
     setBusy(true);
-    await save(picked ? { grade: picked, complexity: "auto", explanation: "adaptive" } : {});
+    await save({ grade, complexity: "auto", explanation: "adaptive" });
     setBusy(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o && !busy) void finish(null); }}>
-      <DialogContent className="max-h-[92dvh] max-w-xl overflow-y-auto rounded-3xl">
+    // Sem onOpenChange: Esc e clique fora não fecham. O "X" padrão da janela fica escondido.
+    <Dialog open={open}>
+      <DialogContent className="max-h-[92dvh] max-w-xl overflow-y-auto rounded-3xl [&>button]:hidden">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">👋 {tx("Olá! Em qual ano escolar você está?")}</DialogTitle>
           <DialogDescription>
@@ -31,8 +33,7 @@ export function GradeWelcomeDialog() {
         </DialogHeader>
         <GradePicker value={grade} onChange={setGrade} />
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-          <Button variant="ghost" disabled={busy} onClick={() => void finish(null)}>{tx("Agora não")}</Button>
-          <Button size="lg" disabled={!grade || busy} onClick={() => void finish(grade)} className="gap-2">
+          <Button size="lg" disabled={!grade || busy} onClick={() => void finish()} className="gap-2">
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}✨ {tx("Personalizar meus estudos")}
           </Button>
         </div>

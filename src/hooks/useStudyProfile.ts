@@ -30,11 +30,11 @@ export function useStudyProfile() {
   const [profile, setProfile] = useState<StudyProfile>(readLocal);
   const accountRaw = user?.user_metadata?.study_profile;
 
-  // Ao entrar: a conta manda; se a conta ainda não tem perfil, leva o deste aparelho para ela.
+  // Ao entrar: a conta manda; se a conta ainda não respondeu o ano, leva o deste aparelho para ela.
   useEffect(() => {
     if (loading || !user) return;
-    if (accountRaw) {
-      const fromAccount = parseStudyProfile(accountRaw);
+    const fromAccount = parseStudyProfile(accountRaw);
+    if (fromAccount.answered) {
       writeLocal(fromAccount);
       setProfile(fromAccount);
     } else {

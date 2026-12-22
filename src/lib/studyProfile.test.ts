@@ -54,3 +54,9 @@ test("a IA só recebe os códigos do perfil", () => {
   assert.deepEqual(aiProfilePayload(parseStudyProfile({ grade: "ef4", explanation: "adaptive", detail: "normal" })), { serie: "ef4", explicacao: "adaptive", detalhe: "normal" });
   assert.equal(aiProfilePayload(DEFAULT_STUDY_PROFILE), null);
 });
+
+test("só conta como respondido quando há um ano escolhido", () => {
+  assert.equal(parseStudyProfile({ answered: true }).answered, false);
+  assert.equal(parseStudyProfile({ grade: "ef99", answered: true }).answered, false);
+  assert.equal(parseStudyProfile({ grade: "em1", answered: true }).answered, true);
+});
