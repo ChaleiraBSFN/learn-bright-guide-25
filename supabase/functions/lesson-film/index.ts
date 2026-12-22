@@ -20,13 +20,13 @@ const hash = async (text: string) =>
 const asUuid = (hex: string) => `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 
 /** Abre a resposta em fluxo no primeiro par modelo/chave que aceitar. */
-async function open(prompt: string, models: string[], tries: string[]): Promise<ReadableStreamDefaultReader<Uint8Array> | null> {
+async function open(prompt: string, models: string[], level: string, tries: string[]): Promise<ReadableStreamDefaultReader<Uint8Array> | null> {
   for (const model of models) for (const key of getGeminiKeys()) {
     const began = Date.now(), wait = new AbortController(), timer = setTimeout(() => wait.abort(), 25_000);
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
         method: "POST", signal: wait.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 40000, thinkingConfig: { thinkingLevel: "low" } } }),
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 40000, thinkingConfig: { thinkingLevel: level } } }),
       });
       tries.push(`${model}:${r.status}:${Date.now() - began}`);
       if (r.ok && r.body) return r.body.getReader();
@@ -46,10 +46,11 @@ Deno.serve(async (req) => {
     if (!lesson) return json({ error: "invalid" }, 400);
     const lang = langName(body.idioma), perfil = parseStudentProfile(body.perfil);
     const models = MODELS.includes(body.modelo) ? [body.modelo as string] : MODELS;
+    const level = ["low", "medium", "high"].includes(body.nivel) ? (body.nivel as string) : "low";
 
     const url = Deno.env.get("SUPABASE_URL") ?? "";
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-    const cacheKey = await hash(JSON.stringify(["lesson-film", VERSION, lesson, lang, perfil, models.length === 1 ? models[0] : ""]));
+    const cacheKey = await hash(JSON.stringify(["lesson-film", VERSION, lesson, lang, perfil, models.length === 1 ? models[0] : "", level]));
     const { data: cached } = await admin.from("ai_response_cache").select("response").eq("cache_key", cacheKey).gt("expires_at", new Date().toISOString()).maybeSingle();
     const text = (cached?.response as { texto?: string } | undefined)?.texto;
     if (text) return new Response(text, { headers: { ...corsHeaders, "Content-Type": "text/plain; charset=utf-8", "X-Film-Source": "guardado" } });
@@ -67,7 +68,7 @@ Deno.serve(async (req) => {
     if (allowed === false) return json({ error: "rate_limited" }, 429);
 
     const tries: string[] = [];
-    const reader = await open(filmPrompt(lesson.tema, lesson.material, lang, studentProfileInstruction(perfil)), models, tries);
+    const reader = await open(filmPrompt(lesson.tema, lesson.material, lang, studentProfileInstruction(perfil)), models, level, tries);
     if (!reader) return json({ error: "unavailable" }, 503, { "X-Film-Source": tries.join(" ").slice(0, 400) });
 
     const encoder = new TextEncoder(), decoder = new TextDecoder();
