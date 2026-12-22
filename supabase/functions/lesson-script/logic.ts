@@ -46,7 +46,7 @@ Return ONLY JSON: {"cenas":[...]} with 7 to 9 scenes. Kinds of scene:
    - 3 to 6 items in most scenes (2 is the minimum outside scene 1). "nome" has at most 3 words. "setas" uses item numbers starting at 1, only where something really flows, acts or causes; "nome" is what flows or acts ("vapor", "empurra"). Never an arrow that just means "compare".
 2) {"tipo":"conta","fundo":"neutro","fala":"...","contas":["2x + 3 = 11","2x = 8","x = 4"],"itens":[{"d":"🍎"}]} : at most 4 short lines of real math, one transformation each, written with symbols like ², √, ×, ÷, log₂. "itens" (0 or 1) is a drawing that gives the numbers a concrete meaning.
 3) {"tipo":"grafico","forma":"barras|linha|pizza","titulo":"...","unidade":"%","dados":[{"nome":"...","valor":10}],"fala":"..."} : only with numbers that are in the material or are exact mathematics.
-4) {"tipo":"pergunta","pergunta":"...","opcoes":["...","..."],"certa":"the right option, copied exactly","fala":"..."} : exactly one, as the last scene or the one before it; about applying the idea, never about "what we saw". The narration asks, then <short pause>, and only then says the answer and why.
+4) {"tipo":"pergunta","pergunta":"...","opcoes":["at most 9 words","..."],"certa":"the right option, copied exactly","fala":"..."} : exactly one, as the last scene or the one before it; about applying the idea, never about "what we saw". The narration asks, then <short pause>, and only then says the answer and why.
 
 RULES FOR THE DRAWINGS
 - Every scene must SHOW what is being said: objects, people, animals, places, forces, flows. Never a scene that is only words. Most scenes are "desenho".
@@ -61,6 +61,7 @@ RULES FOR THE NARRATION ("fala")
 - 20 to 45 words per scene; 260 words at most in the whole lesson.
 - Write numbers and math in words exactly as said aloud ("xis ao quadrado", "log de oito na base dois"). No symbols, no emoji, no parentheses.
 - Put [1], [2]... right BEFORE the words that mention item (or line of math) number 1, 2..., so each drawing appears when it is mentioned. EVERY item and every line of math needs its marker, in the order it is mentioned. These markers are not read aloud.
+- Never write a fala of a "desenho" or "conta" scene without markers: with 3 items there must be exactly [1], [2] and [3] in it.
 - You may use <short pause> after a question (at most 3 in the lesson).
 
 EXAMPLE of the density expected from one scene (another topic; do not copy it):

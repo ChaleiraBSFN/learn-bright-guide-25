@@ -56,6 +56,8 @@ export interface GeminiCallOptions {
    * ou cortada no limite de tokens, não vence a corrida: o pool tenta outro par.
    */
   accept?: (text: string) => boolean;
+  /** Avisa o resultado de cada tentativa (para medir tempo e falhas). */
+  onTry?: (model: string, status: number, ms: number) => void;
 }
 
 export interface GeminiCallResult {
@@ -103,6 +105,7 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
     noThinking = false,
     thinkingLevel,
     accept,
+    onTry,
   } = opts;
 
   if (keys.length === 0) return { text: null, lastStatus: 0 };
@@ -131,6 +134,7 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
   const active = new Set<AbortController>();
 
   const single = async (key: string, model: string): Promise<GeminiCallResult> => {
+    const began = Date.now();
     const resolvedModel = await resolveGeminiModel(model, key);
     const id = pairId(key, resolvedModel);
     if (attempted.has(id) || isCooling(key, resolvedModel)) return { text: null, lastStatus: 429 };
@@ -143,6 +147,7 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
         `https://generativelanguage.googleapis.com/v1beta/models/${resolvedModel}:generateContent?key=${key}`,
         { method: "POST", headers: { "Content-Type": "application/json" }, body: bodyFor(resolvedModel), signal: controller.signal },
       );
+      onTry?.(resolvedModel, response.status, Date.now() - began);
       if (response.ok) {
         const data = await response.json();
         const candidate = data.candidates?.[0];
@@ -160,6 +165,7 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
       if (response.status === 429) markCooling(key, resolvedModel);
       return { text: null, lastStatus: response.status };
     } catch (e: any) {
+      onTry?.(resolvedModel, 0, Date.now() - began);
       if (!controller.signal.aborted) console.error(`[${label}] request failed`);
       return { text: null, lastStatus: 0 };
     } finally {

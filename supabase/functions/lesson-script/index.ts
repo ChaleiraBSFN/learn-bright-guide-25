@@ -8,12 +8,12 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-const VERSION = 2;
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", ...extra } });
+const VERSION = 3;
 const KEEP_DAYS = 45;
 /** O modelo maior desenha melhor; se ele demorar, o rápido entra em paralelo e vale quem terminar antes. */
 const BEST = ["gemini-3.8-flash", "gemini-3.6-flash"], QUICK = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
-const PATIENCE_MS = 13_000;
+const PATIENCE_MS = 7_000;
 
 const hash = async (text: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -48,10 +48,12 @@ Deno.serve(async (req) => {
     if (allowed === false) return json({ error: "rate_limited" }, 429);
 
     const prompt = scriptPrompt(lesson.tema, lesson.material, lang, studentProfileInstruction(perfil));
+    const tries: string[] = [];
     const ask = async (models: string[], timeoutMs: number) => {
       const { text } = await callGeminiPool({
         models, keys: getGeminiKeys(), label: "LessonScript", prompt, maxTokens: 9000, temperature: 0.8, timeoutMs,
         noThinking: true, thinkingLevel: "low", accept: (t) => goodScript(read(t)),
+        onTry: (model, status, ms) => tries.push(`${model}:${status}:${ms}`),
       });
       if (!text || !goodScript(read(text))) throw new Error("sem roteiro");
       return text;
@@ -61,11 +63,11 @@ Deno.serve(async (req) => {
     const quick = new Promise<void>((go) => { hurry = go; setTimeout(go, PATIENCE_MS); }).then(() => ask(QUICK, 30_000));
     const text = await Promise.any([best, quick]).catch(() => null);
     const script = text ? read(text) : null;
-    if (!goodScript(script)) return json({ error: "unavailable" }, 503);
+    if (!goodScript(script)) return json({ error: "unavailable" }, 503, { "X-Script-Tries": tries.join(" ").slice(0, 400) });
     const { error } = await admin.from("ai_response_cache").upsert(
       { cache_key: cacheKey, endpoint: "lesson-script", response: script, expires_at: new Date(Date.now() + KEEP_DAYS * 86_400_000).toISOString() }, { onConflict: "cache_key" });
     if (error) console.warn("[LessonScript] não guardou:", error.message);
-    return json(script);
+    return json(script, 200, { "X-Script-Tries": tries.join(" ").slice(0, 400) });
   } catch (e) {
     console.error("[LessonScript]", e instanceof Error ? e.message : "erro");
     return json({ error: "unavailable" }, 503);
