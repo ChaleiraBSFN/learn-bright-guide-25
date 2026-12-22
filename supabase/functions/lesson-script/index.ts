@@ -49,16 +49,20 @@ Deno.serve(async (req) => {
 
     const prompt = scriptPrompt(lesson.tema, lesson.material, lang, studentProfileInstruction(perfil));
     const tries: string[] = [];
+    let hurry = () => {};
     const ask = async (models: string[], timeoutMs: number) => {
       const { text } = await callGeminiPool({
         models, keys: getGeminiKeys(), label: "LessonScript", prompt, maxTokens: 9000, temperature: 0.8, timeoutMs,
         noThinking: true, thinkingLevel: "low", accept: (t) => goodScript(read(t)),
-        onTry: (model, status, ms) => tries.push(`${model}:${status}:${ms}`),
+        onTry: (model, status, ms) => {
+          tries.push(`${model}:${status}:${ms}`);
+          // Modelo sobrecarregado: não espera o prazo para chamar o rápido.
+          if (status !== 200) hurry();
+        },
       });
       if (!text || !goodScript(read(text))) throw new Error("sem roteiro");
       return text;
     };
-    let hurry = () => {};
     const best = ask(BEST, 40_000).catch((e) => { hurry(); throw e; });
     const quick = new Promise<void>((go) => { hurry = go; setTimeout(go, PATIENCE_MS); }).then(() => ask(QUICK, 30_000));
     const text = await Promise.any([best, quick]).catch(() => null);
