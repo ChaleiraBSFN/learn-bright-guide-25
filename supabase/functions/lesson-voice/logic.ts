@@ -78,7 +78,7 @@ const SHIFT = [-1, -1, -1, -1, 2, 4, 6, 8];
 /** Quantidade de amostras ainda desconhecida: o áudio está sendo transmitido enquanto é gerado. */
 export const LIVE = 0xffffffff;
 
-export function header(rate: number, count: number): Uint8Array {
+export function header(rate: number, count: number): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(12), view = new DataView(out.buffer);
   out.set([76, 66, 65, 49]);
   view.setUint32(4, rate, true);
@@ -95,7 +95,7 @@ export class Packer {
   private guess = 0; private index = 0; private half = -1; private odd = -1;
 
   /** PCM cru de 16 bits; um byte sobrando espera o próximo pedaço. */
-  bytes(chunk: Uint8Array): Uint8Array {
+  bytes(chunk: Uint8Array): Uint8Array<ArrayBuffer> {
     const lead = this.odd >= 0 ? 1 : 0, total = chunk.length + lead;
     const samples = new Int16Array(total >> 1);
     const at = (i: number) => (lead ? (i === 0 ? this.odd : chunk[i - 1]) : chunk[i]);
@@ -104,7 +104,7 @@ export class Packer {
     return this.samples(samples);
   }
 
-  samples(samples: Int16Array): Uint8Array {
+  samples(samples: Int16Array): Uint8Array<ArrayBuffer> {
     const out = new Uint8Array((samples.length + (this.half >= 0 ? 1 : 0)) >> 1);
     let n = 0;
     for (let i = 0; i < samples.length; i++) {
@@ -123,21 +123,21 @@ export class Packer {
   }
 
   /** Meio byte que sobrou no fim. */
-  end(): Uint8Array {
+  end(): Uint8Array<ArrayBuffer> {
     const out = this.half < 0 ? new Uint8Array(0) : Uint8Array.of(this.half);
     this.half = -1;
     return out;
   }
 }
 
-export function join(parts: Uint8Array[]): Uint8Array {
+export function join(parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
   for (const p of parts) { out.set(p, at); at += p.length; }
   return out;
 }
 
-export function pack({ samples, rate }: Pcm): Uint8Array {
+export function pack({ samples, rate }: Pcm): Uint8Array<ArrayBuffer> {
   const packer = new Packer();
   return join([header(rate, samples.length), packer.samples(samples), packer.end()]);
 }

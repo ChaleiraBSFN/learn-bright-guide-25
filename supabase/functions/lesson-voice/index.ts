@@ -103,7 +103,7 @@ async function* chunks(body: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Ar
 }
 
 /** Reserva: o modelo antigo entrega tudo de uma vez. */
-async function whole(lines: string[], voice: VoiceId): Promise<Uint8Array | null> {
+async function whole(lines: string[], voice: VoiceId): Promise<Uint8Array<ArrayBuffer> | null> {
   for (const [k, key] of getGeminiKeys().entries()) {
     const pair = `${k}:${LAST_MODEL}`;
     if ((cooling.get(pair) ?? 0) > Date.now()) continue;
