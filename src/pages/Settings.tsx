@@ -16,6 +16,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { SEO } from '@/components/SEO';
 import { usePlanPrice } from '@/hooks/usePlanPrice';
 import { StudyExperiencePanel } from '@/components/profile/StudyExperiencePanel';
+import { WelcomeFlow } from '@/components/profile/WelcomeFlow';
 import { tx } from '@/i18n/tx';
 
 const Settings = () => {
@@ -266,6 +267,7 @@ const Settings = () => {
           </CardContent>
         </Card>
       </div>
+      <WelcomeFlow onRequest />
     </div>
   );
 };

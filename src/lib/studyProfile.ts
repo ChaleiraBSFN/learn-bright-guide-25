@@ -16,6 +16,7 @@ export type Detail = "short" | "normal" | "detailed";
 
 export type Goal = "grades" | "exam" | "enem" | "recover" | "learn";
 export type LearnStyle = "visual" | "practice" | "video" | "reading" | "chat";
+export type LessonVoice = "f" | "m";
 export type SubjectId = "math" | "portuguese" | "science" | "biology" | "physics" | "chemistry" | "history" | "geography" | "english" | "writing";
 
 export interface StudyProfile {
@@ -31,6 +32,8 @@ export interface StudyProfile {
   hard: SubjectId[];
   /** Escola informada pelo aluno: só ele vê, e ela nunca vai para a IA. */
   school: School | null;
+  /** Voz da narração das videoaulas. */
+  voice: LessonVoice | null;
   /** Terminou (ou pulou) o começo guiado inteiro. */
   onboarded: boolean;
 }
@@ -104,7 +107,7 @@ const SUBJECT_IDS = new Set<string>(SUBJECTS.map((s) => s.id));
 
 export const DEFAULT_STUDY_PROFILE: StudyProfile = {
   grade: null, complexity: "auto", explanation: "adaptive", detail: "normal", answered: false,
-  goal: null, style: null, hard: [], school: null, onboarded: false,
+  goal: null, style: null, hard: [], school: null, voice: null, onboarded: false,
 };
 
 export function gradeLabel(grade: GradeId | null): string {
@@ -139,6 +142,7 @@ export function parseStudyProfile(raw: unknown): StudyProfile {
     style: typeof r.style === "string" && STYLE_IDS.has(r.style) ? (r.style as LearnStyle) : null,
     hard: Array.isArray(r.hard) ? ([...new Set(r.hard)].filter((s) => typeof s === "string" && SUBJECT_IDS.has(s)).slice(0, 3) as SubjectId[]) : [],
     school: parseSchool(r.school),
+    voice: r.voice === "f" || r.voice === "m" ? r.voice : null,
     onboarded: r.onboarded === true && grade !== null,
   };
 }
@@ -160,6 +164,14 @@ export function levelForGrade(grade: GradeId | null): string {
   if (grade === "vestibular") return "vestibular";
   if (grade === "concursos") return "medio";
   return "";
+}
+
+/**
+ * O que uma conta nova herda deste aparelho: só o ano e as preferências de tela. Objetivo, dificuldades
+ * e escola podem ser de outra pessoa que usou o mesmo navegador; a conta responde de novo.
+ */
+export function inheritedProfile(p: StudyProfile): StudyProfile {
+  return { ...DEFAULT_STUDY_PROFILE, hard: [], grade: p.grade, complexity: p.complexity, explanation: p.explanation, detail: p.detail, answered: p.answered };
 }
 
 /** O que vai para a IA: só códigos fixos, que o servidor confere de novo. */

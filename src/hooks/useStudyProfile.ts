@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { DEFAULT_STUDY_PROFILE, aiProfilePayload, parseStudyProfile, type StudyProfile } from "@/lib/studyProfile";
+import { DEFAULT_STUDY_PROFILE, aiProfilePayload, inheritedProfile, parseStudyProfile, type StudyProfile } from "@/lib/studyProfile";
 import { adaptiveExplanation, readScores } from "@/lib/studyPerformance";
 
 // Com login: fica nos dados da conta (vale em qualquer aparelho); a cópia neste
@@ -39,7 +39,11 @@ export function useStudyProfile() {
       setProfile(fromAccount);
     } else {
       const local = readLocal();
-      if (local.answered) void supabase.auth.updateUser({ data: { study_profile: local } });
+      if (local.answered) {
+        const next = inheritedProfile(local);
+        writeLocal(next);
+        void supabase.auth.updateUser({ data: { study_profile: next } });
+      }
     }
   }, [loading, user, accountRaw]);
 
@@ -61,7 +65,9 @@ export function useStudyProfile() {
 
   /** Enquanto o login carrega, ainda não dá para saber se a conta já respondeu. */
   const ready = !loading;
-  return { profile, save, ready };
+  /** A conta ainda não passou pelas perguntas para conhecer o aluno. */
+  const mustMeet = ready && !!user && !parseStudyProfile(accountRaw).onboarded;
+  return { profile, save, ready, mustMeet };
 }
 
 /**

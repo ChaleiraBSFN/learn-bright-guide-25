@@ -1,10 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ChevronDown, Play, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import type { StudyContent } from '@/types/study';
 import { isBoardEquation, readableBoardMath } from '@/lib/boardMath';
 import { buildBoardLesson } from '@/lib/boardLesson';
 import { takeVideoRequest } from '@/lib/videoRequest';
+import { primeLessonAudio } from '@/lib/lessonAudio';
+import { lessonFilm } from '@/lib/lessonFilm';
+import { useAiProfile } from '@/hooks/useStudyProfile';
 import { tx } from '@/i18n/tx';
 import { MathText } from '@/components/board/MathText';
 import { CalcSteps } from '@/components/board/CalcSteps';
@@ -16,11 +19,25 @@ interface Props { content: Partial<StudyContent>; tema: string }
 
 /** The board uses the actual lesson's reasoning; it never invents calculations. */
 export function BlackboardSection({ content, tema }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const aiProfile = useAiProfile();
   const { quadroNegro: data, resumo: summary, objetivo: objective } = content;
   const steps = content.demonstracoes?.passos;
   const [playing, setPlaying] = useState(false);
   useEffect(() => { if (takeVideoRequest(tema)) setPlaying(true); }, [tema]);
+  // Quem para no quadro costuma abrir a videoaula: o filme já vai sendo desenhado.
+  const board = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = board.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    let timer = 0;
+    const watch = new IntersectionObserver(([entry]) => {
+      window.clearTimeout(timer);
+      if (entry.isIntersecting) timer = window.setTimeout(() => { watch.disconnect(); lessonFilm(content, tema, i18n.language || 'pt', aiProfile()); }, 4000);
+    });
+    watch.observe(el);
+    return () => { window.clearTimeout(timer); watch.disconnect(); };
+  }, [content, tema, i18n.language, aiProfile]);
   const [exploring, setExploring] = useState(false);
   const { calc, explorer } = useMemo(() => buildBoardLesson(content as StudyContent, tema), [content, tema]);
 
@@ -60,14 +77,14 @@ export function BlackboardSection({ content, tema }: Props) {
 
   return (
     <section aria-label={data?.titulo || t('sections.steps')}>
-      <div className="chalkboard overflow-hidden rounded-xl border-[4px] border-board-frame p-4 sm:p-8">
+      <div ref={board} className="chalkboard overflow-hidden rounded-xl border-[4px] border-board-frame p-4 sm:p-8">
         <div className="mb-7 flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-board-chalk/60">{tx("Quadro")}</p>
             <h3 className="mt-0.5 break-words font-display text-xl font-bold text-board-chalk sm:text-2xl">{calc ? calc.title || tx("Passos da resolução") : data?.titulo || tema}</h3>
             {calc && <p className="mt-0.5 text-sm text-board-chalk/60">{calc.steps.length} {tx("passos")}</p>}
           </div>
-          <button type="button" onClick={() => setPlaying(true)} className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-board-chalk px-3.5 font-semibold text-board-surface transition-transform active:scale-[0.96] print:hidden sm:px-5">
+          <button type="button" onClick={() => { primeLessonAudio(); setPlaying(true); }} className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-board-chalk px-3.5 font-semibold text-board-surface transition-transform active:scale-[0.96] print:hidden sm:px-5">
             <Play className="h-5 w-5" fill="currentColor" aria-hidden="true" /><span className="max-sm:sr-only">{tx("Assistir à videoaula")}</span>
           </button>
         </div>

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_STUDY_PROFILE, GRADE_GROUPS, HOME_TOOLS, aiProfilePayload, gradeShortLabel, levelForGrade, parseStudyProfile, resolveComplexity,
+  DEFAULT_STUDY_PROFILE, GRADE_GROUPS, HOME_TOOLS, aiProfilePayload, gradeShortLabel, inheritedProfile, levelForGrade, parseStudyProfile, resolveComplexity,
 } from "./studyProfile.ts";
 
 test("lista os 16 anos e modalidades em 4 grupos", () => {
@@ -83,4 +83,16 @@ test("nome curto do ano para a barra do topo", () => {
   assert.equal(gradeShortLabel("em2"), "2ª série");
   assert.equal(gradeShortLabel("enem"), "ENEM");
   assert.equal(gradeShortLabel(null), "");
+});
+
+test("conta nova herda do aparelho só o ano e as preferências de tela", () => {
+  const p = parseStudyProfile({ grade: "em2", detail: "short", answered: true, goal: "enem", hard: ["math"], school: { id: "1", name: "Escola X", city: "Y", uf: "SP" }, voice: "m", onboarded: true });
+  const next = inheritedProfile(p);
+  assert.deepEqual(next, { ...DEFAULT_STUDY_PROFILE, grade: "em2", detail: "short", answered: true });
+});
+
+test("a voz da narração só aceita as duas opções e nunca vai para a IA", () => {
+  assert.equal(parseStudyProfile({ grade: "em1", voice: "f" }).voice, "f");
+  assert.equal(parseStudyProfile({ grade: "em1", voice: "robo" }).voice, null);
+  assert.equal("voice" in (aiProfilePayload(parseStudyProfile({ grade: "em1", voice: "f" })) ?? {}), false);
 });

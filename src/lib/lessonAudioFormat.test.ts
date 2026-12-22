@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decode, sceneStarts, toWav } from "./lessonAudioFormat.ts";
-import { MAX_CHARS, pack, parseLines, readPcm, transcript } from "../../supabase/functions/lesson-voice/logic.ts";
+import { decode, liveStarts, sceneStarts, silences, toWav, Unpacker } from "./lessonAudioFormat.ts";
+import { audioDelta, header, LIVE, MAX_CHARS, pack, Packer, parseLines, parseVoice, readPcm, sampleText, transcript } from "../../supabase/functions/lesson-voice/logic.ts";
 
 const rate = 24000;
 /** "Fala" (tom) e silêncio alternados, em segundos. */
@@ -52,4 +52,39 @@ test("roteiro: recusa entrada estranha e não deixa o aluno mandar comandos para
   assert.deepEqual(parseLines(["Oi <laugh> [grita]"]), ["Oi laugh grita"]);
   assert.equal(transcript(["Um", "Dois."], true), "Um.\n<long pause>\nDois.");
   assert.ok(!transcript(["Um", "Dois."], false).includes("<"));
+});
+
+test("transmissão: pedaços de qualquer tamanho dão o mesmo som do arquivo inteiro", () => {
+  const pcm = build([[0.7, 0.2], [0.41, 0]]), raw = new Uint8Array(toWav(pcm)).slice(44);
+  const packer = new Packer(), out = new Unpacker(), saved: number[] = [];
+  out.push(header(rate, LIVE).slice(0, 5)); out.push(header(rate, LIVE).slice(5));
+  const send = (p: Uint8Array) => { saved.push(...p); assert.ok(out.push(p)); };
+  for (let at = 0, n = 1; at < raw.length; at += n, n = (n * 7) % 1013 + 1) send(packer.bytes(raw.slice(at, at + n)));
+  send(packer.end());
+  assert.equal(packer.count, pcm.samples.length);
+  const whole = decode(pack(pcm))!;
+  assert.deepEqual([...out.samples.subarray(0, pcm.samples.length)], [...whole.samples]);
+  assert.deepEqual([...pack(pcm).slice(12)], saved);
+  assert.equal(new Unpacker().push(new Uint8Array(40)), false);
+});
+
+test("ao vivo: cada cena só começa quando a pausa dela é certa, e bate com o áudio completo", () => {
+  const weights = [60, 45, 55], pcm = build([[2, 0.3], [2, 1], [3, 0.9], [1.5, 0.35], [2, 0]]);
+  const audio = new Unpacker(); audio.push(pack(pcm));
+  const at = (seconds: number) => { const loud = audio.loud.slice(0, seconds * 50); return liveStarts(silences(loud), seconds, weights); };
+  assert.deepEqual(at(3), [0]);
+  assert.equal(at(6).length, 2);
+  const live = at(audio.seconds), final = sceneStarts(pcm, weights);
+  assert.equal(live.length, 3);
+  live.forEach((x, i) => assert.ok(Math.abs(x - final[i]) < 0.1));
+});
+
+test("evento de áudio, voz e amostra", () => {
+  assert.equal(audioDelta('data: {"event_type":"step.delta","delta":{"type":"audio","data":"AAA="}}'), "AAA=");
+  assert.equal(audioDelta('data: {"delta":{"type":"text","text":"x"}}'), null);
+  assert.equal(audioDelta("data: [DONE]"), null);
+  assert.equal(parseVoice("m"), "m"); assert.equal(parseVoice("Kore"), "f");
+  assert.match(sampleText("pt-BR"), /videoaulas/); assert.match(sampleText("xx"), /videoaulas/);
+  assert.deepEqual(parseLines(["Olha só <breath> que legal <shout> [grita]"]), ["Olha só <breath> que legal shout grita"]);
+  assert.equal(transcript(["Oi <breath> tudo"], false), "Oi   tudo.");
 });
