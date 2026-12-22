@@ -150,6 +150,7 @@ export function StepsSection({ data, stepsImage, stepImages, imagesLoading, tema
                   )}
                 </div>
 
+                {passo.exemplo?.trim() && (
                 <div className="rounded-xl bg-accent/20 p-3 md:p-5 border border-accent/30 space-y-2 md:space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -210,6 +211,7 @@ export function StepsSection({ data, stepsImage, stepImages, imagesLoading, tema
                     )}
                   </div>
                 </div>
+                )}
 
                 {passo.dicaImportante && (
                   <div className="flex gap-2 md:gap-3 rounded-lg bg-section-steps/10 p-3 md:p-4 border-l-4 border-section-steps">

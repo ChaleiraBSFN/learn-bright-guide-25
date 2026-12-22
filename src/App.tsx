@@ -6,7 +6,8 @@ import { BuddyDonationNotifier } from "@/components/BuddyDonationNotifier";
 import { CookieConsent } from "@/components/CookieConsent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SiteSettingsBridge } from "@/components/SiteSettingsBridge";
 import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -53,6 +54,11 @@ const ExamCalendar = lazy(() => import("./pages/ExamCalendar"));
 const Buddys = lazy(() => import("./pages/Buddys"));
 
 
+/** Uma tela com erro mostra um aviso, e trocar de página volta ao normal. */
+const PageBoundary = ({ children }: { children: React.ReactNode }) => (
+  <ErrorBoundary scope="page" resetKey={useLocation().pathname}>{children}</ErrorBoundary>
+);
+
 const AppContent = () => {
   // As telas são montadas de novo ao trocar de idioma, para os textos tx() acompanharem.
   const { i18n } = useTranslation();
@@ -96,6 +102,7 @@ const AppContent = () => {
             </div>
           }
         >
+          <PageBoundary>
           <Routes key={i18n.language}>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -132,6 +139,7 @@ const AppContent = () => {
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </PageBoundary>
         </Suspense>
         <CookieConsent />
       </BrowserRouter>

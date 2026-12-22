@@ -2532,6 +2532,10 @@
     "Escola, objetivo e jeito de estudar são opcionais. A escola aparece só para você: não vai para a IA, para rankings nem para outras pessoas.": "School, goal and study style are optional. Your school is shown only to you: it isn't sent to the AI, to rankings or to other people.",
     "As provas que você marca ficam na sua conta (ou só no aparelho, se você não entrou). Se você ligar os lembretes, guardamos o endereço de notificação do seu navegador para enviar os avisos; desligar apaga esse endereço.": "The tests you add are kept in your account (or only on the device if you aren't logged in). If you turn on reminders, we store your browser's notification address to send them; turning them off deletes it.",
     "Na videoaula, o texto da aula é enviado ao serviço de voz do Google Gemini para virar narração. O áudio fica guardado por cerca de 45 dias, sem o seu nome, para a mesma aula abrir mais rápido.": "In video lessons, the lesson text is sent to the Google Gemini voice service to become narration. The audio is kept for about 45 days, without your name, so the same lesson opens faster.",
-    "A voz está indisponível agora. Acompanhe pela legenda.": "The voice is unavailable right now. Follow along with the captions."
+    "A voz está indisponível agora. Acompanhe pela legenda.": "The voice is unavailable right now. Follow along with the captions.",
+    "Não foi possível mostrar esta parte do material.": "This part of the material could not be shown.",
+    "Algo deu errado nesta tela": "Something went wrong on this screen",
+    "Recarregue a página para continuar. O que está salvo no seu histórico não foi perdido.": "Reload the page to continue. What is saved in your history was not lost.",
+    "Recarregar página": "Reload page"
   }
 }

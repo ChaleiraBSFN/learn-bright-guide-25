@@ -16,7 +16,9 @@ export function sanitizeCalc(raw: unknown): Calc | null {
   if (!c || !Array.isArray(c.passos)) return null;
   const steps = c.passos.slice(0, 8).map((p) => {
     const o = obj(p);
-    return { note: str(o?.frase, 110), math: str(o?.conta, 120), focus: str(o?.foco, 40) || undefined };
+    const math = str(o?.conta, 120), focus = str(o?.foco, 40);
+    // Destacar a conta inteira não destaca nada.
+    return { note: str(o?.frase, 110), math, focus: focus && focus !== math ? focus : undefined };
   }).filter((s) => s.math);
   if (steps.length < 2) return null;
   const sol = obj(c.solucao), math = str(sol?.conta, 120);

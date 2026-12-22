@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { normalizeExercises } from "@/lib/studyContent";
 import { useTranslation } from "react-i18next";
 import { useFeature } from "@/hooks/useFeature";
 import { ExerciseContent, ExerciseObjective, ExerciseSubjective } from "@/types/exercises";
@@ -39,7 +40,14 @@ const NIVEL_KEYS: Record<string, string> = {
 };
 const nivelLabel = (nivel: string, t: (key: string) => string) => (NIVEL_KEYS[nivel] ? t(NIVEL_KEYS[nivel]) : nivel);
 
-export function ExerciseResult({ content, aiImages, webImages, imagesLoading }: ExerciseResultProps) {
+export function ExerciseResult(props: ExerciseResultProps) {
+  const { t } = useTranslation();
+  const content = useMemo(() => normalizeExercises(props.content), [props.content]);
+  if (!content) return <p className="py-12 text-center text-muted-foreground">{t("result.contentNotLoaded")}</p>;
+  return <ExerciseResultView {...props} content={content} />;
+}
+
+function ExerciseResultView({ content, aiImages, webImages, imagesLoading }: ExerciseResultProps) {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [revealed, setRevealed] = useState<Record<number, boolean>>({});
   const [subjectiveAnswers, setSubjectiveAnswers] = useState<Record<number, string>>({});

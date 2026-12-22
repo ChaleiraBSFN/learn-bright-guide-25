@@ -28,9 +28,12 @@ test("reconhece o assunto pelo tema", () => {
 
 test("valores da IA são limitados e inválidos usam o padrão", () => {
   const m = explorerById("pitagoras")!;
-  assert.deepEqual(startValues(m, { a: 999, b: "8" }), { a: 20, b: 8 });
+  assert.deepEqual(startValues(m, { a: 5.3, b: "8" }), { a: 5.5, b: 8 });
   assert.deepEqual(startValues(m, { a: NaN, b: null }), { a: 3, b: 4 });
   assert.deepEqual(startValues(m, "x"), { a: 3, b: 4 });
+  // Valor fora do modelo (base 81 no logaritmo): volta tudo ao exemplo padrão, que é coerente.
+  assert.deepEqual(startValues(explorerById("logaritmo")!, { n: 81, x: 3 }), { n: 2, x: 3 });
+  assert.deepEqual(startValues(m, { a: 999, b: 8 }), { a: 3, b: 4 });
   assert.equal(explorerById("hack"), null);
   for (const model of EXPLORERS) for (const at of ["min", "max", "start"] as const) {
     const out = model.results(Object.fromEntries(model.params.map((p) => [p.key, p[at]])));

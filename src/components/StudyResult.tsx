@@ -18,6 +18,8 @@ import { VideosSection } from "./sections/VideosSection";
 import { ImagesSection } from "./sections/ImagesSection";
 import { ImageAnalysisSection } from "./sections/ImageAnalysisSection";
 import { BlackboardSection } from "./sections/BlackboardSection";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { normalizeStudyContent } from "@/lib/studyContent";
 
 interface AIImage {
   tipo: "ai";
@@ -49,20 +51,16 @@ interface StudyResultProps {
 
 export function StudyResult(props: StudyResultProps) {
   const { t } = useTranslation();
-  const { content } = props;
-  // Allow render when the AI returned only part of the material (live classroom parts)
-  const hasAnyContent = content && (
-    content.objetivo || content.resumo || content.analiseImagem || content.demonstracoes || content.quadroNegro ||
-    content.exercicios || content.errosComuns || content.mapaVisual || content.planoEstudo || content.fontes
-  );
-  if (!hasAnyContent) {
+  // Vale para material novo, traduzido, do histórico e das turmas (que pode vir só com uma parte).
+  const content = useMemo(() => normalizeStudyContent(props.content), [props.content]);
+  if (!content) {
     return (
       <div className="text-center py-12 space-y-4">
         <p className="text-muted-foreground">{t('result.contentNotLoaded')}</p>
       </div>
     );
   }
-  return <StudyResultView {...props} />;
+  return <StudyResultView {...props} content={content} />;
 }
 
 type NavPart = { id: string; label: string; emoji: string };
@@ -217,12 +215,12 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
       <div className="lb-expand-sections space-y-5 md:space-y-7">
         {showBoard && (
           <section id="sec-quadro" className="scroll-mt-40">
-            <BlackboardSection content={content} tema={tema} />
+            <ErrorBoundary scope="part" resetKey={content}><BlackboardSection content={content} tema={tema} /></ErrorBoundary>
           </section>
         )}
         {parts.map((p) => (
           <section key={p.id} id={`sec-${p.id}`} className="group/sec relative scroll-mt-40">
-            {p.node}
+            <ErrorBoundary scope="part" resetKey={content}>{p.node}</ErrorBoundary>
             {!compact && SIMPLER_PARTS.has(p.id) && (
               <button type="button" onClick={() => askSimpler(p.label)}
                 className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground ring-1 ring-foreground/10 transition hover:text-foreground active:scale-95 print:hidden">

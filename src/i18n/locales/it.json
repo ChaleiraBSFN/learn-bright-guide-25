@@ -2538,6 +2538,10 @@
     "Escola, objetivo e jeito de estudar são opcionais. A escola aparece só para você: não vai para a IA, para rankings nem para outras pessoas.": "Scuola, obiettivo e modo di studiare sono facoltativi. La scuola la vedi solo tu: non va all'IA, alle classifiche né ad altre persone.",
     "As provas que você marca ficam na sua conta (ou só no aparelho, se você não entrou). Se você ligar os lembretes, guardamos o endereço de notificação do seu navegador para enviar os avisos; desligar apaga esse endereço.": "Le verifiche che segni restano nel tuo account (o solo sul dispositivo, se non hai effettuato l'accesso). Se attivi i promemoria, salviamo l'indirizzo di notifica del browser per inviarli; disattivandoli viene cancellato.",
     "Na videoaula, o texto da aula é enviado ao serviço de voz do Google Gemini para virar narração. O áudio fica guardado por cerca de 45 dias, sem o seu nome, para a mesma aula abrir mais rápido.": "Nella videolezione il testo viene inviato al servizio vocale Google Gemini per creare la narrazione. L'audio resta salvato circa 45 giorni, senza il tuo nome, così la stessa lezione si apre più in fretta.",
-    "A voz está indisponível agora. Acompanhe pela legenda.": "La voce non è disponibile ora. Segui i sottotitoli."
+    "A voz está indisponível agora. Acompanhe pela legenda.": "La voce non è disponibile ora. Segui i sottotitoli.",
+    "Não foi possível mostrar esta parte do material.": "Non è stato possibile mostrare questa parte del materiale.",
+    "Algo deu errado nesta tela": "Qualcosa è andato storto in questa schermata",
+    "Recarregue a página para continuar. O que está salvo no seu histórico não foi perdido.": "Ricarica la pagina per continuare. Ciò che è salvato nella cronologia non è andato perso.",
+    "Recarregar página": "Ricarica la pagina"
   }
 }

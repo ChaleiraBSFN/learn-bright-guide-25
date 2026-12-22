@@ -38,6 +38,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { MobileTopBar } from "@/components/mobile/MobileTopBar";
 import { MobileDrawer, fetchHistoryContent, type MobileMode, type MobilePanel, type RecentEntry } from "@/components/mobile/MobileDrawer";
 import { MobileComposer } from "@/components/mobile/MobileComposer";
+import { normalizeExercises, normalizePlan, normalizeStudyContent } from "@/lib/studyContent";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
 const ExerciseForm = lazy(() => import("@/components/ExerciseForm").then((module) => ({ default: module.ExerciseForm })));
@@ -428,7 +429,7 @@ const Index = () => {
         throw new Error(errorData.error || "Erro ao gerar conteúdo");
       }
 
-      const content = await response.json();
+      const content = normalizeStudyContent(await response.json());
       // Accept the response if it has the standard study fields OR just the image analysis
       // (when the user uploaded only an image, the AI may return mostly analiseImagem)
       const hasUsableContent = content && (
@@ -573,14 +574,10 @@ const Index = () => {
         throw new Error(errorData.error || "Erro ao gerar exercícios");
       }
 
-      const content = await response.json();
-      if (!content || !content.exercicios) {
+      const content = normalizeExercises(await response.json());
+      if (!content) {
         throw new Error("Os exercícios gerados estão incompletos. Tente novamente.");
       }
-      content.exercicios = content.exercicios.map((ex: any) => ({
-        ...ex,
-        tipo: ex.tipo || "objetiva",
-      }));
 
       // Set content first (renders behind overlay), then play finish animation
       setExerciseContent(content);
@@ -664,10 +661,11 @@ const Index = () => {
         throw new Error(errorData.error || "Erro ao gerar roteiro");
       }
 
-      const content = await response.json() as StudyPlanContent;
-      if (!content?.planoEstudo?.blocos?.length) {
+      const planoEstudo = normalizePlan((await response.json())?.planoEstudo);
+      if (!planoEstudo) {
         throw new Error("O roteiro gerado está incompleto. Tente novamente.");
       }
+      const content: StudyPlanContent = { planoEstudo };
 
       setPlanContent(content);
       await consumeCredit();

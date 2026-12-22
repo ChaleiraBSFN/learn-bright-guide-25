@@ -2538,6 +2538,10 @@
     "Escola, objetivo e jeito de estudar são opcionais. A escola aparece só para você: não vai para a IA, para rankings nem para outras pessoas.": "学校、目标和学习方式均为选填。学校只有你能看到，不会发送给 AI、排行榜或其他人。",
     "As provas que você marca ficam na sua conta (ou só no aparelho, se você não entrou). Se você ligar os lembretes, guardamos o endereço de notificação do seu navegador para enviar os avisos; desligar apaga esse endereço.": "你添加的考试保存在账号中（未登录则只保存在设备上）。开启提醒后，我们会保存浏览器的通知地址用于发送；关闭后即删除。",
     "Na videoaula, o texto da aula é enviado ao serviço de voz do Google Gemini para virar narração. O áudio fica guardado por cerca de 45 dias, sem o seu nome, para a mesma aula abrir mais rápido.": "视频课的文本会发送到 Google Gemini 语音服务生成旁白。音频会保存约 45 天，不含你的姓名，以便同一课程更快打开。",
-    "A voz está indisponível agora. Acompanhe pela legenda.": "语音暂时不可用，请看字幕。"
+    "A voz está indisponível agora. Acompanhe pela legenda.": "语音暂时不可用，请看字幕。",
+    "Não foi possível mostrar esta parte do material.": "无法显示这部分学习内容。",
+    "Algo deu errado nesta tela": "此页面出现了问题",
+    "Recarregue a página para continuar. O que está salvo no seu histórico não foi perdido.": "请重新加载页面以继续。历史记录中保存的内容没有丢失。",
+    "Recarregar página": "重新加载页面"
   }
 }

@@ -2538,6 +2538,10 @@
     "Escola, objetivo e jeito de estudar são opcionais. A escola aparece só para você: não vai para a IA, para rankings nem para outras pessoas.": "学校、目標、学び方の入力は任意です。学校が見えるのはあなただけで、AIやランキング、他の人には送られません。",
     "As provas que você marca ficam na sua conta (ou só no aparelho, se você não entrou). Se você ligar os lembretes, guardamos o endereço de notificação do seu navegador para enviar os avisos; desligar apaga esse endereço.": "登録したテストはアカウントに保存されます（未ログインなら端末のみ）。リマインダーをオンにすると送信用にブラウザの通知アドレスを保存し、オフにすると削除します。",
     "Na videoaula, o texto da aula é enviado ao serviço de voz do Google Gemini para virar narração. O áudio fica guardado por cerca de 45 dias, sem o seu nome, para a mesma aula abrir mais rápido.": "ビデオ授業では、授業の文章をGoogle Geminiの音声サービスに送りナレーションにします。音声は同じ授業を早く開けるよう、名前なしで約45日間保存されます。",
-    "A voz está indisponível agora. Acompanhe pela legenda.": "今は音声を利用できません。字幕でご覧ください。"
+    "A voz está indisponível agora. Acompanhe pela legenda.": "今は音声を利用できません。字幕でご覧ください。",
+    "Não foi possível mostrar esta parte do material.": "教材のこの部分を表示できませんでした。",
+    "Algo deu errado nesta tela": "この画面で問題が発生しました",
+    "Recarregue a página para continuar. O que está salvo no seu histórico não foi perdido.": "続けるにはページを再読み込みしてください。履歴に保存された内容は失われていません。",
+    "Recarregar página": "ページを再読み込み"
   }
 }

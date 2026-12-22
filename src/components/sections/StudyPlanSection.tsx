@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { normalizePlan } from "@/lib/studyContent";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, CheckSquare, Target, Award, ChevronDown, ChevronUp, Dumbbell } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,12 @@ interface StudyPlanSectionProps {
   hideNumberPrefix?: boolean;
 }
 
-export function StudyPlanSection({ data, onGenerateExercise, isGeneratingExercise, hideNumberPrefix }: StudyPlanSectionProps) {
+export function StudyPlanSection(props: StudyPlanSectionProps) {
+  const data = useMemo(() => normalizePlan(props.data), [props.data]);
+  return data ? <StudyPlanView {...props} data={data} /> : null;
+}
+
+function StudyPlanView({ data, onGenerateExercise, isGeneratingExercise, hideNumberPrefix }: StudyPlanSectionProps) {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
   

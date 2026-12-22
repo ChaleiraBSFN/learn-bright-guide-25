@@ -27,3 +27,8 @@ test("matéria sem conta não ganha conta nem modelo", () => {
   assert.deepEqual(r, { calc: null, explorer: null });
   assert.equal(calcFromLines([]), null);
 });
+
+test("destaque da linha inteira é ignorado", () => {
+  const c = sanitizeCalc({ titulo: "t", passos: [{ conta: "3ˣ = 81", foco: "3ˣ = 81" }, { conta: "x = 4", foco: "4" }] })!;
+  assert.deepEqual(c.steps.map((p) => p.focus), [undefined, "4"]);
+});

@@ -141,11 +141,13 @@ export function detectExplorer(topic: string): ExplorerModel | null {
 }
 
 const clamp = (v: number, p: ExplorerParam) => Math.min(p.max, Math.max(p.min, Math.round((v - p.min) / p.step) * p.step + p.min));
-/** Valores iniciais: os da lição quando são números, sempre dentro dos limites. */
+/** Valores iniciais: os da lição quando cabem no modelo; se algum não cabe, o exemplo padrão inteiro. */
 export function startValues(model: ExplorerModel, raw?: unknown): Record<string, number> {
   const given = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
-  return Object.fromEntries(model.params.map((p) => {
+  const read = (p: ExplorerParam) => {
     const n = typeof given[p.key] === "string" ? Number((given[p.key] as string).replace(",", ".")) : given[p.key];
-    return [p.key, typeof n === "number" && Number.isFinite(n) ? clamp(n, p) : p.start];
-  }));
+    return typeof n === "number" && Number.isFinite(n) ? n : null;
+  };
+  const fits = model.params.every((p) => { const n = read(p); return n === null || (n >= p.min && n <= p.max); });
+  return Object.fromEntries(model.params.map((p) => { const n = fits ? read(p) : null; return [p.key, n === null ? p.start : clamp(n, p)]; }));
 }
