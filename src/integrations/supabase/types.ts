@@ -829,6 +829,46 @@ export type Database = {
         }
         Relationships: []
       }
+      content_feedback: {
+        Row: {
+          category: string | null
+          created_at: string
+          helpful: boolean | null
+          id: string
+          kind: string
+          message: string
+          status: string
+          tool: string
+          topic: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          created_at?: string
+          helpful?: boolean | null
+          id?: string
+          kind: string
+          message?: string
+          status?: string
+          tool: string
+          topic?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          helpful?: boolean | null
+          id?: string
+          kind?: string
+          message?: string
+          status?: string
+          tool?: string
+          topic?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       engine_notices: {
         Row: {
           created_at: string
@@ -863,6 +903,112 @@ export type Database = {
           status?: string
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      exam_events: {
+        Row: {
+          created_at: string
+          done_days: string[]
+          exam_date: string
+          exam_time: string | null
+          id: string
+          kind: string
+          lead_days: number
+          notes: string
+          subject: string
+          topics: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done_days?: string[]
+          exam_date: string
+          exam_time?: string | null
+          id?: string
+          kind?: string
+          lead_days?: number
+          notes?: string
+          subject: string
+          topics?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_days?: string[]
+          exam_date?: string
+          exam_time?: string | null
+          id?: string
+          kind?: string
+          lead_days?: number
+          notes?: string
+          subject?: string
+          topics?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      exam_reminder_keys: {
+        Row: {
+          cron_token: string
+          id: boolean
+          vapid_private: Json | null
+          vapid_public: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cron_token?: string
+          id?: boolean
+          vapid_private?: Json | null
+          vapid_public?: string | null
+        }
+        Update: {
+          cron_token?: string
+          id?: boolean
+          vapid_private?: Json | null
+          vapid_public?: string | null
+        }
+        Relationships: []
+      }
+      exam_reminder_log: {
+        Row: {
+          day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      exam_reminder_prefs: {
+        Row: {
+          enabled: boolean
+          hour: number
+          lang: string
+          timezone: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          hour?: number
+          lang?: string
+          timezone?: string
+          user_id?: string
+        }
+        Update: {
+          enabled?: boolean
+          hour?: number
+          lang?: string
+          timezone?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1023,6 +1169,31 @@ export type Database = {
           start_at?: string | null
           title?: string
           variant?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          p256dh?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1728,6 +1899,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_push_subscription: {
+        Args: { _endpoint: string }
+        Returns: undefined
+      }
       donate_buddy: {
         Args: { _amount?: number; _post_id: string }
         Returns: number
@@ -1873,6 +2048,10 @@ export type Database = {
       is_group_member: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
+      }
+      save_push_subscription: {
+        Args: { _auth: string; _endpoint: string; _p256dh: string }
+        Returns: undefined
       }
       sync_buddy_subscription: {
         Args: {
