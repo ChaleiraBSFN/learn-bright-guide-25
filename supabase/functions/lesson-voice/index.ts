@@ -138,9 +138,6 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
     const body = await req.json().catch(() => null);
-    const lang = String(body.lang ?? ""), gender = body.gender === "male" ? "male" : "female";
-      return /^[a-z]{2}-[A-Z]{2}$/.test(lang) ? json({ voices: await catalog(lang, gender) }) : json({ error: "invalid" }, 400);
-    }
     const lang = String(body?.lang ?? "pt").slice(0, 2);
     const lines = body?.sample === true ? [sampleText(lang)] : parseLines(body?.lines);
     if (!lines) return json({ error: "invalid" }, 400);
