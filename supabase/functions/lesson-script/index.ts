@@ -2,7 +2,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { callGeminiPool, getGeminiKeys } from "../_shared/gemini-pool.ts";
 import { parseStudentProfile, studentProfileInstruction } from "../_shared/student-profile.ts";
-import { goodScript, langName, parseLesson, scriptPrompt } from "./logic.ts";
+import { langName, parseLesson } from "../_shared/lesson-input.ts";
+import { goodScript, scriptPrompt } from "./logic.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

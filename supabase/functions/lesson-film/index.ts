@@ -2,7 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { getGeminiKeys } from "../_shared/gemini-pool.ts";
 import { parseStudentProfile, studentProfileInstruction } from "../_shared/student-profile.ts";
-import { langName, parseLesson } from "../lesson-script/logic.ts";
+import { langName, parseLesson } from "../_shared/lesson-input.ts";
 import { filmPrompt, readFilm } from "./logic.ts";
 
 const corsHeaders = {
