@@ -45,7 +45,10 @@ const reloadOnceWithFreshUrl = (key: string) => {
 
 const removeStaleServiceWorkersAndCaches = async (forcePreviewFreshness = false) => {
   try {
-    const registrations = await navigator.serviceWorker?.getRegistrations();
+    // O push-sw.js só recebe os lembretes de prova: apagá-lo desligaria as notificações do aluno.
+    const registrations = (await navigator.serviceWorker?.getRegistrations())?.filter(
+      (r) => !(r.active ?? r.waiting ?? r.installing)?.scriptURL.endsWith("/push-sw.js")
+    );
 
     await Promise.allSettled(
       registrations?.map((registration) => registration.update()) ?? []
@@ -68,7 +71,7 @@ const removeStaleServiceWorkersAndCaches = async (forcePreviewFreshness = false)
 
     if (
       forcePreviewFreshness &&
-      ((registrations?.length ?? 0) > 0 || deletedCacheCount > 0 || navigator.serviceWorker?.controller)
+      ((registrations?.length ?? 0) > 0 || deletedCacheCount > 0)
     ) {
       reloadOnceWithFreshUrl("lb-preview-freshness-reloaded-v2");
     }

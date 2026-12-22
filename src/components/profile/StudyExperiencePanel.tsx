@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, UserRound } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { tx } from "@/i18n/tx";
@@ -7,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useStudyProfile } from "@/hooks/useStudyProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { adaptiveExplanation, readScores } from "@/lib/studyPerformance";
-import { resolveComplexity, type Complexity, type Detail, type Explanation, type StudyProfile } from "@/lib/studyProfile";
+import { GOALS, STYLES, resolveComplexity, type Complexity, type Detail, type Explanation, type StudyProfile } from "@/lib/studyProfile";
 import { GradePicker } from "./GradePicker";
 
 const COMPLEXITY: { id: Complexity; label: string; hint: string }[] = [
@@ -62,6 +63,12 @@ export function StudyExperiencePanel({ onSaved }: { onSaved?: () => void }) {
   const { user } = useAuth();
   const adaptiveNow = adaptiveExplanation(readScores(user?.id));
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const goal = GOALS.find((g) => g.id === profile.goal), style = STYLES.find((s) => s.id === profile.style);
+  const about = [goal && tx(goal.label), style && tx(style.label), profile.school?.name].filter(Boolean).join(" · ");
+  /** As perguntas do começo ficam na home e no Chat Buddy; de outra tela, abre a home já nelas. */
+  const openQuestions = () => { onSaved?.(); navigate(pathname === "/chat-buddy" ? pathname : "/", { state: { welcome: true } }); };
   const [draft, setDraft] = useState<StudyProfile>(profile);
   useEffect(() => setDraft(profile), [profile]);
   const [busy, setBusy] = useState(false);
@@ -83,6 +90,15 @@ export function StudyExperiencePanel({ onSaved }: { onSaved?: () => void }) {
       <div className="space-y-2">
         <p className="text-sm font-semibold">{tx("Ano escolar")}</p>
         <GradePicker value={draft.grade} onChange={(grade) => set({ grade })} />
+      </div>
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border p-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">{tx("Objetivo, jeito de estudar e escola")}</p>
+          <p className="break-words text-sm text-muted-foreground">{about || tx("Conte como você aprende e em que escola estuda.")}</p>
+        </div>
+        <Button type="button" variant="outline" onClick={openQuestions} className="min-h-11 gap-2 rounded-full">
+          <UserRound className="h-4 w-4" /> {tx(about ? "Mudar respostas" : "Responder")}
+        </Button>
       </div>
       <Options label={tx("Complexidade da interface")} value={draft.complexity} options={COMPLEXITY} onChange={(complexity) => set({ complexity })} />
       {draft.complexity === "auto" && (

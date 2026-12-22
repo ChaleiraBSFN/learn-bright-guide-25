@@ -1,5 +1,5 @@
 import { useEffect, useRef, type FormEvent } from "react";
-import { ArrowUp, BookOpen, CalendarDays, MessageCircle, PenTool, Plus } from "lucide-react";
+import { ArrowUp, BookOpen, CalendarDays, MessageCircle, PenTool, PlayCircle, Plus } from "lucide-react";
 import { tx } from "@/i18n/tx";
 import type { MobileMode } from "@/components/mobile/MobileDrawer";
 
@@ -10,6 +10,7 @@ export interface ComposerModeOption {
 
 const MODE_ICONS: Record<MobileMode, typeof BookOpen> = {
   study: BookOpen,
+  video: PlayCircle,
   exercises: PenTool,
   plan: CalendarDays,
   chat: MessageCircle,

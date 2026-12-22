@@ -1,5 +1,6 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { disablePushHere } from '@/lib/push';
 import { supabase } from '@/integrations/supabase/client';
 
 interface AuthContextType {
@@ -67,6 +68,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
+    await disablePushHere();
     await supabase.auth.signOut();
   };
 

@@ -1,3 +1,4 @@
+import { sanitizeCalc } from "@/lib/boardLesson";
 import type { StudyContent } from "@/types/study";
 
 /**
@@ -241,15 +242,24 @@ export function buildStudyPdf(content: StudyContent, tema: string, nivel?: strin
   }
 
   const q = content.quadroNegro;
-  if (q?.linhas?.length) {
-    d.section(q.titulo || "Quadro", C.green, ++num);
+  const calc = sanitizeCalc(q?.conta);
+  if (q?.linhas?.length || calc) {
+    d.section(q?.titulo || "Quadro", C.green, ++num);
     const rows: Array<{ text: string; size?: number; bold?: boolean; color?: RGB; gapAfter?: number }> = [];
-    q.linhas.forEach((l) => {
+    if (calc) {
+      if (calc.question) rows.push({ text: calc.question, color: C.chalk, gapAfter: 8 });
+      calc.steps.forEach((s, i) => {
+        if (s.note) rows.push({ text: `${i + 1}. ${s.note}`, color: hex("#A7F3D0"), size: 10 });
+        rows.push({ text: s.math, bold: true, color: C.chalk, size: 14, gapAfter: 8 });
+      });
+      if (calc.solution) rows.push({ text: calc.solution.math, bold: true, color: hex("#FDE68A"), size: 15, gapAfter: 10 });
+    }
+    q?.linhas?.forEach((l) => {
       if (l.titulo) rows.push({ text: l.titulo, bold: true, color: hex("#FDE68A"), size: 11 });
       rows.push({ text: l.texto, color: C.chalk, gapAfter: 6 });
     });
-    if (q.esquema?.nos?.length) rows.push({ text: q.esquema.nos.map((x) => x.rotulo).join("  ->  "), bold: true, color: hex("#A7F3D0"), gapAfter: 4 });
-    if (q.conclusao) rows.push({ text: q.conclusao, bold: true, color: hex("#FDE68A") });
+    if (q?.esquema?.nos?.length) rows.push({ text: q.esquema.nos.map((x) => x.rotulo).join("  ->  "), bold: true, color: hex("#A7F3D0"), gapAfter: 4 });
+    if (q?.conclusao) rows.push({ text: q.conclusao, bold: true, color: hex("#FDE68A") });
     d.box(rows, C.board, { pad: 16 });
   }
 

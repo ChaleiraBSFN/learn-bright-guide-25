@@ -922,3 +922,8 @@ html:is(.lb-scrolling, .lb-overlay-open) :is(.buddy-float, .buddy-blink, .buddy-
 #lovable-badge {
   display: none !important;
 }
+
+/* ===== Lousa: contas desenhadas, modelo interativo e videoaula ===== */
+.math-text { font-family: 'Cambria Math', Cambria, 'STIX Two Text', Georgia, serif; line-height: 1.5; font-variant-numeric: lining-nums; }
+.board-range { accent-color: hsl(var(--board-accent)); }
+@keyframes lesson-talk { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3px) rotate(1.5deg); } }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Map, Users, MessageSquare, Maximize, Minimize, ChevronUp, ChevronDown, Coins, Trophy, Egg } from 'lucide-react';
+import { CalendarCheck, Download, Map, Users, MessageSquare, Maximize, Minimize, ChevronUp, ChevronDown, Coins, Trophy, Egg } from 'lucide-react';
 import { tx } from '@/i18n/tx';
 import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 
@@ -91,8 +91,14 @@ export const FloatingActions = ({ showSideActions = false, mobileDock = true }: 
     trailEnabled && {
       key: 'trail',
       icon: <Map className="h-5 w-5 text-primary" />,
-      label: t('trail.title', 'Trilha'),
+      label: tx('Trilha'),
       onClick: trailGate.guard(() => setShowTrail(true)),
+    },
+    {
+      key: 'exams',
+      icon: <CalendarCheck className="h-5 w-5 text-primary" />,
+      label: tx('Provas'),
+      onClick: () => navigate('/calendario'),
     },
     {
       key: 'buddys',
@@ -148,7 +154,7 @@ export const FloatingActions = ({ showSideActions = false, mobileDock = true }: 
     <>
       {renderDock && (
         <div className="fixed inset-x-0 bottom-0 z-40 px-2.5 pb-[max(0.55rem,env(safe-area-inset-bottom))] sm:px-4 md:px-6" data-testid="actions-dock">
-          <nav className={`ios-liquid-dock mx-auto ${dockHidden ? 'w-fit' : collapsed ? 'max-w-[430px] md:max-w-[650px]' : 'max-w-[430px] md:max-w-[760px]'}`} aria-label={t('common.actions', 'Ações')}>
+          <nav className={`ios-liquid-dock mx-auto ${dockHidden ? 'w-fit' : collapsed ? 'max-w-[430px] md:max-w-[650px]' : 'max-w-[430px] md:max-w-[840px]'}`} aria-label={t('common.actions', 'Ações')}>
             <div className="ios-liquid-dock__highlight" aria-hidden="true" />
             <div className="relative z-10 flex items-center gap-1 p-1.5 sm:p-2">
               {!dockHidden && <div className={collapsed ? 'flex min-w-0 flex-1 items-center justify-around gap-0.5' : 'grid min-w-0 flex-1 grid-cols-4 gap-1 md:flex md:justify-around'}>
@@ -159,7 +165,7 @@ export const FloatingActions = ({ showSideActions = false, mobileDock = true }: 
                     variant="ghost"
                     onClick={item.onClick}
                     aria-label={item.label}
-                    className="ios-liquid-dock__item group h-[54px] min-w-0 flex-1 flex-col gap-0.5 rounded-[18px] px-1.5 py-1.5 text-[10px] font-bold text-muted-foreground sm:min-w-[68px] sm:px-2 md:h-[58px] md:min-w-[76px] md:text-[11px]"
+                    className="ios-liquid-dock__item group h-[54px] min-w-0 flex-1 flex-col gap-0.5 rounded-[18px] px-1.5 py-1.5 text-[10px] font-bold text-muted-foreground sm:min-w-[68px] sm:px-2 md:h-[58px] md:min-w-[62px] md:text-[11px]"
                   >
                     <span className="ios-liquid-dock__icon">{item.icon}</span>
                     <span className="w-full truncate leading-none">{item.label}</span>

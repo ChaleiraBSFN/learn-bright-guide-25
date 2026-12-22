@@ -79,6 +79,7 @@ export default {
           sources: "hsl(var(--section-sources))",
         },
         board: {
+          surface: "hsl(var(--board-surface))",
           frame: "hsl(var(--board-frame))",
           chalk: "hsl(var(--board-chalk))",
           soft: "hsl(var(--board-soft))",

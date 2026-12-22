@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  BarChart3, BookOpen, CalendarDays, Coins, Crown, Download, Egg, GraduationCap, History, LogIn, Map,
+  BarChart3, BookOpen, CalendarCheck, CalendarDays, Coins, Crown, Download, Egg, GraduationCap, History, LogIn, Map,
   MessageCircle, MessageSquare, PenTool, Settings, Shield, SquarePen, Sun, Timer, Trophy, Users,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -21,7 +21,7 @@ import learnBuddyLogo from "@/assets/learn-buddy-logo.png";
 
 const SupportChat = lazy(() => import("@/components/SupportChat").then((m) => ({ default: m.SupportChat })));
 
-export type MobileMode = "study" | "exercises" | "plan" | "chat";
+export type MobileMode = "study" | "video" | "exercises" | "plan" | "chat";
 export type MobilePanel = "today" | "history" | "account";
 
 export interface RecentEntry {
@@ -106,6 +106,7 @@ export const MobileDrawer = ({ open, onOpenChange, onNewStudy, onMode, onPanel, 
     exercises.visible && { key: "exercises", icon: PenTool, label: t("tabs.exercises"), onClick: go(() => onMode("exercises")) },
     plan.visible && { key: "plan", icon: CalendarDays, label: t("tabs.plan"), onClick: go(() => onMode("plan")) },
     routine.visible && { key: "routine", icon: Timer, label: tx("Rotina de estudo"), onClick: go(routine.guard(() => navigate("/rotina"))) },
+    { key: "exams", icon: CalendarCheck, label: tx("Calendário de provas"), onClick: go(() => navigate("/calendario")) },
     { key: "today", icon: Sun, label: tx("Seu dia"), onClick: go(() => onPanel("today")) },
     history.visible && { key: "history", icon: History, label: t("tabs.history"), onClick: go(history.guard(() => onPanel("history"))) },
     { key: "account", icon: BarChart3, label: t("tabs.account", "Conta"), onClick: go(() => onPanel("account")) },

@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { StudyForm } from "@/components/StudyForm";
 import { Hero } from "@/components/home/Hero";
+import { requestVideo } from "@/lib/videoRequest";
 import { IntroScreen } from "@/components/home/IntroScreen";
 import { TodayPanel } from "@/components/home/TodayPanel";
 import { useStudyProfile, currentStudyProfile, useAiProfile } from "@/hooks/useStudyProfile";
@@ -57,7 +58,7 @@ const UpdateNoticeBanner = lazy(() => import("@/components/UpdateNoticeBanner").
 const AdSenseSlot = lazy(() => import("@/components/AdSenseSlot").then((m) => ({ default: m.AdSenseSlot })));
 const ProHomePanel = lazy(() => import("@/components/buddy/ProHomePanel").then((m) => ({ default: m.ProHomePanel })));
 const ContentFeedback = lazy(() => import("@/components/feedback/ContentFeedback").then((m) => ({ default: m.ContentFeedback })));
-const GradeWelcomeDialog = lazy(() => import("@/components/profile/GradeWelcomeDialog").then((m) => ({ default: m.GradeWelcomeDialog })));
+const WelcomeFlow = lazy(() => import("@/components/profile/WelcomeFlow").then((m) => ({ default: m.WelcomeFlow })));
 /** Nível dos atalhos rápidos: o do ano escolar do aluno (antes era sempre "medio", que no servidor é faculdade). */
 const quickLevel = () => levelForGrade(currentStudyProfile().grade) || "medio";
 const DifferentialTab = lazy(() => import("@/components/home/DifferentialTab").then((m) => ({ default: m.DifferentialTab })));
@@ -153,6 +154,7 @@ const Index = () => {
   const exercisesFeature = useFeature("exercises");
   const planFeature = useFeature("plan");
   const historyFeature = useFeature("history");
+  const trailFeature = useFeature("trail");
   const tabFeature = (tab: string) =>
     tab === "exercises" ? exercisesFeature : tab === "plan" ? planFeature : tab === "history" ? historyFeature : null;
   const deferredReady = useDeferredMount();
@@ -737,10 +739,12 @@ const Index = () => {
     tool === "study" ? settings.studyGenEnabled
       : tool === "exercises" ? settings.exercisesEnabled && exercisesFeature.visible
       : tool === "ask" ? chatFeature.visible
+      : tool === "trail" ? trailFeature.visible
       : tabFeature(tool)?.visible ?? true;
 
   const mobileModes = [
     settings.studyGenEnabled && { mode: "study" as const, label: tx("Estudar") },
+    settings.studyGenEnabled && { mode: "video" as const, label: tx("Videoaula") },
     settings.exercisesEnabled && exercisesFeature.visible && { mode: "exercises" as const, label: tx("Exercícios") },
     planFeature.visible && { mode: "plan" as const, label: tx("Roteiro") },
     chatFeature.visible && { mode: "chat" as const, label: t("chatBuddy.short", "Perguntar") },
@@ -777,6 +781,7 @@ const Index = () => {
       chatFeature.guard(() => navigate("/chat-buddy", { state: { draft: tema, autoSend: true } }))();
     } else {
       clearDraft();
+      requestVideo(mobileMode === "video" ? tema : null);
       handleSubmit({ tema, nivel: quickLevel(), duvidas: "" });
     }
   };
@@ -805,13 +810,22 @@ const Index = () => {
 
   // A gaveta do Chat Buddy volta para cá pedindo um modo, um painel ou um item do histórico.
   useEffect(() => {
-    const st = location.state as { mobileMode?: MobileMode; mobilePanel?: MobilePanel; openEntry?: RecentEntry } | null;
-    if (!st || !(st.mobileMode || st.mobilePanel || st.openEntry)) return;
+    const st = location.state as { mobileMode?: MobileMode; mobilePanel?: MobilePanel; openEntry?: RecentEntry; examStudy?: { mode: "study" | "exercises"; topic: string } } | null;
+    if (!st || !(st.mobileMode || st.mobilePanel || st.openEntry || st.examStudy)) return;
     if (st.mobileMode) setMobileMode(st.mobileMode);
     if (st.mobilePanel) setMobilePanel(st.mobilePanel);
     if (st.openEntry) void openHistoryEntry(st.openEntry);
+    if (st.examStudy) {
+      // "Estudar agora" do calendário: deixa o tema preenchido na ferramenta certa, sem gastar crédito sozinho.
+      const { mode, topic } = st.examStudy;
+      setMobileMode(mode);
+      setMobileDraft(topic);
+      setSimpleChoice(mode);
+      if (mode === "study") { setPresetTema(topic); setPresetModoResumo(false); } else setExercisePresetTema(topic);
+      openWorkspaceTab(mode);
+    }
     navigate(location.pathname, { replace: true, state: null });
-  }, [location.state, location.pathname, navigate, openHistoryEntry]);
+  }, [location.state, location.pathname, navigate, openHistoryEntry, openWorkspaceTab]);
 
   const practiceOnMobile = (tema: string) => {
     setExercisePresetTema(tema);
@@ -988,6 +1002,8 @@ const Index = () => {
                   onBack={() => {}}
                   onChoose={(c) => {
                     if (c === "ask") chatFeature.guard(() => navigate("/chat-buddy"))();
+                    else if (c === "exams") navigate("/calendario");
+                    else if (c === "trail") window.dispatchEvent(new CustomEvent("open_progress_trail"));
                     else if (c === "progress") setMobilePanel("account");
                     else if (c === "history") historyFeature.guard(() => setMobilePanel("history"))();
                     else if (c === "exercises") exercisesFeature.guard(() => { changeMobileMode("exercises"); setMobilePanel("form"); })();
@@ -1063,9 +1079,11 @@ const Index = () => {
                   onBack={() => setSimpleChoice(null)}
                   onChoose={(c) => {
                     if (c === "ask") chatFeature.guard(() => navigate("/chat-buddy"))();
+                    else if (c === "exams") navigate("/calendario");
+                    else if (c === "trail") window.dispatchEvent(new CustomEvent("open_progress_trail"));
                     else (tabFeature(c)?.guard(() => setSimpleChoice(c)) ?? (() => setSimpleChoice(c)))();
                   }}
-                  onTopic={(tema) => handleSubmit({ tema, nivel: quickLevel(), duvidas: "" })}
+                  onTopic={(tema, video) => { requestVideo(video ? tema : null); handleSubmit({ tema, nivel: quickLevel(), duvidas: "" }); }}
                   extra={uiMode === "balanced" ? (
                     <div className="space-y-6 pt-2">
                       <TodayPanel />
@@ -1524,7 +1542,7 @@ const Index = () => {
       {chatFeature.dialog}{exercisesFeature.dialog}{planFeature.dialog}{historyFeature.dialog}
 
       {/* Pergunta do ano escolar no primeiro acesso (só uma vez) */}
-      {deferredReady && <Suspense fallback={null}><GradeWelcomeDialog /></Suspense>}
+      {deferredReady && <Suspense fallback={null}><WelcomeFlow /></Suspense>}
 
       {/* Celular: campo fixo, gaveta e folhas (no PC nada disso aparece) */}
       {isMobile && !showingResult && (

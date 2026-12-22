@@ -20,7 +20,7 @@ import { MobileTopBar } from "@/components/mobile/MobileTopBar";
 import { MobileDrawer, fetchHistoryContent, type RecentEntry } from "@/components/mobile/MobileDrawer";
 import { useAiProfile } from "@/hooks/useStudyProfile";
 import { StudyProfileChip } from "@/components/profile/StudyProfileChip";
-import { GradeWelcomeDialog } from "@/components/profile/GradeWelcomeDialog";
+import { WelcomeFlow } from "@/components/profile/WelcomeFlow";
 
 const FloatingActions = lazy(() => import("@/components/FloatingActions").then((m) => ({ default: m.FloatingActions })));
 
@@ -724,8 +724,8 @@ const ChatBuddy = () => {
           <p className="text-[10px] text-muted-foreground text-center mt-1.5">{t("chatBuddy.disclaimer", "Powered by Gemini · pode cometer erros, verifique informações importantes.")}</p>
         </div>
       </footer>
-      {/* Quem entra direto pelo chat também responde o ano escolar */}
-      <GradeWelcomeDialog />
+      {/* Quem entra direto pelo chat também passa pelo começo guiado */}
+      <WelcomeFlow />
     </div>
   );
 };

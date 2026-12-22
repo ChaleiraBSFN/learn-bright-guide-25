@@ -8,16 +8,40 @@ const GRADES = new Set([
 const EXPLANATIONS = new Set(["adaptive", "basic", "intermediate", "advanced"]);
 const DETAILS = new Set(["short", "normal", "detailed"]);
 
-export type StudentProfile = { serie: string; explicacao: string; detalhe: string };
+const GOALS: Record<string, string> = {
+  grades: "The student's goal is to improve school grades: connect to what is usually taught and tested in class.",
+  exam: "The student is preparing for an upcoming school exam: highlight what is most likely to be tested and typical traps.",
+  enem: "The student's goal is ENEM/vestibular: use the style of those questions.",
+  recover: "The student is catching up on overdue content: briefly recall the prerequisites before each new idea.",
+  learn: "The student learns out of curiosity: include one surprising real-world connection.",
+};
+const STYLES: Record<string, string> = {
+  visual: "They learn best by seeing: favour drawings, tables, schemes and worked calculations over prose.",
+  practice: "They learn best by practising: favour worked examples and short challenges.",
+  video: "They learn best from short narrated lessons: keep a clear sequence with one idea per step.",
+  reading: "They learn best by reading: give well-organized, essential summaries.",
+  chat: "They learn best by talking: use a conversational tone and end with one short check question.",
+};
+const SUBJECTS: Record<string, string> = {
+  math: "math", portuguese: "Portuguese", science: "science", biology: "biology", physics: "physics", chemistry: "chemistry",
+  history: "history", geography: "geography", english: "English", writing: "essay writing",
+};
+const known = (table: Record<string, string>, v: unknown): string | undefined =>
+  typeof v === "string" && Object.hasOwn(table, v) ? v : undefined;
+
+export type StudentProfile = { serie: string; explicacao: string; detalhe: string; objetivo?: string; jeito?: string; dificuldades?: string[] };
 
 export function parseStudentProfile(raw: unknown): StudentProfile | null {
   if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.serie !== "string" || !GRADES.has(r.serie)) return null;
+  const objetivo = known(GOALS, r.objetivo), jeito = known(STYLES, r.jeito);
+  const dificuldades = Array.isArray(r.dificuldades) ? [...new Set(r.dificuldades)].filter((s) => known(SUBJECTS, s)).slice(0, 3) as string[] : [];
   return {
     serie: r.serie,
     explicacao: typeof r.explicacao === "string" && EXPLANATIONS.has(r.explicacao) ? r.explicacao : "adaptive",
     detalhe: typeof r.detalhe === "string" && DETAILS.has(r.detalhe) ? r.detalhe : "normal",
+    ...(objetivo && { objetivo }), ...(jeito && { jeito }), ...(dificuldades.length > 0 && { dificuldades }),
   };
 }
 
@@ -59,6 +83,9 @@ export function studentProfileInstruction(p: StudentProfile | null): string {
   } else {
     lines.push("Match the difficulty of the explanations to the student's school year.");
   }
+  if (p.objetivo) lines.push(GOALS[p.objetivo]);
+  if (p.jeito) lines.push(STYLES[p.jeito]);
+  if (p.dificuldades?.length) lines.push(`Subjects the student finds hard: ${p.dificuldades.map((s) => SUBJECTS[s]).join(", ")}. If the topic belongs to one of them, go in smaller steps and be encouraging.`);
   if (p.detalhe === "short") lines.push("Keep the text concise: fewer and shorter paragraphs, only what matters most.");
   if (p.detalhe === "detailed") lines.push("Be detailed: more steps, more examples and more context.");
   return `\nSTUDENT PROFILE (adapts language, examples and length; the academic level calibration still sets the content depth):\n- ${lines.join("\n- ")}\n`;

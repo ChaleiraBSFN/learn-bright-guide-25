@@ -53,3 +53,9 @@ verify_jwt = false
 
 [functions.password-reset-code]
 verify_jwt = false
+
+[functions.exam-reminders]
+verify_jwt = false
+
+[functions.lesson-voice]
+verify_jwt = false

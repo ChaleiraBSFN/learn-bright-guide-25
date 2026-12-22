@@ -2,6 +2,8 @@
 // Só adapta a experiência (o que aparece na home e como a IA explica): nunca
 // libera planos, créditos ou permissões, e nenhuma ferramenta fica bloqueada.
 
+import { parseSchool, type School } from "./schools.ts";
+
 export type GradeId =
   | "ef1" | "ef2" | "ef3" | "ef4" | "ef5"
   | "ef6" | "ef7" | "ef8" | "ef9"
@@ -12,6 +14,10 @@ export type Complexity = "auto" | "simple" | "balanced" | "complete";
 export type Explanation = "adaptive" | "basic" | "intermediate" | "advanced";
 export type Detail = "short" | "normal" | "detailed";
 
+export type Goal = "grades" | "exam" | "enem" | "recover" | "learn";
+export type LearnStyle = "visual" | "practice" | "video" | "reading" | "chat";
+export type SubjectId = "math" | "portuguese" | "science" | "biology" | "physics" | "chemistry" | "history" | "geography" | "english" | "writing";
+
 export interface StudyProfile {
   grade: GradeId | null;
   complexity: Complexity;
@@ -19,7 +25,42 @@ export interface StudyProfile {
   detail: Detail;
   /** Já respondeu a pergunta do ano escolar. */
   answered: boolean;
+  /** Respostas do começo guiado; todas opcionais. */
+  goal: Goal | null;
+  style: LearnStyle | null;
+  hard: SubjectId[];
+  /** Escola informada pelo aluno: só ele vê, e ela nunca vai para a IA. */
+  school: School | null;
+  /** Terminou (ou pulou) o começo guiado inteiro. */
+  onboarded: boolean;
 }
+
+export const GOALS: { id: Goal; label: string; hint: string }[] = [
+  { id: "grades", label: "Melhorar minhas notas", hint: "Entender melhor o que vejo na aula." },
+  { id: "exam", label: "Me preparar para uma prova", hint: "Tenho uma data chegando." },
+  { id: "enem", label: "Passar no ENEM ou vestibular", hint: "Estudar com foco no que cai." },
+  { id: "recover", label: "Recuperar matéria atrasada", hint: "Voltar ao começo e alcançar a turma." },
+  { id: "learn", label: "Aprender por curiosidade", hint: "Sem pressa e sem prova." },
+];
+export const STYLES: { id: LearnStyle; label: string; hint: string }[] = [
+  { id: "visual", label: "Vendo na lousa", hint: "Desenhos, contas e esquemas." },
+  { id: "practice", label: "Fazendo exercícios", hint: "Treinar e ver a correção." },
+  { id: "video", label: "Assistindo a vídeos", hint: "Aulas curtas com narração." },
+  { id: "reading", label: "Lendo resumos", hint: "O essencial, direto ao ponto." },
+  { id: "chat", label: "Conversando", hint: "Perguntar até entender." },
+];
+export const SUBJECTS: { id: SubjectId; label: string; topics: string[] }[] = [
+  { id: "math", label: "Matemática", topics: ["Porcentagem", "Equação do 2º grau"] },
+  { id: "portuguese", label: "Português", topics: ["Uso da crase", "Figuras de linguagem"] },
+  { id: "science", label: "Ciências", topics: ["Ciclo da água", "Sistema solar"] },
+  { id: "biology", label: "Biologia", topics: ["Fotossíntese", "Divisão celular"] },
+  { id: "physics", label: "Física", topics: ["Leis de Newton", "Velocidade média"] },
+  { id: "chemistry", label: "Química", topics: ["Tabela periódica", "Ligações químicas"] },
+  { id: "history", label: "História", topics: ["Revolução Francesa", "Brasil Colônia"] },
+  { id: "geography", label: "Geografia", topics: ["Biomas brasileiros", "Globalização"] },
+  { id: "english", label: "Inglês", topics: ["Present Perfect", "Verbos irregulares em inglês"] },
+  { id: "writing", label: "Redação", topics: ["Texto dissertativo-argumentativo", "Conectivos"] },
+];
 
 export const GRADE_GROUPS: { title: string; grades: { id: GradeId; label: string }[] }[] = [
   {
@@ -47,19 +88,23 @@ export const GRADE_GROUPS: { title: string; grades: { id: GradeId; label: string
 ];
 
 /** Ferramentas da tela inicial guiada: poucas até o 5º ano, mais do 6º ao 9º. Dali em diante vale a tela completa. */
-export type HomeTool = "study" | "exercises" | "plan" | "ask" | "history" | "progress";
+export type HomeTool = "study" | "exercises" | "plan" | "exams" | "ask" | "history" | "trail" | "progress";
 export const HOME_TOOLS: Record<"simple" | "balanced", HomeTool[]> = {
   simple: ["study", "exercises", "ask", "progress"],
-  balanced: ["study", "exercises", "plan", "ask", "history", "progress"],
+  balanced: ["study", "exercises", "plan", "exams", "ask", "history", "trail", "progress"],
 };
 
 const GRADE_IDS = new Set<string>(GRADE_GROUPS.flatMap((g) => g.grades.map((x) => x.id)));
 const COMPLEXITIES = new Set<string>(["auto", "simple", "balanced", "complete"]);
 const EXPLANATIONS = new Set<string>(["adaptive", "basic", "intermediate", "advanced"]);
 const DETAILS = new Set<string>(["short", "normal", "detailed"]);
+const GOAL_IDS = new Set<string>(GOALS.map((g) => g.id));
+const STYLE_IDS = new Set<string>(STYLES.map((s) => s.id));
+const SUBJECT_IDS = new Set<string>(SUBJECTS.map((s) => s.id));
 
 export const DEFAULT_STUDY_PROFILE: StudyProfile = {
   grade: null, complexity: "auto", explanation: "adaptive", detail: "normal", answered: false,
+  goal: null, style: null, hard: [], school: null, onboarded: false,
 };
 
 export function gradeLabel(grade: GradeId | null): string {
@@ -78,7 +123,7 @@ export function gradeShortLabel(grade: GradeId | null): string {
 
 /** Lê o que veio do armazenamento, descartando campos inválidos. */
 export function parseStudyProfile(raw: unknown): StudyProfile {
-  if (typeof raw !== "object" || raw === null) return { ...DEFAULT_STUDY_PROFILE };
+  if (typeof raw !== "object" || raw === null) return { ...DEFAULT_STUDY_PROFILE, hard: [] };
   const r = raw as Record<string, unknown>;
   const pick = <T extends string>(v: unknown, set: Set<string>, fallback: T): T =>
     typeof v === "string" && set.has(v) ? (v as T) : fallback;
@@ -90,6 +135,11 @@ export function parseStudyProfile(raw: unknown): StudyProfile {
     detail: pick(r.detail, DETAILS, DEFAULT_STUDY_PROFILE.detail),
     // O ano é obrigatório: quem pulou a pergunta (quando dava) volta a ser perguntado.
     answered: r.answered === true && grade !== null,
+    goal: typeof r.goal === "string" && GOAL_IDS.has(r.goal) ? (r.goal as Goal) : null,
+    style: typeof r.style === "string" && STYLE_IDS.has(r.style) ? (r.style as LearnStyle) : null,
+    hard: Array.isArray(r.hard) ? ([...new Set(r.hard)].filter((s) => typeof s === "string" && SUBJECT_IDS.has(s)).slice(0, 3) as SubjectId[]) : [],
+    school: parseSchool(r.school),
+    onboarded: r.onboarded === true && grade !== null,
   };
 }
 
@@ -113,7 +163,10 @@ export function levelForGrade(grade: GradeId | null): string {
 }
 
 /** O que vai para a IA: só códigos fixos, que o servidor confere de novo. */
-export function aiProfilePayload(p: StudyProfile): { serie: GradeId; explicacao: Explanation; detalhe: Detail } | null {
+export function aiProfilePayload(p: StudyProfile) {
   if (!p.grade) return null;
-  return { serie: p.grade, explicacao: p.explanation, detalhe: p.detail };
+  return {
+    serie: p.grade, explicacao: p.explanation, detalhe: p.detail,
+    ...(p.goal && { objetivo: p.goal }), ...(p.style && { jeito: p.style }), ...(p.hard.length > 0 && { dificuldades: p.hard }),
+  };
 }

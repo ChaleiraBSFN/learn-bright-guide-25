@@ -17,7 +17,7 @@ test("perfil inválido ou vazio volta ao padrão", () => {
 
 test("perfil válido é mantido", () => {
   const p = parseStudyProfile({ grade: "ef5", complexity: "complete", explanation: "basic", detail: "short", answered: true });
-  assert.deepEqual(p, { grade: "ef5", complexity: "complete", explanation: "basic", detail: "short", answered: true });
+  assert.deepEqual(p, { ...DEFAULT_STUDY_PROFILE, grade: "ef5", complexity: "complete", explanation: "basic", detail: "short", answered: true });
 });
 
 test("interface automática segue o ano escolar", () => {
@@ -55,15 +55,26 @@ test("a IA só recebe os códigos do perfil", () => {
   assert.equal(aiProfilePayload(DEFAULT_STUDY_PROFILE), null);
 });
 
+test("o começo guiado guarda só respostas conhecidas e a escola não vai para a IA", () => {
+  const p = parseStudyProfile({
+    grade: "em1", answered: true, goal: "exam", style: "visual", hard: ["math", "math", "hack", "physics", "history", "english"],
+    school: { uf: "SP", city: "Campinas", name: "Escola X", network: "2" }, onboarded: true,
+  });
+  assert.deepEqual(p.hard, ["math", "physics", "history"]);
+  assert.equal(p.school?.name, "Escola X");
+  assert.deepEqual(aiProfilePayload(p), { serie: "em1", explicacao: "adaptive", detalhe: "normal", objetivo: "exam", jeito: "visual", dificuldades: ["math", "physics", "history"] });
+  assert.equal(parseStudyProfile({ grade: "em1", goal: "x", style: 3, hard: "math", school: "y" }).goal, null);
+});
+
 test("só conta como respondido quando há um ano escolhido", () => {
   assert.equal(parseStudyProfile({ answered: true }).answered, false);
   assert.equal(parseStudyProfile({ grade: "ef99", answered: true }).answered, false);
   assert.equal(parseStudyProfile({ grade: "em1", answered: true }).answered, true);
 });
 
-test("a tela inicial cresce com o ano: 4 ferramentas até o 5º, 6 do 6º ao 9º", () => {
+test("a tela inicial cresce com o ano: 4 ferramentas até o 5º, 8 do 6º ao 9º", () => {
   assert.deepEqual(HOME_TOOLS.simple, ["study", "exercises", "ask", "progress"]);
-  assert.equal(HOME_TOOLS.balanced.length, 6);
+  assert.equal(HOME_TOOLS.balanced.length, 8);
   for (const tool of HOME_TOOLS.simple) assert.ok(HOME_TOOLS.balanced.includes(tool));
 });
 

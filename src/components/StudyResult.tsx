@@ -217,7 +217,7 @@ function StudyResultView({ content, tema, nivel, aiImages, imagesLoading, onGene
       <div className="lb-expand-sections space-y-5 md:space-y-7">
         {showBoard && (
           <section id="sec-quadro" className="scroll-mt-40">
-            <BlackboardSection data={content.quadroNegro} steps={content.demonstracoes?.passos} summary={content.resumo} objective={content.objetivo} tema={tema} />
+            <BlackboardSection content={content} tema={tema} />
           </section>
         )}
         {parts.map((p) => (

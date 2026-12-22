@@ -13,7 +13,23 @@ const ROWS: { other: string; buddy: string }[] = [
   },
   {
     other: "A explicação vem em texto corrido.",
-    buddy: "Tudo começa pela lousa, com a explicação montada passo a passo.",
+    buddy: "Na lousa, a conta aparece desenhada passo a passo, com pouco texto e a solução em destaque.",
+  },
+  {
+    other: "Você só lê a fórmula.",
+    buddy: "Você mexe nos valores e vê o gráfico ou o desenho mudar na hora, em temas de matemática e física.",
+  },
+  {
+    other: "Se quiser assistir, precisa procurar um vídeo.",
+    buddy: "Cada estudo tem uma videoaula animada, com narração e legenda, feita com o seu tema.",
+  },
+  {
+    other: "Não sabe quando é a sua prova.",
+    buddy: "No calendário de provas você marca data e temas e recebe lembretes para estudar, só em dias de semana.",
+  },
+  {
+    other: "Responde igual para todo mundo.",
+    buddy: "Pergunta seu ano, seu objetivo e como você aprende, e adapta a tela e as explicações.",
   },
   {
     other: "A conversa acaba e o estudo se perde.",
@@ -34,7 +50,9 @@ const ROWS: { other: string; buddy: string }[] = [
 ];
 
 const EXTRAS = [
-  "Explicações no seu nível, do fundamental ao vestibular.",
+  "Explicações no seu nível, do fundamental ao vestibular, que se ajustam às suas notas nos exercícios.",
+  "Trilha de conquistas em mapa, para ver até onde você chegou.",
+  "Botão para avaliar e avisar quando algo no conteúdo estiver errado.",
   "Site em 9 idiomas.",
   "Funciona no celular e tem app para PC.",
 ];

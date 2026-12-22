@@ -1,3 +1,4 @@
+import { ExamStrip } from "@/components/exams/ExamStrip";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -191,6 +192,7 @@ export function TodayPanel({ compact = false, side = false }: { compact?: boolea
 
       {!compact && <MissionsStrip side={side} />}
       {!compact && <CompanionStrip />}
+      {!compact && <ExamStrip />}
 
       <RoutineSetupDialog open={setupOpen} onOpenChange={setSetupOpen} />
     </section>

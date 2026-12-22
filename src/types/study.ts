@@ -25,6 +25,15 @@ export interface StudyContent {
       tipo?: 'fluxo' | 'ciclo' | 'comparacao';
       nos: Array<{ rotulo: string; detalhe?: string }>;
     };
+    /** Conta resolvida em passos curtos (matérias com cálculo). Sempre validada por sanitizeCalc. */
+    conta?: {
+      titulo?: string;
+      enunciado?: string;
+      passos: Array<{ frase?: string; conta: string; foco?: string }>;
+      solucao?: { conta: string; frase?: string };
+    };
+    /** Modelo interativo escolhido de um catálogo fixo (src/lib/explorers.ts). */
+    explorador?: { modelo: string; valores?: Record<string, number> };
   };
   exercicios: {
     titulo: string;

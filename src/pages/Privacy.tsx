@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/tx";
 import { Link } from "react-router-dom";
 import { SEO } from "@/components/SEO";
 
@@ -47,6 +48,13 @@ export default function Privacy() {
               {s.outro && <p className="text-muted-foreground leading-relaxed mt-3">{t(`privacy.${s.outro}`)}</p>}
             </section>
           ))}
+
+          <section className="border-2 border-foreground rounded-xl p-6 bg-card">
+            <h2 className="text-xl font-bold text-primary mb-3">{tx("Escola, provas, lembretes e narração")}</h2>
+            <p className="text-muted-foreground leading-relaxed">{tx("Escola, objetivo e jeito de estudar são opcionais. A escola aparece só para você: não vai para a IA, para rankings nem para outras pessoas.")}</p>
+            <p className="mt-3 text-muted-foreground leading-relaxed">{tx("As provas que você marca ficam na sua conta (ou só no aparelho, se você não entrou). Se você ligar os lembretes, guardamos o endereço de notificação do seu navegador para enviar os avisos; desligar apaga esse endereço.")}</p>
+            <p className="mt-3 text-muted-foreground leading-relaxed">{tx("Na videoaula, o texto da aula é enviado ao serviço de voz do Google Gemini para virar narração. O áudio fica guardado por cerca de 45 dias, sem o seu nome, para a mesma aula abrir mais rápido.")}</p>
+          </section>
 
           <section className="border-2 border-foreground rounded-xl p-6 bg-card">
             <h2 className="text-xl font-bold text-primary mb-3">{t("privacy.s12Title")}</h2>
