@@ -37,38 +37,35 @@ export const ProHomePanel = ({ fallback }: { fallback: ReactNode }) => {
   const renew = subscriptionEnd ? new Date(subscriptionEnd).toLocaleDateString(i18n.language) : null;
 
   return (
-    <section aria-labelledby="pro-home" className="glass-effect relative overflow-hidden rounded-3xl border-2 border-buddy/40 bg-gradient-to-br from-buddy/15 via-card to-primary/10 p-5 shadow-xl">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Crown className="h-5 w-5 text-buddy" />
-          <h2 id="pro-home" className="text-lg font-extrabold text-foreground">{t('buddy.home.title')}</h2>
+    <section aria-labelledby="pro-home" className="mx-auto w-full max-w-5xl rounded-3xl border border-border bg-card p-5 sm:p-6">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-8">
+        <div>
+          <h2 id="pro-home" className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
+            <Crown className="h-5 w-5 shrink-0 text-primary" />{t('buddy.home.title')}
+          </h2>
+          {renew && <p className="mt-1 text-sm text-muted-foreground">{t('buddy.home.renews', { date: renew })}</p>}
+          <ul className="mt-4 space-y-2.5">
+            {[
+              { icon: Zap, label: t('buddy.home.perkSpeed') },
+              { icon: Gift, label: t('buddy.home.perkCredits') },
+              { icon: Library, label: t('buddy.home.perkLibrary', { count: savedCount }) },
+            ].map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-2.5 text-sm text-muted-foreground"><Icon className="h-4 w-4 shrink-0" />{label}</li>
+            ))}
+          </ul>
         </div>
-        {renew && <span className="rounded-full bg-buddy/20 px-3 py-1 text-xs font-bold text-foreground">{t('buddy.home.renews', { date: renew })}</span>}
-      </div>
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-3">
-        {[
-          { icon: Zap, label: t('buddy.home.perkSpeed') },
-          { icon: Gift, label: t('buddy.home.perkCredits') },
-          { icon: Library, label: t('buddy.home.perkLibrary', { count: savedCount }) },
-        ].map(({ icon: Icon, label }) => (
-          <div key={label} className="flex items-center gap-2 rounded-2xl border border-buddy/30 bg-background/40 p-3 text-sm font-semibold text-foreground">
-            <Icon className="h-4 w-4 shrink-0 text-buddy" /><span className="min-w-0">{label}</span>
+        <div className="border-t border-border pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+          <label htmlFor="pro-home-topic" className="mb-2 block text-sm font-semibold text-foreground">{t('buddy.home.quickTitle')}</label>
+          <Input id="pro-home-topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} placeholder={t('buddy.home.placeholder')} className="h-11 rounded-xl" />
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[...TOOLS.map(({ id, icon }) => ({ id, icon, open: () => go(id) })), { id: 'focus', icon: Timer, open: () => navigate('/buddy#tools') }].map(({ id, icon: Icon, open }) => (
+              <button key={id} type="button" onClick={open} className="flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary/5 active:scale-[0.96]">
+                <Icon className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0">{t(`buddy.home.tool_${id}`)}</span>
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
-
-      <p className="mb-2 text-sm font-bold text-foreground">{t('buddy.home.quickTitle')}</p>
-      <Input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} placeholder={t('buddy.home.placeholder')} className="mb-3 rounded-2xl" />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {TOOLS.map(({ id, icon: Icon }) => (
-          <button key={id} type="button" onClick={() => go(id)} className="flex items-center gap-2 rounded-2xl border-2 border-buddy/30 bg-card/70 p-3 text-left text-sm font-bold text-foreground transition hover:-translate-y-0.5 hover:border-buddy">
-            <Icon className="h-4 w-4 shrink-0 text-buddy" /><span className="min-w-0">{t(`buddy.home.tool_${id}`)}</span>
-          </button>
-        ))}
-        <button type="button" onClick={() => navigate('/buddy#tools')} className="flex items-center gap-2 rounded-2xl border-2 border-buddy/30 bg-card/70 p-3 text-left text-sm font-bold text-foreground transition hover:-translate-y-0.5 hover:border-buddy">
-          <Timer className="h-4 w-4 shrink-0 text-buddy" /><span className="min-w-0">{t('buddy.home.tool_focus')}</span>
-        </button>
+        </div>
       </div>
     </section>
   );

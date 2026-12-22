@@ -17,7 +17,7 @@ export interface StudyProfile {
   complexity: Complexity;
   explanation: Explanation;
   detail: Detail;
-  /** Já respondeu (ou pulou) a pergunta do primeiro acesso. */
+  /** Já respondeu a pergunta do ano escolar. */
   answered: boolean;
 }
 
@@ -46,6 +46,13 @@ export const GRADE_GROUPS: { title: string; grades: { id: GradeId; label: string
   },
 ];
 
+/** Ferramentas da tela inicial guiada: poucas até o 5º ano, mais do 6º ao 9º. Dali em diante vale a tela completa. */
+export type HomeTool = "study" | "exercises" | "plan" | "ask" | "history" | "progress";
+export const HOME_TOOLS: Record<"simple" | "balanced", HomeTool[]> = {
+  simple: ["study", "exercises", "ask", "progress"],
+  balanced: ["study", "exercises", "plan", "ask", "history", "progress"],
+};
+
 const GRADE_IDS = new Set<string>(GRADE_GROUPS.flatMap((g) => g.grades.map((x) => x.id)));
 const COMPLEXITIES = new Set<string>(["auto", "simple", "balanced", "complete"]);
 const EXPLANATIONS = new Set<string>(["adaptive", "basic", "intermediate", "advanced"]);
@@ -61,6 +68,12 @@ export function gradeLabel(grade: GradeId | null): string {
     if (found) return g.title === "Outras modalidades" ? found.label : `${found.label} · ${g.title}`;
   }
   return "";
+}
+
+/** Só o ano, sem a etapa: cabe na barra do topo. */
+export function gradeShortLabel(grade: GradeId | null): string {
+  if (grade === "enem") return "ENEM";
+  return gradeLabel(grade).split(" · ")[0];
 }
 
 /** Lê o que veio do armazenamento, descartando campos inválidos. */

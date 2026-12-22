@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_STUDY_PROFILE, GRADE_GROUPS, aiProfilePayload, levelForGrade, parseStudyProfile, resolveComplexity,
+  DEFAULT_STUDY_PROFILE, GRADE_GROUPS, HOME_TOOLS, aiProfilePayload, gradeShortLabel, levelForGrade, parseStudyProfile, resolveComplexity,
 } from "./studyProfile.ts";
 
 test("lista os 16 anos e modalidades em 4 grupos", () => {
@@ -59,4 +59,17 @@ test("só conta como respondido quando há um ano escolhido", () => {
   assert.equal(parseStudyProfile({ answered: true }).answered, false);
   assert.equal(parseStudyProfile({ grade: "ef99", answered: true }).answered, false);
   assert.equal(parseStudyProfile({ grade: "em1", answered: true }).answered, true);
+});
+
+test("a tela inicial cresce com o ano: 4 ferramentas até o 5º, 6 do 6º ao 9º", () => {
+  assert.deepEqual(HOME_TOOLS.simple, ["study", "exercises", "ask", "progress"]);
+  assert.equal(HOME_TOOLS.balanced.length, 6);
+  for (const tool of HOME_TOOLS.simple) assert.ok(HOME_TOOLS.balanced.includes(tool));
+});
+
+test("nome curto do ano para a barra do topo", () => {
+  assert.equal(gradeShortLabel("ef6"), "6º ano");
+  assert.equal(gradeShortLabel("em2"), "2ª série");
+  assert.equal(gradeShortLabel("enem"), "ENEM");
+  assert.equal(gradeShortLabel(null), "");
 });

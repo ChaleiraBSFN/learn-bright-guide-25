@@ -2323,6 +2323,12 @@
     "Pelos seus últimos exercícios, as explicações estão no nível: {nivel}.": "最近の練習結果から、説明のレベルは「{nivel}」です。",
     "Depois de 3 listas de exercícios corrigidas, o Buddy ajusta o nível pelo seu desempenho.": "採点済みの練習を3回行うと、Buddyが成績に合わせてレベルを調整します。",
     "Desenvolvimento: Equipe de Desenvolvimento da Learn Buddy": "開発：Learn Buddy開発チーム",
-    "CEO: Marcelo Macedo": "CEO：Marcelo Macedo"
+    "CEO: Marcelo Macedo": "CEO：Marcelo Macedo",
+    "Plano de estudos": "学習計画",
+    "Organize a semana antes da prova.": "テスト前の1週間を計画しよう。",
+    "O que já estudei": "これまでの学習",
+    "Abra de novo um estudo antigo.": "以前の学習をもう一度開く。",
+    "Você está aqui": "現在地",
+    "Fim da trilha": "トレイルの終点"
   }
 }

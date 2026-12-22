@@ -8,8 +8,8 @@ import { Hero } from "@/components/home/Hero";
 import { IntroScreen } from "@/components/home/IntroScreen";
 import { TodayPanel } from "@/components/home/TodayPanel";
 import { useStudyProfile, currentStudyProfile, useAiProfile } from "@/hooks/useStudyProfile";
-import { levelForGrade, resolveComplexity } from "@/lib/studyProfile";
-import { SimpleHome, type SimpleChoice } from "@/components/profile/SimpleHome";
+import { levelForGrade, resolveComplexity, type HomeTool } from "@/lib/studyProfile";
+import { SimpleHome } from "@/components/profile/SimpleHome";
 import { StudyProfileChip } from "@/components/profile/StudyProfileChip";
 
 import { triggerRateLimit } from "@/components/RateLimitBar";
@@ -189,7 +189,7 @@ const Index = () => {
   // Quem já está logado vê a página principal completa na hora; visitantes começam pela intro.
   const { profile: studyProfile } = useStudyProfile();
   const uiMode = resolveComplexity(studyProfile);
-  const [simpleChoice, setSimpleChoice] = useState<SimpleChoice | null>(null);
+  const [simpleChoice, setSimpleChoice] = useState<HomeTool | null>(null);
   const [introOpen, setIntroOpen] = useState(() => {
     try { return !Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return true; }
   });
@@ -733,6 +733,12 @@ const Index = () => {
   const [mobileDraft, setMobileDraft] = useState("");
   const [mobilePanel, setMobilePanel] = useState<MobilePanel | "form" | null>(null);
 
+  const homeToolAvailable = (tool: HomeTool) =>
+    tool === "study" ? settings.studyGenEnabled
+      : tool === "exercises" ? settings.exercisesEnabled && exercisesFeature.visible
+      : tool === "ask" ? chatFeature.visible
+      : tabFeature(tool)?.visible ?? true;
+
   const mobileModes = [
     settings.studyGenEnabled && { mode: "study" as const, label: tx("Estudar") },
     settings.exercisesEnabled && exercisesFeature.visible && { mode: "exercises" as const, label: tx("Exercícios") },
@@ -917,6 +923,7 @@ const Index = () => {
                 )}
               </AnimatePresence>
               {!showingResult && <HeaderBuddy />}
+              <StudyProfileChip />
               <CreditsDisplay />
               <LanguageSelector />
               {deferredReady && (
@@ -942,11 +949,16 @@ const Index = () => {
         onMenu={() => setDrawerOpen(true)}
         onNew={startFresh}
         newLabel={tx("Novo estudo")}
-        extra={!user ? (
-          <button type="button" onClick={() => navigate("/auth")} className="h-9 shrink-0 rounded-full bg-foreground px-3.5 text-[13px] font-semibold text-background">
-            {t("auth.login")}
-          </button>
-        ) : undefined}
+        extra={
+          <>
+            <StudyProfileChip className="mr-1" />
+            {!user && (
+              <button type="button" onClick={() => navigate("/auth")} className="h-9 shrink-0 rounded-full bg-foreground px-3.5 text-[13px] font-semibold text-background">
+                {t("auth.login")}
+              </button>
+            )}
+          </>
+        }
       />
 
       <main className="container mx-auto px-3 py-4 sm:px-4 sm:py-8 md:flex-1 md:py-12 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
@@ -966,18 +978,31 @@ const Index = () => {
                 <Suspense fallback={null}><BuddyGiftBanner /></Suspense>
                 <Suspense fallback={null}><EventBuddyBanner /></Suspense>
               </div>
-              {uiMode === "simple" ? (
+              {uiMode !== "complete" ? (
               <div className="flex flex-1 flex-col justify-center px-1 py-6">
                 <SimpleHome
                   compact
+                  level={uiMode}
+                  isAvailable={homeToolAvailable}
                   choice={null}
                   onBack={() => {}}
                   onChoose={(c) => {
                     if (c === "ask") chatFeature.guard(() => navigate("/chat-buddy"))();
                     else if (c === "progress") setMobilePanel("account");
+                    else if (c === "history") historyFeature.guard(() => setMobilePanel("history"))();
                     else if (c === "exercises") exercisesFeature.guard(() => { changeMobileMode("exercises"); setMobilePanel("form"); })();
+                    else if (c === "plan") planFeature.guard(() => { changeMobileMode("plan"); setMobilePanel("form"); })();
                     else { changeMobileMode("study"); setMobilePanel("form"); }
                   }}
+                  extra={uiMode === "balanced" ? (
+                    <button
+                      type="button"
+                      onClick={() => setMobilePanel("today")}
+                      className="mx-auto flex min-h-11 items-center gap-1.5 rounded-full bg-muted/70 px-4 text-[13px] font-medium text-foreground/80 active:bg-muted"
+                    >
+                      <CalendarDays className="h-3.5 w-3.5" />{tx("Seu dia")}
+                    </button>
+                  ) : undefined}
                 />
               </div>
               ) : (
@@ -996,7 +1021,6 @@ const Index = () => {
                 >
                   <CalendarDays className="h-3.5 w-3.5" />{tx("Seu dia")}
                 </button>
-                <StudyProfileChip />
               </div>
               )}
             </motion.div>
@@ -1021,7 +1045,7 @@ const Index = () => {
               {/* Buddy de evento: só na época de cada evento */}
               <Suspense fallback={null}><EventBuddyBanner /></Suspense>
 
-              {introOpen && uiMode !== "simple" ? (
+              {introOpen && uiMode === "complete" ? (
                 <>
                   <IntroScreen
                     onSubmitTopic={handlePickTopic}
@@ -1031,15 +1055,31 @@ const Index = () => {
                   <div className="pb-8" />
                 </>
 
-              ) : uiMode === "simple" ? (
+              ) : uiMode !== "complete" ? (
                 <SimpleHome
+                  level={uiMode}
+                  isAvailable={homeToolAvailable}
                   choice={simpleChoice}
                   onBack={() => setSimpleChoice(null)}
                   onChoose={(c) => {
                     if (c === "ask") chatFeature.guard(() => navigate("/chat-buddy"))();
-                    else if (c === "exercises") exercisesFeature.guard(() => setSimpleChoice(c))();
-                    else setSimpleChoice(c);
+                    else (tabFeature(c)?.guard(() => setSimpleChoice(c)) ?? (() => setSimpleChoice(c)))();
                   }}
+                  onTopic={(tema) => handleSubmit({ tema, nivel: quickLevel(), duvidas: "" })}
+                  extra={uiMode === "balanced" ? (
+                    <div className="space-y-6 pt-2">
+                      <TodayPanel />
+                      <Suspense fallback={null}>
+                        <DailyReviewCard
+                          onReview={(tema) => exercisesFeature.guard(() => {
+                            setExercisePresetTema(tema);
+                            setSimpleChoice("exercises");
+                            window.scrollTo({ top: 0 });
+                          })()}
+                        />
+                      </Suspense>
+                    </div>
+                  ) : undefined}
                 >
                   {simpleChoice === "study" ? (
                     <div className="workspace-panel">
@@ -1051,6 +1091,22 @@ const Index = () => {
                         <ExerciseForm key={exercisePresetTema ?? 'blank'} onSubmit={handleExerciseSubmit} isLoading={isExerciseLoading} presetTema={exercisePresetTema} />
                       </Suspense>
                     </div>
+                  ) : simpleChoice === "plan" ? (
+                    <div className="workspace-panel">
+                      <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
+                        <StudyPlanForm onSubmit={handlePlanSubmit} isLoading={isPlanLoading} />
+                      </Suspense>
+                    </div>
+                  ) : simpleChoice === "history" ? (
+                    <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
+                      <HistoryTab
+                        onViewStudy={(content, topic) => {
+                          setStudyContent(content);
+                          setCurrentTema(topic);
+                        }}
+                        onViewExercise={(content) => setExerciseContent(content)}
+                      />
+                    </Suspense>
                   ) : simpleChoice === "progress" ? (
                     <div className="space-y-6">
                       <TodayPanel />
@@ -1120,7 +1176,6 @@ const Index = () => {
                   <div>
                     <h2 className="font-display text-xl font-bold sm:text-2xl">{t("workspace.title", "Seu espaço de estudo")}</h2>
                     <p className="text-sm text-muted-foreground">{t("workspace.subtitle", "Escolha o que fazer e digite o tema.")}</p>
-                    <StudyProfileChip className="mt-2" />
                   </div>
                   {chatFeature.visible && <button
                     type="button"
@@ -1129,7 +1184,6 @@ const Index = () => {
                   >
                     <MessageCircle className="h-3.5 w-3.5" /> {t("workspace.chat", "Prefere conversar?")}
                   </button>}
-                  {chatFeature.dialog}{exercisesFeature.dialog}{planFeature.dialog}{historyFeature.dialog}
                 </div>
                 <TabsList className="workspace-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl p-1.5 lg:[&>*]:gap-1.5 lg:[&>*]:px-2 lg:[&>*]:text-[13px] 2xl:[&>*]:px-3 2xl:[&>*]:text-sm">
                   {settings.studyGenEnabled && (
@@ -1465,6 +1519,9 @@ const Index = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Avisos de "em desenvolvimento" das ferramentas (valem em todas as versões da tela) */}
+      {chatFeature.dialog}{exercisesFeature.dialog}{planFeature.dialog}{historyFeature.dialog}
 
       {/* Pergunta do ano escolar no primeiro acesso (só uma vez) */}
       {deferredReady && <Suspense fallback={null}><GradeWelcomeDialog /></Suspense>}

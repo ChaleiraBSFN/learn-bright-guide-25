@@ -19,6 +19,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileTopBar } from "@/components/mobile/MobileTopBar";
 import { MobileDrawer, fetchHistoryContent, type RecentEntry } from "@/components/mobile/MobileDrawer";
 import { useAiProfile } from "@/hooks/useStudyProfile";
+import { StudyProfileChip } from "@/components/profile/StudyProfileChip";
 import { GradeWelcomeDialog } from "@/components/profile/GradeWelcomeDialog";
 
 const FloatingActions = lazy(() => import("@/components/FloatingActions").then((m) => ({ default: m.FloatingActions })));
@@ -549,6 +550,7 @@ const ChatBuddy = () => {
         onMenu={() => setDrawerOpen(true)}
         onNew={clearChat}
         newLabel={t("chatBuddy.new", "Nova conversa")}
+        extra={<StudyProfileChip />}
       />
       {isMobile && (
         <>
@@ -578,6 +580,7 @@ const ChatBuddy = () => {
               <p className="truncate text-[11px] leading-tight text-muted-foreground">{loading ? t("chatBuddy.typing", "Digitando…") : chatSubtitle}</p>
             </div>
           </div>
+          <StudyProfileChip />
           {messages.length > 0 && (
             <Button variant="ghost" size="sm" onClick={clearChat} className="gap-1.5 rounded-full text-muted-foreground hover:text-foreground">
               <Plus className="h-4 w-4" /> <span className="hidden sm:inline">{t("chatBuddy.new", "Nova conversa")}</span>
