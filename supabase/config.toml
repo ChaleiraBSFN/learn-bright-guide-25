@@ -60,8 +60,5 @@ verify_jwt = false
 [functions.lesson-voice]
 verify_jwt = false
 
-[functions.lesson-script]
-verify_jwt = false
-
 [functions.lesson-film]
 verify_jwt = false

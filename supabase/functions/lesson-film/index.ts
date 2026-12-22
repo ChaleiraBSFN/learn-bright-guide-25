@@ -10,10 +10,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", ...extra } });
-const VERSION = 1;
+const VERSION = 2;
 const KEEP_DAYS = 90;
 /** Todos com uso gratuito na API; os primeiros desenham melhor. */
-const MODELS = ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash"];
+const MODELS = ["gemini-helium", "gemini-3.8-flash", "gemini-4-hydrogen"];
 
 const hash = async (text: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
     if (!lesson) return json({ error: "invalid" }, 400);
     const lang = langName(body.idioma), perfil = parseStudentProfile(body.perfil);
     const models = MODELS.includes(body.modelo) ? [body.modelo as string] : MODELS;
-    const level = ["low", "medium", "high"].includes(body.nivel) ? (body.nivel as string) : "low";
+    const level = ["low", "medium", "high"].includes(body.nivel) ? (body.nivel as string) : "medium";
 
     const url = Deno.env.get("SUPABASE_URL") ?? "";
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
