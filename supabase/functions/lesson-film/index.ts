@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
     const encoder = new TextEncoder(), decoder = new TextDecoder();
     let all = "", rest = "", gone = false;
     const stream = new ReadableStream<Uint8Array>({
-      async start(out) {
+      start(out) {
         const line = (l: string) => {
           if (!l.startsWith("data:")) return;
           try {
@@ -107,23 +107,28 @@ Deno.serve(async (req) => {
             if (piece) { all += piece; if (!gone) try { out.enqueue(encoder.encode(piece)); } catch { gone = true; } }
           } catch { /* linha incompleta: segue */ }
         };
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            rest += decoder.decode(value, { stream: true });
-            const lines = rest.split(/\r?\n/); rest = lines.pop() ?? "";
-            lines.forEach(line);
-          }
-          line(rest);
-          const film = readFilm(all, true);
-          // Só guarda aula inteira; uma cortada no meio é refeita da próxima vez.
-          if (film && film.cenas.every((c) => c.svg || c.tipo === "pergunta")) {
-            const { error } = await admin.from("ai_response_cache").upsert({ cache_key: cacheKey, endpoint: "lesson-film", response: { texto: all }, expires_at: new Date(Date.now() + KEEP_DAYS * 86_400_000).toISOString() }, { onConflict: "cache_key" });
-            if (error) console.warn("[LessonFilm] não guardou:", error.message);
-          }
-        } catch (e) { console.warn("[LessonFilm] fluxo cortado:", e instanceof Error ? e.message : ""); }
-        try { out.close(); } catch { /* o aluno já saiu */ }
+        const work = async () => {
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              rest += decoder.decode(value, { stream: true });
+              const lines = rest.split(/\r?\n/); rest = lines.pop() ?? "";
+              lines.forEach(line);
+            }
+            line(rest);
+            const film = readFilm(all, true);
+            // Só guarda aula inteira; uma cortada no meio é refeita da próxima vez.
+            if (film && film.cenas.every((c) => c.svg || c.tipo === "pergunta")) {
+              const { error } = await admin.from("ai_response_cache").upsert({ cache_key: cacheKey, endpoint: "lesson-film", response: { texto: all }, expires_at: new Date(Date.now() + KEEP_DAYS * 86_400_000).toISOString() }, { onConflict: "cache_key" });
+              if (error) console.warn("[LessonFilm] não guardou:", error.message);
+            }
+          } catch (e) { console.warn("[LessonFilm] fluxo cortado:", e instanceof Error ? e.message : ""); }
+          try { out.close(); } catch { /* o aluno já saiu */ }
+        };
+        // Quem fecha a aula no meio não perde o desenho: o filme termina e fica guardado para o próximo.
+        const job = work().catch(() => {});
+        (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(job);
       },
       cancel() { gone = true; },
     });
