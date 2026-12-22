@@ -194,7 +194,7 @@ export default function LessonPlayer({ content, tema, open, onOpenChange }: { co
               {host && <div aria-hidden="true" className={cn("shrink-0", playing && !waiting && "motion-safe:animate-[lesson-talk_1.1s_ease-in-out_infinite]")}><BuddyArt species={host} stage="filhote" size={80} /></div>}
               {waiting ? (
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1" role="status">
-                  <p className="flex items-center gap-2 text-sm text-board-chalk/85 sm:text-base"><Loader2 className="h-4 w-4 shrink-0 animate-spin" />{tx("Preparando a narração. Leva alguns segundos.")}</p>
+                  <p className="flex items-center gap-2 text-sm text-board-chalk/85 sm:text-base"><Loader2 className="h-4 w-4 shrink-0 animate-spin" />{tx("Preparando a narração. Pode levar meio minuto.")}</p>
                   <button type="button" onClick={() => setSound({ kind: "none" })} className="min-h-11 text-sm font-semibold text-board-accent underline-offset-4 hover:underline">{tx("Assistir sem voz")}</button>
                 </div>
               ) : (
