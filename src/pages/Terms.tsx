@@ -31,7 +31,7 @@ export default function Terms() {
 
           <section className="rounded-2xl border border-border bg-card p-6">
             <h2 className="text-xl font-bold text-primary mb-3">{t("terms.contactTitle")}</h2>
-            <p className="text-muted-foreground">studdybuddy@gmail.com</p>
+            <p className="text-muted-foreground">learnbuddy12@gmail.com</p>
             <Link to="/privacy" className="text-primary hover:underline font-medium">
               {t("footer.privacy", "Política de Privacidade")}
             </Link>

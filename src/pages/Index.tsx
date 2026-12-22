@@ -883,7 +883,7 @@ const Index = () => {
 
 
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden">
+    <div className="min-h-screen bg-background overflow-x-hidden md:flex md:flex-col">
       <SEO {...seoProps} />
       {/* Header */}
       <header className="sticky top-0 z-50 hidden border-b border-border bg-background/80 backdrop-blur-md md:block">
@@ -949,7 +949,7 @@ const Index = () => {
         ) : undefined}
       />
 
-      <main className="container mx-auto px-3 py-4 sm:px-4 sm:py-8 md:py-12 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
+      <main className="container mx-auto px-3 py-4 sm:px-4 sm:py-8 md:flex-1 md:py-12 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
         <AnimatePresence mode="wait">
           {!showingResult && isMobile ? (
             <motion.div
@@ -1561,24 +1561,24 @@ const Index = () => {
         </Sheet>
       )}
 
-      {/* Footer (no celular os links ficam na gaveta) */}
-      <footer className="mt-12 hidden border-t border-border bg-muted/30 py-6 md:block">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground space-y-2 min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
-          <p>{t('footer.developed')}</p>
-          <p className="text-xs">
+      {/* Rodapé no fim da tela (no celular os links ficam na gaveta). Sem resultado aberto, sobra
+          espaço embaixo para a barra de ações não cobrir os links. */}
+      <footer className={`hidden border-t border-border/60 pt-4 md:block ${showingResult ? "pb-4" : "pb-28"}`}>
+        <div className="container mx-auto flex flex-col items-center gap-2 px-4 text-center text-xs text-muted-foreground lg:flex-row lg:justify-between lg:text-left min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2080px] min-[3000px]:max-w-[2700px]">
+          <p>
             {tx("Desenvolvimento: Equipe de Desenvolvimento da Learn Buddy")} · {tx("CEO: Marcelo Macedo")}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            <Link to="/privacy" className="text-primary hover:underline font-medium">
+          <nav aria-label={tx("Sobre nós")} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            <Link to="/privacy" className="hover:text-foreground hover:underline">
               {t('footer.privacy', 'Política de Privacidade')}
             </Link>
-            <Link to="/terms" className="text-primary hover:underline font-medium">
+            <Link to="/terms" className="hover:text-foreground hover:underline">
               {t('footer.terms', 'Termos de Uso')}
             </Link>
-            <Link to="/about" className="text-primary hover:underline font-medium">
+            <Link to="/about" className="hover:text-foreground hover:underline">
               {tx("Sobre nós")}
             </Link>
-          </div>
+          </nav>
         </div>
       </footer>
     </div>

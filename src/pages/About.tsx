@@ -68,7 +68,7 @@ export default function About() {
           <section className="rounded-2xl border border-border bg-card p-6">
             <h2 className="text-xl font-bold text-primary mb-3">{t("about.contactTitle")}</h2>
             <p className="text-muted-foreground leading-relaxed">{t("about.contactBody")}</p>
-            <p className="mt-2 font-medium">studdybuddy@gmail.com</p>
+            <p className="mt-2 font-medium">learnbuddy12@gmail.com</p>
           </section>
         </div>
       </div>

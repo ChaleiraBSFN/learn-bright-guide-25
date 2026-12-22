@@ -30,6 +30,15 @@ interface CorrectionResult {
   pontosAMelhorar: string[];
 }
 
+/** A IA às vezes devolve o código do formulário ("fundamental1") em vez do nome do nível. */
+const NIVEL_KEYS: Record<string, string> = {
+  fundamental1: "form.levelFundamental1",
+  fundamental2: "form.levelFundamental2",
+  medio: "form.levelMedio",
+  superior: "form.levelSuperior",
+};
+const nivelLabel = (nivel: string, t: (key: string) => string) => (NIVEL_KEYS[nivel] ? t(NIVEL_KEYS[nivel]) : nivel);
+
 export function ExerciseResult({ content, aiImages, webImages, imagesLoading }: ExerciseResultProps) {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [revealed, setRevealed] = useState<Record<number, boolean>>({});
@@ -158,7 +167,7 @@ export function ExerciseResult({ content, aiImages, webImages, imagesLoading }: 
       {imagesOn && <ImagesSection
         aiImages={aiImages}
         isLoading={imagesLoading}
-        tema={content.resumoTema}
+        tema={content.titulo}
       />}
 
 
@@ -253,7 +262,7 @@ function ObjectiveExercise({
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-foreground">#{ex.numero}</span>
           <Badge variant="outline" className={nivelColors[ex.nivel] || 'bg-muted text-muted-foreground'}>
-            {ex.nivel}
+            {nivelLabel(ex.nivel, t)}
           </Badge>
           <Badge variant="outline" className="bg-muted/50 text-muted-foreground text-xs">
             {t('exercises.typeObjective')}
@@ -358,7 +367,7 @@ function SubjectiveExercise({
       <div className="flex items-center gap-2">
         <span className="text-lg font-bold text-foreground">#{ex.numero}</span>
         <Badge variant="outline" className={nivelColors[ex.nivel] || 'bg-muted text-muted-foreground'}>
-          {ex.nivel}
+          {nivelLabel(ex.nivel, t)}
         </Badge>
         <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 text-xs">
           {t('exercises.typeSubjective')}

@@ -92,10 +92,10 @@ export function ImagesSection({ tema, data }: ImagesSectionProps) {
         )}
 
         <div className="flex flex-wrap gap-2 pt-1">
-          <Button asChild variant="outline" className="gap-2">
+          <Button asChild variant="outline" className="max-w-full gap-2">
             <a href={googleImagesUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4" />
-              {t("sections.searchGoogleImages", "Buscar no Google Imagens")}: {tema}
+              <span className="truncate">{t("sections.searchGoogleImages", "Buscar no Google Imagens")}: {tema}</span>
             </a>
           </Button>
           <Button asChild variant="ghost" className="gap-2">

@@ -54,7 +54,7 @@ export default function Privacy() {
             <div className="mt-3 space-y-1 text-muted-foreground">
               <p><strong>{t("privacy.s12Resp")}</strong> Equipe de Desenvolvimento da Learn Buddy (EDLB)</p>
               <p><strong>{t("privacy.s12Web")}</strong> studdybuddy.com.br</p>
-              <p><strong>{t("privacy.s12Email")}</strong> studdybuddy@gmail.com</p>
+              <p><strong>{t("privacy.s12Email")}</strong> learnbuddy12@gmail.com</p>
             </div>
           </section>
 
