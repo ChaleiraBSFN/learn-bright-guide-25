@@ -12,30 +12,56 @@ const corsHeaders = {
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", ...extra } });
 const VERSION = 2;
 const KEEP_DAYS = 90;
+type Option = { model: string; level: string };
 /** Todos com uso gratuito na API; os primeiros desenham melhor. */
-const MODELS = ["gemini-helium", "gemini-3.8-flash", "gemini-4-hydrogen"];
+const OPTIONS: Option[] = [{ model: "gemini-helium", level: "medium" }, { model: "gemini-helium", level: "low" }, { model: "gemini-3.8-flash", level: "low" }, { model: "gemini-4-hydrogen", level: "low" }];
 
 const hash = async (text: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 const asUuid = (hex: string) => `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 
-/** Abre a resposta em fluxo no primeiro par modelo/chave que aceitar. */
-async function open(prompt: string, models: string[], level: string, tries: string[]): Promise<ReadableStreamDefaultReader<Uint8Array> | null> {
-  for (const model of models) for (const key of getGeminiKeys()) {
-    const began = Date.now(), wait = new AbortController(), timer = setTimeout(() => wait.abort(), 25_000);
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-        method: "POST", signal: wait.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 40000, thinkingConfig: { thinkingLevel: level } } }),
-      });
-      tries.push(`${model}:${r.status}:${Date.now() - began}`);
-      if (r.ok && r.body) return r.body.getReader();
-      await r.body?.cancel();
-      // Modelo fora do ar, sem acesso ou sobrecarregado: as outras chaves dariam o mesmo.
-      if (r.status !== 429 && r.status !== 403) break;
-    } catch { tries.push(`${model}:0:${Date.now() - began}`); break; } finally { clearTimeout(timer); }
+/** Sem resposta neste tempo, a próxima opção começa junto; a primeira que responder fica, as outras param. */
+const HEDGE_MS = 14_000;
+const LIMIT_MS = 45_000;
+
+async function ask(prompt: string, { model, level }: Option, signal: AbortSignal, tries: string[]): Promise<Response> {
+  const began = Date.now(), note = (status: number) => tries.push(`${model}/${level}:${status}:${Date.now() - began}`);
+  for (const key of getGeminiKeys()) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+      method: "POST", signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 40000, thinkingConfig: { thinkingLevel: level } } }),
+    }).catch((e) => { note(0); throw e; });
+    note(r.status);
+    if (r.ok && r.body) return r;
+    await r.body?.cancel();
+    // Modelo fora do ar ou sobrecarregado: as outras chaves dariam o mesmo.
+    if (r.status !== 429 && r.status !== 403) break;
   }
-  return null;
+  throw new Error("sem resposta");
+}
+
+/** Abre a resposta em fluxo na primeira opção que aceitar. */
+function open(prompt: string, options: Option[], tries: string[]): Promise<ReadableStreamDefaultReader<Uint8Array> | null> {
+  return new Promise((resolve) => {
+    const calls: AbortController[] = [];
+    let next = 0, running = 0, over = false, hedge: ReturnType<typeof setTimeout> | undefined;
+    const finish = (r: Response | null, mine?: AbortController) => {
+      if (over) { void r?.body?.cancel(); return; }
+      over = true; clearTimeout(hedge); clearTimeout(limit);
+      calls.forEach((c) => { if (c !== mine) c.abort(); });
+      resolve(r?.body?.getReader() ?? null);
+    };
+    const start = () => {
+      clearTimeout(hedge);
+      if (over || next >= options.length) { if (!running) finish(null); return; }
+      const call = new AbortController(), option = options[next++];
+      calls.push(call); running++;
+      hedge = setTimeout(start, HEDGE_MS);
+      ask(prompt, option, call.signal, tries).then((r) => { running--; finish(r, call); }, () => { running--; if (!over) start(); });
+    };
+    const limit = setTimeout(() => finish(null), LIMIT_MS);
+    start();
+  });
 }
 
 Deno.serve(async (req) => {
@@ -45,12 +71,10 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null), lesson = parseLesson(body);
     if (!lesson) return json({ error: "invalid" }, 400);
     const lang = langName(body.idioma), perfil = parseStudentProfile(body.perfil);
-    const models = MODELS.includes(body.modelo) ? [body.modelo as string] : MODELS;
-    const level = ["low", "medium", "high"].includes(body.nivel) ? (body.nivel as string) : "medium";
 
     const url = Deno.env.get("SUPABASE_URL") ?? "";
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-    const cacheKey = await hash(JSON.stringify(["lesson-film", VERSION, lesson, lang, perfil, models.length === 1 ? models[0] : "", level]));
+    const cacheKey = await hash(JSON.stringify(["lesson-film", VERSION, lesson, lang, perfil]));
     const { data: cached } = await admin.from("ai_response_cache").select("response").eq("cache_key", cacheKey).gt("expires_at", new Date().toISOString()).maybeSingle();
     const text = (cached?.response as { texto?: string } | undefined)?.texto;
     if (text) return new Response(text, { headers: { ...corsHeaders, "Content-Type": "text/plain; charset=utf-8", "X-Film-Source": "guardado" } });
@@ -68,7 +92,7 @@ Deno.serve(async (req) => {
     if (allowed === false) return json({ error: "rate_limited" }, 429);
 
     const tries: string[] = [];
-    const reader = await open(filmPrompt(lesson.tema, lesson.material, lang, studentProfileInstruction(perfil)), models, level, tries);
+    const reader = await open(filmPrompt(lesson.tema, lesson.material, lang, studentProfileInstruction(perfil)), OPTIONS, tries);
     if (!reader) return json({ error: "unavailable" }, 503, { "X-Film-Source": tries.join(" ").slice(0, 400) });
 
     const encoder = new TextEncoder(), decoder = new TextDecoder();
