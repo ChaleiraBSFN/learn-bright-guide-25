@@ -49,6 +49,8 @@ export interface GeminiCallOptions {
   race?: number;
   /** Desliga o "pensamento" nos modelos gemini-2.5 (os outros seguem como estão). */
   noThinking?: boolean;
+  /** Quanto os modelos gemini-3 "pensam" antes de responder; sem isso vale o padrão de cada um. */
+  thinkingLevel?: "low" | "medium";
   /**
    * Diz se a resposta serve (ex.: JSON válido e completo). Uma resposta recusada,
    * ou cortada no limite de tokens, não vence a corrida: o pool tenta outro par.
@@ -99,6 +101,7 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
     label = "Gemini",
     race = 1,
     noThinking = false,
+    thinkingLevel,
     accept,
   } = opts;
 
@@ -115,6 +118,7 @@ export async function callGeminiPool(opts: GeminiCallOptions): Promise<GeminiCal
       maxOutputTokens: maxTokens,
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
       ...(noThinking && model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      ...(thinkingLevel && model.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel } } : {}),
     },
   });
   // Resposta cortada ou recusada fica guardada só como último recurso.

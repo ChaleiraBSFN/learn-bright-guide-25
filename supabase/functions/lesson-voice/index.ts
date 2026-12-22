@@ -11,13 +11,18 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const audio = (body: BodyInit, from: string) => new Response(body, { headers: { ...corsHeaders, "Content-Type": "application/octet-stream", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-Voice-Source": from } });
 
-const VERSION = 2;
+const VERSION = 3;
 const API = "https://generativelanguage.googleapis.com/v1beta";
-/** Vozes com sotaque do lugar, da biblioteca do Gemini. Idioma fora da lista usa as vozes gerais. */
-const REGIONAL: Record<string, Partial<Record<VoiceId, string>>> = {};
+/** Vozes de professor da biblioteca do Gemini, com o sotaque do idioma. Fora da lista valem as vozes gerais. */
+const REGIONAL: Record<string, Partial<Record<VoiceId, string>>> = {
+  pt: { f: "pt-br-tutor-11", m: "pt-br-tutor-6" },
+  en: { f: "en-us-sola", m: "en-us-tutor-22" },
+  fr: { f: "fr-fr-tutor-12", m: "fr-fr-tutor-6" },
+  de: { f: "de-de-tutor-9", m: "de-de-tutor-1" },
+  it: { f: "it-it-tutor-7", m: "it-it-tutor-8" },
+  ja: { f: "ja-jp-tutor-3", m: "ja-jp-tutor-4" },
+};
 const GENERAL: Record<VoiceId, string> = { f: "Sulafat", m: "Achird" };
-// O guia do Gemini recomenda estilo curto ou nenhum: instrução demais é o que deixa a fala artificial.
-const STYLE = "casual, friendly";
 const LIVE_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
 const LAST_MODEL = "gemini-2.5-flash-preview-tts";
 const RATE = 24000;
@@ -58,8 +63,9 @@ async function openLive(lines: string[], voice: string): Promise<{ first: Uint8A
           headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           signal: stop.signal,
           body: JSON.stringify({
+            // Sem instrução de estilo: a voz já é de professor, e instrução demais deixa a fala artificial.
             model, stream: true, store: false,
-            input: [{ type: "user_input", content: [{ type: "text", text: transcript(lines, true), annotations: [{ type: "speech_metadata", style: STYLE }] }] }],
+            input: [{ type: "user_input", content: [{ type: "text", text: transcript(lines, true) }] }],
             response_format: { type: "audio" },
             generation_config: { speech_config: [{ voice }] },
           }),
@@ -127,27 +133,12 @@ async function whole(lines: string[], voice: VoiceId): Promise<Uint8Array | null
 /** Áudio curto demais para o texto = resposta cortada; não pode ficar guardado. */
 const longEnough = (seconds: number, lines: string[]) => seconds > lines.join(" ").length / 40;
 
-/** Lista das vozes da biblioteca do Gemini para um idioma: informação pública, para escolher as vozes de REGIONAL. */
-async function catalog(lang: string, gender: string) {
-  const query = new URLSearchParams({ language_code: lang, gender, type: "prebuilt", page_size: "200" });
-  for (const key of getGeminiKeys()) {
-    const response = await fetch(`${API}/voices?${query}`, { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(15_000) });
-    if (response.ok) {
-      const { voices } = await response.json();
-      return (voices ?? []).map((v: Record<string, unknown>) => ({ id: v.id, name: v.display_name, accent: v.accent, gender: v.gender, pitch: v.pitch, persona: v.persona, contexts: v.contexts ?? v.context, description: v.description }));
-    }
-    console.warn(`[LessonVoice] vozes: status ${response.status} ${(await response.text()).slice(0, 200)}`);
-  }
-  return [];
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
     const body = await req.json().catch(() => null);
-    if (body?.catalog === true) {
-      const lang = String(body.lang ?? ""), gender = body.gender === "male" ? "male" : "female";
+    const lang = String(body.lang ?? ""), gender = body.gender === "male" ? "male" : "female";
       return /^[a-z]{2}-[A-Z]{2}$/.test(lang) ? json({ voices: await catalog(lang, gender) }) : json({ error: "invalid" }, 400);
     }
     const lang = String(body?.lang ?? "pt").slice(0, 2);
@@ -157,7 +148,7 @@ Deno.serve(async (req) => {
 
     const url = Deno.env.get("SUPABASE_URL") ?? "";
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-    const file = `${await hash(JSON.stringify([VERSION, voice, STYLE, lines]))}.lba`;
+    const file = `${await hash(JSON.stringify([VERSION, voice, lines]))}.lba`;
     const cached = await admin.storage.from(BUCKET).download(file);
     if (cached.data) return audio(cached.data, "guardado");
 
